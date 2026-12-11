@@ -197,14 +197,10 @@ class AppLocalizations {
   String get finish => _text('Selesai', 'Finish');
   String get addActivity => _text('Tambah aktivitas', 'Add activity');
   String get recentActivity => _text('Aktivitas terbaru', 'Recent activity');
-  String activityToday(int minutes) => _text(
-    'Hari ini • $minutes menit',
-    'Today • $minutes min',
-  );
-  String activityAverage(int bpm) => _text(
-    'Rata-rata • $bpm bpm',
-    'Average • $bpm bpm',
-  );
+  String activityToday(int minutes) =>
+      _text('Hari ini • $minutes menit', 'Today • $minutes min');
+  String activityAverage(int bpm) =>
+      _text('Rata-rata • $bpm bpm', 'Average • $bpm bpm');
   String get walking => _text('Jalan kaki', 'Walking');
   String get running => _text('Lari', 'Running');
   String get cycling => _text('Bersepeda', 'Cycling');
@@ -225,14 +221,10 @@ class AppLocalizations {
   String get bodyweightSquat => 'Bodyweight Squat';
   String get dumbbellPress => 'Dumbbell Press';
   String get mountainClimbers => 'Mountain Climbers';
-  String exerciseSetsReps(int sets, int reps) => _text(
-    '$sets set • $reps repetisi',
-    '$sets sets • $reps reps',
-  );
-  String exerciseSetsSeconds(int sets, int seconds) => _text(
-    '$sets set • $seconds detik',
-    '$sets sets • $seconds sec',
-  );
+  String exerciseSetsReps(int sets, int reps) =>
+      _text('$sets set • $reps repetisi', '$sets sets • $reps reps');
+  String exerciseSetsSeconds(int sets, int seconds) =>
+      _text('$sets set • $seconds detik', '$sets sets • $seconds sec');
   String get markComplete => _text('Tandai selesai', 'Mark complete');
   String get completedExercise => _text('Selesai', 'Completed');
   String get logActivityTitle => _text('Catat aktivitas', 'Log activity');
@@ -341,18 +333,14 @@ class AppLocalizations {
     'Prediksi risiko, organ, dan tanda vital dari data tubuhmu.',
     'Risk, organ, and vital-sign screening from your body data.',
   );
-  String get symptomChecker =>
-      _text('Pemeriksa gejala', 'Symptom checker');
+  String get symptomChecker => _text('Pemeriksa gejala', 'Symptom checker');
   String get symptomCheckerSubtitle => _text(
     'Pilih gejala untuk melihat kemungkinan kondisi dan organ terkait.',
     'Pick symptoms to see possible conditions and affected organs.',
   );
-  String symptomsCount(int count) => _text(
-    '$count gejala',
-    '$count symptom${count == 1 ? '' : 's'}',
-  );
-  String get bodyComposition =>
-      _text('Komposisi tubuh', 'Body composition');
+  String symptomsCount(int count) =>
+      _text('$count gejala', '$count symptom${count == 1 ? '' : 's'}');
+  String get bodyComposition => _text('Komposisi tubuh', 'Body composition');
   String get bodyMetrics => _text('Data tubuh', 'Body metrics');
   String get bodyMetricsSubtitle => _text(
     'Berat, lemak tubuh, massa otot, dan lingkar pinggang.',
@@ -365,17 +353,14 @@ class AppLocalizations {
   String get trainingAndHealth =>
       _text('Latihan & kesehatan', 'Training & health');
   String get bmiLabel => 'BMI';
-  String get idealWeightLabel =>
-      _text('Berat ideal', 'Ideal weight');
+  String get idealWeightLabel => _text('Berat ideal', 'Ideal weight');
   String get heartRateLabel =>
       _text('Detak jantung & nadi', 'Heart rate & pulse');
-  String get bloodPressureLabel =>
-      _text('Tekanan darah', 'Blood pressure');
+  String get bloodPressureLabel => _text('Tekanan darah', 'Blood pressure');
   String get bloodGlucoseLabel => _text('Gula darah', 'Blood glucose');
   String get oxygenSaturationLabel =>
       _text('Saturasi oksigen', 'Oxygen saturation');
-  String get bodyTemperatureLabel =>
-      _text('Suhu tubuh', 'Body temperature');
+  String get bodyTemperatureLabel => _text('Suhu tubuh', 'Body temperature');
   String heartRateDetailValue(int? resting, int? max) => _text(
     'istirahat ${resting ?? '-'} bpm · maks ${max ?? '-'}',
     'resting ${resting ?? '-'} bpm · max ${max ?? '-'}',
@@ -385,9 +370,9 @@ class AppLocalizations {
     'Gunakan fitur Aktivitas untuk olahraga.',
     'Use the Activity feature for sports tracking.',
   );
-  String get bodySystemSignals => _text('Sinyal sistem tubuh', 'Body-system signals');
-  String get riskPrediction =>
-      _text('Prediksi risiko', 'Risk prediction');
+  String get bodySystemSignals =>
+      _text('Sinyal sistem tubuh', 'Body-system signals');
+  String get riskPrediction => _text('Prediksi risiko', 'Risk prediction');
   String get cardiovascularRisk =>
       _text('Risiko kardiovaskular', 'Cardiovascular risk');
   String get diabetesRisk => _text('Risiko diabetes', 'Diabetes risk');
@@ -409,10 +394,8 @@ class AppLocalizations {
   String get severityMild => _text('Ringan', 'Mild');
   String get severityModerate => _text('Sedang', 'Moderate');
   String get severitySevere => _text('Berat', 'Severe');
-  String get durationDays =>
-      _text('Sudah berapa hari?', 'How many days?');
-  String get analyzeSymptoms =>
-      _text('Analisis gejala', 'Analyze symptoms');
+  String get durationDays => _text('Sudah berapa hari?', 'How many days?');
+  String get analyzeSymptoms => _text('Analisis gejala', 'Analyze symptoms');
   String get possibleConditions =>
       _text('Kemungkinan kondisi', 'Possible conditions');
   String get redFlags => _text('Tanda bahaya', 'Red flags');
@@ -426,21 +409,17 @@ class AppLocalizations {
       _text('Jadwalkan konsultasi dokter', 'Schedule a doctor visit');
   String get urgencySelfCare =>
       _text('Istirahat & pantau di rumah', 'Rest and monitor at home');
-  String get selectAtLeastOneSymptom => _text(
-    'Pilih minimal satu gejala.',
-    'Select at least one symptom.',
-  );
-  String get matchingPercent =>
-      _text('Kecocokan', 'Match');
+  String get selectAtLeastOneSymptom =>
+      _text('Pilih minimal satu gejala.', 'Select at least one symptom.');
+  String get matchingPercent => _text('Kecocokan', 'Match');
   String get medicalDisclaimer => _text(
     'Bukan diagnosis medis. Selalu konsultasikan dengan tenaga kesehatan profesional.',
     'Not a medical diagnosis. Always consult a healthcare professional.',
   );
-  String get intelligenceDataQuality =>
-      _text('Kualitas data', 'Data quality');
-  String get intelligenceConfidence =>
-      _text('Tingkat keyakinan', 'Confidence');
-  String get intelligenceSource => _text('Sumber pengukuran', 'Measurement source');
+  String get intelligenceDataQuality => _text('Kualitas data', 'Data quality');
+  String get intelligenceConfidence => _text('Tingkat keyakinan', 'Confidence');
+  String get intelligenceSource =>
+      _text('Sumber pengukuran', 'Measurement source');
   String get intelligenceLimitations =>
       _text('Batasan hasil', 'Result limitations');
   String get intelligenceInsufficientData => _text(
@@ -451,6 +430,104 @@ class AppLocalizations {
     'Data sudah lama dan mungkin tidak mewakili kondisi saat ini.',
     'The data is stale and may not represent the current condition.',
   );
+
+  // Intelligence status, quality, and vitals
+  String get intelligenceFitness => _text('Fitness', 'Fitness');
+  String get intelligenceGym => _text('Gym', 'Gym');
+  String get intelligenceHomeWorkout =>
+      _text('Workout di rumah', 'Home workout');
+  String get intelligenceStatusOk => _text('Berhasil dianalisis', 'Analyzed');
+  String get intelligenceStatusInsufficient =>
+      _text('Data belum cukup', 'Insufficient data');
+  String get intelligenceStatusStale => _text('Data lama', 'Stale data');
+  String get intelligenceStatusInvalid =>
+      _text('Data tidak valid', 'Invalid data');
+  String get intelligenceStatusError =>
+      _text('Terjadi kesalahan', 'Something went wrong');
+  String get qualityHigh => _text('Tinggi', 'High');
+  String get qualityMedium => _text('Sedang', 'Medium');
+  String get qualityLow => _text('Rendah', 'Low');
+  String get qualityInsufficient => _text('Tidak cukup', 'Insufficient');
+  String get vitalHeartRate => _text('Denyut jantung', 'Heart rate');
+  String get vitalRestingHeartRate =>
+      _text('Denyut istirahat', 'Resting heart rate');
+  String get vitalPulseRate => _text('Denyut nadi', 'Pulse rate');
+  String get vitalBloodPressure => _text('Tekanan darah', 'Blood pressure');
+  String get vitalOxygenSaturation =>
+      _text('Saturasi oksigen', 'Oxygen saturation');
+  String get vitalBodyTemperature => _text('Suhu tubuh', 'Body temperature');
+  String get vitalFastingGlucose =>
+      _text('Gula darah puasa', 'Fasting glucose');
+  String get vitalHba1c => 'HbA1c';
+  String get vitalTotalCholesterol =>
+      _text('Kolesterol total', 'Total cholesterol');
+  String get vitalHemoglobin => 'Hemoglobin';
+  String get bandLow => _text('Rendah', 'Low');
+  String get bandNormal => 'Normal';
+  String get bandElevated => _text('Meningkat', 'Elevated');
+  String get bandHigh => _text('Tinggi', 'High');
+  String get bandCritical => _text('Kritis', 'Critical');
+  String get bandBorderline => _text('Batas bawah', 'Borderline');
+  String get bandFever => _text('Demam', 'Fever');
+  String get bandHighFever => _text('Demam tinggi', 'High fever');
+  String get bandPrediabetes => 'Prediabetes';
+  String get bandVeryHigh => _text('Sangat tinggi', 'Very high');
+  String get bandHypotension =>
+      _text('Tekanan darah rendah', 'Low blood pressure');
+  String get bandStage1 => _text('Hipertensi tahap 1', 'Hypertension stage 1');
+  String get bandStage2 => _text('Hipertensi tahap 2', 'Hypertension stage 2');
+  String get bandCrisis => _text('Krisis hipertensi', 'Hypertensive crisis');
+  String get bmiUnderweight => _text('Berat badan kurang', 'Underweight');
+  String get bmiIdeal => _text('Berat badan ideal', 'Healthy weight');
+  String get bmiOverweight => _text('Berat badan berlebih', 'Overweight');
+  String get bmiObese => _text('Obesitas', 'Obese');
+  String get symptomRiskEmergency => _text('Darurat', 'Emergency');
+  String get symptomRiskUrgent => _text('Perlu segera', 'Urgent');
+  String get symptomRiskElevated =>
+      _text('Perlu perhatian', 'Needs attention');
+  String get symptomRiskLow => _text('Rendah', 'Low');
+  String get symptomRiskUnknown => _text('Belum diketahui', 'Unknown');
+  String get safetyEmergency => _text(
+    'Ada tanda bahaya. Segera cari bantuan darurat.',
+    'A danger sign is present. Seek emergency help now.',
+  );
+  String get safetyUrgentConsult => _text(
+    'Disarankan segera konsultasi dengan tenaga kesehatan.',
+    'Prompt consultation with a healthcare professional is advised.',
+  );
+  String get safetyMentalHealth => _text(
+    'Pertimbangkan dukungan kesehatan mental profesional.',
+    'Consider professional mental-health support.',
+  );
+  String get limitationNotDiagnosis => _text(
+    'Hasil ini skrining, bukan diagnosis medis.',
+    'This is screening, not a medical diagnosis.',
+  );
+  String get limitationOrganInferred => _text(
+    'Sistem organ disimpulkan dari data yang Anda berikan, bukan pemeriksaan langsung.',
+    'Organ systems are inferred from the data you provided, not directly examined.',
+  );
+  String get limitationUserData => _text(
+    'Kualitas hasil bergantung pada data yang dimasukkan.',
+    'Result quality depends on the data entered.',
+  );
+  String get limitationMlNotValidated => _text(
+    'Model ML medis belum divalidasi secara independen.',
+    'Medical ML models have not been independently validated.',
+  );
+  String get systemCardiovascular => _text('Kardiovaskular', 'Cardiovascular');
+  String get systemRespiratory => _text('Pernapasan', 'Respiratory');
+  String get systemNervous => _text('Saraf', 'Nervous');
+  String get systemDigestive => _text('Pencernaan', 'Digestive');
+  String get systemMusculoskeletal =>
+      _text('Muskuloskeletal', 'Musculoskeletal');
+  String get systemSkin => _text('Kulit', 'Skin');
+  String get systemUrinary => _text('Urinaria', 'Urinary');
+  String get systemEndocrine => _text('Endokrin', 'Endocrine');
+  String get systemImmune => _text('Imun', 'Immune');
+  String get systemMental => _text('Kesehatan mental', 'Mental health');
+  String get systemEyesEars => _text('Mata & telinga', 'Eyes & ears');
+  String get systemReproductive => _text('Reproduksi', 'Reproductive');
 
   // Nutrition
   String get nutrition => _text('Nutrisi & kalori', 'Nutrition & calories');
@@ -483,18 +560,14 @@ class AppLocalizations {
     'Catat berat, lemak tubuh, massa otot, atau lingkar pinggang.',
     'Log weight, body fat, muscle mass, or waist.',
   );
-  String get logBodyMetric =>
-      _text('Catat data tubuh', 'Log body metric');
+  String get logBodyMetric => _text('Catat data tubuh', 'Log body metric');
   String get weightKg => _text('Berat (kg)', 'Weight (kg)');
-  String get bodyFatPercent =>
-      _text('Lemak tubuh (%)', 'Body fat (%)');
+  String get bodyFatPercent => _text('Lemak tubuh (%)', 'Body fat (%)');
   String get muscleMassKg => _text('Massa otot (kg)', 'Muscle mass (kg)');
-  String get waistCm =>
-      _text('Lingkar pinggang (cm)', 'Waist (cm)');
+  String get waistCm => _text('Lingkar pinggang (cm)', 'Waist (cm)');
 
   // Strava
-  String get stravaConnected =>
-      _text('Strava terhubung', 'Strava connected');
+  String get stravaConnected => _text('Strava terhubung', 'Strava connected');
   String get stravaNotConnected =>
       _text('Strava belum terhubung', 'Strava not connected');
   String get stravaConfiguredMessage => _text(
@@ -505,20 +578,15 @@ class AppLocalizations {
     'Server belum dikonfigurasi dengan kredensial Strava.',
     'The server has no Strava credentials configured.',
   );
-  String get connectStrava =>
-      _text('Hubungkan Strava', 'Connect Strava');
-  String get syncActivities =>
-      _text('Sync aktivitas', 'Sync activities');
-  String get disconnect =>
-      _text('Putuskan koneksi', 'Disconnect');
-  String get lastSynced =>
-      _text('Sync terakhir', 'Last synced');
+  String get connectStrava => _text('Hubungkan Strava', 'Connect Strava');
+  String get syncActivities => _text('Sync aktivitas', 'Sync activities');
+  String get disconnect => _text('Putuskan koneksi', 'Disconnect');
+  String get lastSynced => _text('Sync terakhir', 'Last synced');
   String get stravaConnectInstructions => _text(
     'Buka URL berikut di browser, izinkan akses, lalu tempel kode otorisasi yang diterima.',
     'Open this URL in a browser, allow access, then paste the authorization code you receive.',
   );
-  String get authorizationCode =>
-      _text('Kode otorisasi', 'Authorization code');
+  String get authorizationCode => _text('Kode otorisasi', 'Authorization code');
   String get close => _text('Tutup', 'Close');
   String get connect => _text('Hubungkan', 'Connect');
 
@@ -539,8 +607,7 @@ class AppLocalizations {
   String get targetWeightLabel =>
       _text('Berat target (kg)', 'Target weight (kg)');
   String get saveGoals => _text('Simpan target', 'Save goals');
-  String get goalsSaved =>
-      _text('Target berhasil disimpan.', 'Goals saved.');
+  String get goalsSaved => _text('Target berhasil disimpan.', 'Goals saved.');
   String get goalsSaveFailed =>
       _text('Gagal menyimpan target.', 'Could not save goals.');
   String get optionalField => _text('Opsional', 'Optional');

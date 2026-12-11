@@ -28,8 +28,7 @@ class FitSenseApp extends StatefulWidget {
   State<FitSenseApp> createState() => _FitSenseAppState();
 }
 
-class _FitSenseAppState extends State<FitSenseApp>
-    with WidgetsBindingObserver {
+class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
   late final ThemeController _themeController;
   late final LocaleController _localeController;
 
@@ -50,6 +49,8 @@ class _FitSenseAppState extends State<FitSenseApp>
           ? null
           : (locale) => unawaited(preferences.saveLocale(locale)),
     );
+    widget.bindings?.apiClient.localeProvider = () =>
+        _localeController.locale.languageCode;
   }
 
   @override

@@ -7,6 +7,19 @@ import 'package:mobile/data/models/api_failure.dart';
 import 'package:mobile/utils/http/api_client.dart';
 
 void main() {
+  test('sends the active locale so API text is localized', () async {
+    final client = ApiClient(
+      baseUrl: 'https://example.test',
+      localeProvider: () => 'en',
+      client: MockClient((request) async {
+        expect(request.headers['Accept-Language'], 'en');
+        return http.Response(jsonEncode({'ok': true}), 200);
+      }),
+    );
+
+    expect(await client.getJson('/api/health'), {'ok': true});
+  });
+
   test(
     'getJson sends auth, request ID, and encoded query parameters',
     () async {

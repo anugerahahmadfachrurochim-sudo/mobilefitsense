@@ -7,6 +7,7 @@ import '../../data/models/api_failure.dart';
 
 typedef ApiTokenProvider = Future<String?> Function();
 typedef ApiRequestIdProvider = String Function();
+typedef ApiLocaleProvider = String Function();
 typedef ApiRequest = Future<http.Response> Function(
   Uri uri, {
   Map<String, String>? headers,
@@ -22,6 +23,7 @@ class ApiClient {
     this.maxGetRetries = 1,
     this.retryDelay = const Duration(milliseconds: 100),
     this.requestIdProvider,
+    this.localeProvider,
   }) : baseUrl = baseUrl.length > 1 && baseUrl.endsWith('/')
            ? baseUrl.substring(0, baseUrl.length - 1)
            : baseUrl,
@@ -34,6 +36,11 @@ class ApiClient {
   final int maxGetRetries;
   final Duration retryDelay;
   final ApiRequestIdProvider? requestIdProvider;
+
+  /// Resolves the active UI language so the API answers in Indonesian or
+  /// English. Mutable because the locale controller is created after the
+  /// composition root.
+  ApiLocaleProvider? localeProvider;
 
   Future<Map<String, dynamic>> getJson(
     String path, {
@@ -118,11 +125,13 @@ class ApiClient {
   }) async {
     final token = await _token();
     final requestId = requestIdProvider?.call() ?? _newRequestId();
+    final locale = localeProvider?.call();
     final headers = <String, String>{
       'Accept': 'application/json',
       if (body != null) 'Content-Type': 'application/json',
       if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       'x-request-id': requestId,
+      if (locale != null && locale.isNotEmpty) 'Accept-Language': locale,
       if (idempotencyKey != null && idempotencyKey.isNotEmpty)
         'Idempotency-Key': idempotencyKey,
     };

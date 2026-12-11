@@ -22,4 +22,18 @@ void main() {
     expect(id.symptomsCount(2), '2 gejala');
     expect(en.symptomsCount(2), '2 symptoms');
   });
+
+  test('intelligence, safety, and limitation copy is bilingual', () {
+    final id = AppLocalizations(const Locale('id'));
+    final en = AppLocalizations(const Locale('en'));
+
+    expect(id.intelligenceStatusInsufficient, 'Data belum cukup');
+    expect(en.intelligenceStatusInsufficient, 'Insufficient data');
+    expect(id.safetyEmergency, isNot(en.safetyEmergency));
+    expect(en.safetyEmergency, contains('emergency'));
+    expect(en.limitationOrganInferred, contains('not directly examined'));
+    expect(id.limitationOrganInferred, contains('bukan pemeriksaan langsung'));
+    expect(en.vitalBloodPressure, 'Blood pressure');
+    expect(id.vitalBloodPressure, 'Tekanan darah');
+  });
 }
