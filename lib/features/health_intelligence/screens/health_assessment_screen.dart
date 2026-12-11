@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
+import '../../../common/widgets/app_asset_image.dart';
 import '../../../localization/app_localizations.dart';
 import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
@@ -135,7 +136,7 @@ class _AssessmentView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _VitalTile(
-          icon: Icons.favorite_outline,
+          iconAsset: 'assets/icons/images/health/heart.png',
           label: l10n.heartRateLabel,
           value: assessment.heartRate.latestBpm == null
               ? l10n.notMeasuredYet
@@ -148,7 +149,7 @@ class _AssessmentView extends StatelessWidget {
                 ),
         ),
         _VitalTile(
-          icon: Icons.water_drop_outlined,
+          iconAsset: 'assets/icons/images/health/blood_pressure.png',
           label: l10n.bloodPressureLabel,
           value: assessment.bloodPressure.value == null
               ? l10n.notMeasuredYet
@@ -156,7 +157,7 @@ class _AssessmentView extends StatelessWidget {
           detail: assessment.bloodPressure.label,
         ),
         _VitalTile(
-          icon: Icons.bloodtype_outlined,
+          iconAsset: 'assets/icons/images/health/glucose.png',
           label: l10n.bloodGlucoseLabel,
           value: assessment.bloodGlucose.value == null
               ? l10n.notMeasuredYet
@@ -164,7 +165,7 @@ class _AssessmentView extends StatelessWidget {
           detail: assessment.bloodGlucose.label,
         ),
         _VitalTile(
-          icon: Icons.air,
+          iconAsset: 'assets/icons/images/health/oxygen.png',
           label: l10n.oxygenSaturationLabel,
           value: assessment.oxygenSaturation.value == null
               ? l10n.notMeasuredYet
@@ -172,7 +173,7 @@ class _AssessmentView extends StatelessWidget {
           detail: assessment.oxygenSaturation.category,
         ),
         _VitalTile(
-          icon: Icons.thermostat_outlined,
+          iconAsset: 'assets/icons/images/health/temperature.png',
           label: l10n.bodyTemperatureLabel,
           value: assessment.bodyTemperature.value == null
               ? l10n.notMeasuredYet
@@ -201,7 +202,7 @@ class _AssessmentView extends StatelessWidget {
             children: [
               for (final system in assessment.systems)
                 ExpansionTile(
-                  leading: Icon(_systemIcon(system.system)),
+                  leading: AppAssetImage(_systemAsset(system.system), size: 28),
                   title: Text(system.organ),
                   subtitle: Text(
                     '${system.system} · ${_statusLabel(system.status, l10n)}',
@@ -292,28 +293,30 @@ class _AssessmentView extends StatelessWidget {
     };
   }
 
-  static IconData _systemIcon(String system) {
+  static String _systemAsset(String system) {
     return switch (system) {
-      'Kardiovaskular' || 'Cardiovascular' => Icons.favorite_outline,
-      'Metabolik' || 'Metabolic' => Icons.bloodtype_outlined,
-      'Pernapasan' || 'Respiratory' => Icons.air,
-      'Urinaria' || 'Urinary' => Icons.water_drop_outlined,
-      'Hepatobilier' || 'Hepatobiliary' => Icons.science_outlined,
-      'Muskuloskeletal' || 'Musculoskeletal' => Icons.accessibility_new,
-      _ => Icons.monitor_heart_outlined,
+      'Kardiovaskular' ||
+      'Cardiovascular' => 'assets/icons/images/health/heart.png',
+      'Metabolik' || 'Metabolic' => 'assets/icons/images/health/glucose.png',
+      'Pernapasan' || 'Respiratory' => 'assets/icons/images/health/oxygen.png',
+      'Urinaria' || 'Urinary' => 'assets/icons/images/health/lab.png',
+      'Hepatobilier' || 'Hepatobiliary' => 'assets/icons/images/health/lab.png',
+      'Muskuloskeletal' ||
+      'Musculoskeletal' => 'assets/icons/images/equipment/dumbbell.png',
+      _ => 'assets/icons/images/health/organ.png',
     };
   }
 }
 
 class _VitalTile extends StatelessWidget {
   const _VitalTile({
-    required this.icon,
+    required this.iconAsset,
     required this.label,
     required this.value,
     this.detail,
   });
 
-  final IconData icon;
+  final String iconAsset;
   final String label;
   final String value;
   final String? detail;
@@ -323,7 +326,7 @@ class _VitalTile extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: ListTile(
-        leading: CircleAvatar(child: Icon(icon, size: 20)),
+        leading: CircleAvatar(child: AppAssetImage(iconAsset, size: 24)),
         title: Text(label),
         subtitle: detail == null || detail!.isEmpty
             ? null

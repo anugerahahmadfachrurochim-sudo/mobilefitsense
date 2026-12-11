@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 class FitSenseTheme {
-  static const navy = Color(0xFF0D1930);
+  static const ink = Color(0xFF0D1930);
+  static const navy = ink;
+  static const orange = Color(0xFFFF6B2C);
+  static const orangeSoft = Color(0xFFFFE3D6);
   static const lime = Color(0xFFB8F44A);
-  static const muted = Color(0xFF6B7890);
-  static const surface = Color(0xFFF6F8F4);
+  static const muted = Color(0xFF8A94A6);
+  static const surface = Color(0xFFF7F7F5);
   static const darkSurface = Color(0xFF0A1222);
   static const darkCard = Color(0xFF121F35);
 
@@ -14,54 +17,133 @@ class FitSenseTheme {
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: orange,
+          brightness: brightness,
+        ).copyWith(
+          primary: orange,
+          onPrimary: Colors.white,
+          secondary: isDark ? lime : ink,
+          onSecondary: isDark ? ink : Colors.white,
+          surface: isDark ? darkCard : Colors.white,
+          surfaceContainerHighest: isDark
+              ? const Color(0xFF1B2A44)
+              : const Color(0xFFF2F4F7),
+          outline: isDark ? Colors.white24 : const Color(0xFFE4E7EC),
+          error: const Color(0xFFD92D20),
+        );
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'Instrument Sans',
-      textTheme: const TextTheme(
-        headlineLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-        headlineMedium: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-        headlineSmall: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-        titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        titleSmall: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(fontSize: 16),
-        bodyMedium: TextStyle(fontSize: 14),
-        labelLarge: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      ),
-      colorScheme: ColorScheme.fromSeed(seedColor: lime, brightness: brightness)
-          .copyWith(
-            primary: isDark ? lime : navy,
-            onPrimary: isDark ? navy : Colors.white,
-            secondary: lime,
-            surface: isDark ? darkSurface : surface,
+      colorScheme: scheme,
+      textTheme:
+          TextTheme(
+            headlineLarge: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+            headlineMedium: const TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.3,
+            ),
+            headlineSmall: const TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w700,
+            ),
+            titleLarge: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+            titleMedium: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+            titleSmall: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+            bodyLarge: const TextStyle(fontSize: 16, height: 1.45),
+            bodyMedium: const TextStyle(fontSize: 14, height: 1.45),
+            labelLarge: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ).apply(
+            bodyColor: isDark ? Colors.white : ink,
+            displayColor: isDark ? Colors.white : ink,
           ),
       scaffoldBackgroundColor: isDark ? darkSurface : surface,
       appBarTheme: AppBarTheme(
         backgroundColor: isDark ? darkSurface : surface,
-        foregroundColor: isDark ? Colors.white : navy,
+        foregroundColor: isDark ? Colors.white : ink,
         elevation: 0,
+        centerTitle: false,
+        titleTextStyle: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          color: isDark ? Colors.white : ink,
+        ),
       ),
       cardTheme: CardThemeData(
         color: isDark ? darkCard : Colors.white,
         elevation: 0,
         margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: orange,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(48, 52),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: isDark ? Colors.white : ink,
+          minimumSize: const Size(48, 52),
+          side: BorderSide(color: scheme.outline),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: isDark ? darkCard : const Color(0xFFF2F4F7),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        labelStyle: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: isDark ? Colors.white : ink,
+        ),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outline, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: isDark ? darkCard : Colors.white,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: isDark ? Colors.white12 : Colors.grey.shade200,
-          ),
+          borderSide: BorderSide(color: scheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(color: isDark ? lime : navy, width: 1.5),
+          borderSide: const BorderSide(color: orange, width: 1.6),
         ),
       ),
     );

@@ -16,6 +16,8 @@ import 'package:mobile/features/activity/screens/activity_screen.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/common/widgets/error_state.dart';
+import 'package:mobile/common/widgets/app_asset_image.dart';
+import 'package:mobile/common/widgets/app_bottom_nav.dart';
 import 'package:mobile/common/widgets/fit_sense_section_header.dart';
 import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
@@ -94,34 +96,28 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppBottomNav(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
-        destinations: [
-          NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view),
+        onSelected: (index) => setState(() => _selectedIndex = index),
+        items: [
+          AppBottomNavItem(
+            asset: 'assets/icons/images/nav/home.png',
             label: l10n.today,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.fitness_center_outlined),
-            selectedIcon: Icon(Icons.fitness_center),
+          AppBottomNavItem(
+            asset: 'assets/icons/images/nav/workout.png',
             label: l10n.workouts,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.directions_run_outlined),
-            selectedIcon: Icon(Icons.directions_run),
+          AppBottomNavItem(
+            asset: 'assets/icons/images/nav/activity.png',
             label: l10n.activity,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.insights_outlined),
-            selectedIcon: Icon(Icons.insights),
+          AppBottomNavItem(
+            asset: 'assets/icons/images/nav/progress.png',
             label: l10n.yourProgress,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
+          AppBottomNavItem(
+            asset: 'assets/icons/images/nav/profile.png',
             label: l10n.profile,
           ),
         ],
@@ -131,11 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeContent extends StatefulWidget {
-  const _HomeContent({
-    required this.name,
-    this.loader,
-    this.cachedLoader,
-  });
+  const _HomeContent({required this.name, this.loader, this.cachedLoader});
 
   final String name;
   final HomeLoader? loader;
@@ -309,8 +301,8 @@ class _HomeLoadedContent extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [FitSenseTheme.navy, scheme.primaryContainer],
+            gradient: const LinearGradient(
+              colors: [FitSenseTheme.orange, Color(0xFFFF9A5C)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -325,14 +317,15 @@ class _HomeLoadedContent extends StatelessWidget {
                     child: Text(
                       l10n.snapshot,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: .72),
+                        color: Colors.white.withValues(alpha: .85),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  Icon(
-                    Icons.auto_awesome,
-                    color: FitSenseTheme.lime.withValues(alpha: .9),
+                  const AppAssetImage(
+                    'assets/icons/images/health/heart.png',
+                    size: 28,
+                    color: Colors.white,
                   ),
                 ],
               ),
