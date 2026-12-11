@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'glass_card.dart';
+
 class AppBottomNavItem {
   const AppBottomNavItem({
     required this.icon,
@@ -30,20 +32,11 @@ class AppBottomNav extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return SafeArea(
       top: false,
-      child: Container(
+      child: GlassCard(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
+        radius: 28,
+        blur: 22,
         child: Row(
           children: [
             for (var index = 0; index < items.length; index++)

@@ -88,10 +88,19 @@ class FitSenseTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: isDark ? darkCard : Colors.white,
+        color: isDark
+            ? darkCard.withValues(alpha: 0.65)
+            : Colors.white.withValues(alpha: 0.72),
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.white.withValues(alpha: 0.85),
+          ),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

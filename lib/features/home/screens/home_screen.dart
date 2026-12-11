@@ -75,20 +75,39 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: SafeArea(
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: [
-            _HomeContent(
-              name: name,
-              loader: widget.homeLoader,
-              cachedLoader: widget.cachedHomeLoader,
-            ),
-            const WorkoutScreen(),
-            const ActivityScreen(),
-            const ProgressScreen(),
-            _ProfileContent(user: widget.user),
-          ],
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? const [
+                    Color(0xFF0A1222),
+                    Color(0xFF14233B),
+                    Color(0xFF0A1222),
+                  ]
+                : const [
+                    Color(0xFFFFF3EC),
+                    Color(0xFFF7F7F5),
+                    Color(0xFFFFE9DD),
+                  ],
+          ),
+        ),
+        child: SafeArea(
+          child: IndexedStack(
+            index: _selectedIndex,
+            children: [
+              _HomeContent(
+                name: name,
+                loader: widget.homeLoader,
+                cachedLoader: widget.cachedHomeLoader,
+              ),
+              const WorkoutScreen(),
+              const ActivityScreen(),
+              const ProgressScreen(),
+              _ProfileContent(user: widget.user),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: AppBottomNav(
