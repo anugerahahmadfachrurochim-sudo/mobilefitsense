@@ -37,7 +37,7 @@ class ActivityScreen extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             IconButton.filled(
-              tooltip: 'Mulai olahraga',
+              tooltip: l10n.startWorkout,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => const LiveActivityScreen(),

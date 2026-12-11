@@ -1,5 +1,6 @@
 enum ActivityKind {
   walking,
+  jogging,
   running,
   cycling,
   swimming,
@@ -129,8 +130,11 @@ class LiveActivitySession {
     this.elapsed = Duration.zero,
     this.distanceMeters = 0,
     this.elevationGainMeters = 0,
+    this.elevationLossMeters = 0,
+    this.maxSpeedKmh = 0,
     this.calories = 0,
     this.route = const [],
+    this.splits = const [],
   });
 
   final ActivityKind kind;
@@ -139,25 +143,58 @@ class LiveActivitySession {
   final Duration elapsed;
   final double distanceMeters;
   final double elevationGainMeters;
+  final double elevationLossMeters;
+  final double maxSpeedKmh;
   final double calories;
   final List<Map<String, double>> route;
 
+  /// Duration of each completed kilometer.
+  final List<Duration> splits;
+
+  double get distanceKilometers => distanceMeters / 1000;
+
   double get paceSecondsPerKm =>
-      distanceMeters <= 0 ? 0 : elapsed.inSeconds / (distanceMeters / 1000);
+      distanceMeters <= 0 ? 0 : elapsed.inSeconds / distanceKilometers;
+
   double get speedKmh =>
       elapsed.inSeconds <= 0 ? 0 : distanceMeters / elapsed.inSeconds * 3.6;
-  double get distanceKilometers => distanceMeters / 1000;
+
+  double get averageSpeedKmh => speedKmh;
+
   String get distanceLabel => distanceMeters < 1000
       ? '${distanceMeters.round()} m'
       : '${distanceKilometers.toStringAsFixed(2)} km';
+
+  String get distanceMetersLabel => '${distanceMeters.round()} m';
+
+  String get distanceKilometersLabel =>
+      '${distanceKilometers.toStringAsFixed(2)} km';
+
   String get paceLabel {
-    if (paceSecondsPerKm <= 0 || !paceSecondsPerKm.isFinite) return '-- /km';
-    final total = paceSecondsPerKm.round();
+    final seconds = paceSecondsPerKm;
+    if (seconds <= 0 || !seconds.isFinite) return '--:-- /km';
+    final total = seconds.round();
     return '${total ~/ 60}:${(total % 60).toString().padLeft(2, '0')} /km';
   }
+
+  String get speedLabel => '${speedKmh.toStringAsFixed(1)} km/h';
+
+  String get maxSpeedLabel => '${maxSpeedKmh.toStringAsFixed(1)} km/h';
+
+  String get elevationGainLabel => '${elevationGainMeters.round()} m';
+
+  String get elevationLossLabel => '${elevationLossMeters.round()} m';
+
+  Duration get averageSplit {
+    if (splits.isEmpty) return Duration.zero;
+    final total = splits.fold<int>(0, (sum, split) => sum + split.inSeconds);
+    return Duration(seconds: total ~/ splits.length);
+  }
+
   double get caloriesPerMinute => switch (kind) {
     ActivityKind.cycling => 9,
     ActivityKind.running => 12,
+    ActivityKind.jogging => 10,
     ActivityKind.workout => 10,
     ActivityKind.walking => 5,
     _ => 7,
@@ -168,8 +205,11 @@ class LiveActivitySession {
     Duration? elapsed,
     double? distanceMeters,
     double? elevationGainMeters,
+    double? elevationLossMeters,
+    double? maxSpeedKmh,
     double? calories,
     List<Map<String, double>>? route,
+    List<Duration>? splits,
   }) {
     return LiveActivitySession(
       kind: kind,
@@ -178,14 +218,18 @@ class LiveActivitySession {
       elapsed: elapsed ?? this.elapsed,
       distanceMeters: distanceMeters ?? this.distanceMeters,
       elevationGainMeters: elevationGainMeters ?? this.elevationGainMeters,
+      elevationLossMeters: elevationLossMeters ?? this.elevationLossMeters,
+      maxSpeedKmh: maxSpeedKmh ?? this.maxSpeedKmh,
       calories: calories ?? this.calories,
       route: route ?? this.route,
+      splits: splits ?? this.splits,
     );
   }
 }
 
 ActivityKind _activityKind(String? value) => switch (value) {
   'walking' => ActivityKind.walking,
+  'jogging' => ActivityKind.jogging,
   'running' => ActivityKind.running,
   'cycling' => ActivityKind.cycling,
   'swimming' => ActivityKind.swimming,

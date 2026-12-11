@@ -24,7 +24,6 @@ void main() {
         NutritionScreen,
         ProfileScreen,
         ProgressScreen,
-        StravaScreen,
         WorkoutScreen,
       ],
       everyElement(isNotNull),

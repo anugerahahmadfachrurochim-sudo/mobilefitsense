@@ -6,7 +6,6 @@ import 'package:http/testing.dart';
 import 'package:mobile/data/repositories/body_metrics_repository.dart';
 import 'package:mobile/data/repositories/goals_repository.dart';
 import 'package:mobile/data/repositories/nutrition_repository.dart';
-import 'package:mobile/data/repositories/strava_repository.dart';
 import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
 import 'package:mobile/features/nutrition/models/nutrition_models.dart';
 import 'package:mobile/features/goals/models/goal_models.dart';
@@ -123,33 +122,5 @@ void main() {
     expect(body['dailyCalorieTarget'], 2200);
   });
 
-  test('strava repository reads status and disconnects', () async {
-    final requests = <http.Request>[];
-    final api = _client(
-      (request) async {
-        if (request.method == 'DELETE') {
-          return http.Response(jsonEncode({'connected': false}), 200);
-        }
-        return http.Response(
-          jsonEncode({
-            'provider': 'strava',
-            'configured': true,
-            'connected': false,
-          }),
-          200,
-        );
-      },
-      requests: requests,
-    );
-    final repository = StravaRepository(apiClient: api);
-
-    final status = await repository.getStatus();
-    expect(status.provider, 'strava');
-    expect(status.configured, isTrue);
-
-    await repository.disconnect();
-    expect(requests.last.method, 'DELETE');
-    expect(requests.last.url.path, '/api/v1/integrations/strava');
-  });
 }
 

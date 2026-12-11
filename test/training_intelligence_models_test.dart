@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
-import 'package:mobile/features/integrations/models/integration_models.dart';
 import 'package:mobile/features/nutrition/models/nutrition_models.dart';
 
 void main() {
@@ -41,17 +40,4 @@ void main() {
     expect(json.containsKey('bodyFatPercent'), isFalse);
   });
 
-  test('strava status parses connection metadata', () {
-    final status = StravaStatus.fromJson({
-      'provider': 'strava',
-      'configured': true,
-      'connected': true,
-      'externalUserId': '123',
-      'lastSyncedAt': '2026-12-11T08:00:00Z',
-    });
-    expect(status.configured, isTrue);
-    expect(status.connected, isTrue);
-    expect(status.externalUserId, '123');
-    expect(status.lastSyncedAt, isNotNull);
-  });
 }

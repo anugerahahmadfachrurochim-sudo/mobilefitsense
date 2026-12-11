@@ -10,7 +10,6 @@ import '../../body_metrics/screens/body_metrics_screen.dart';
 import '../../goals/screens/goals_screen.dart';
 import '../../health_intelligence/screens/health_assessment_screen.dart';
 import '../../health_intelligence/screens/symptom_checker_screen.dart';
-import '../../integrations/screens/strava_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
 import '../../personalization/screens/profile_screen.dart';
 import '../../progress/screens/progress_screen.dart';
@@ -104,12 +103,6 @@ class MenuScreen extends StatelessWidget {
               icon: Icons.person_outline,
               title: l10n.profile,
               onTap: () => _open(context, ProfileScreen(user: user)),
-            ),
-            _MenuTile(
-              icon: Icons.link,
-              title: 'Strava',
-              subtitle: l10n.stravaSubtitle,
-              onTap: () => _open(context, const StravaScreen()),
             ),
             _MenuTile(
               icon: Icons.translate_outlined,

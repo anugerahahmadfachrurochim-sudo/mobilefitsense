@@ -1,21 +1,39 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+
 import '../models/activity_models.dart';
 
+/// Live GPS tracker for walking, jogging, running, and cycling.
+///
+/// Filters noisy fixes, rejects impossible jumps, smooths elevation, records
+/// kilometer splits, and never counts a paused segment.
 class LiveActivityController extends ChangeNotifier {
   LiveActivitySession? _session;
   Timer? _timer;
   StreamSubscription<Position>? _positionSubscription;
   Position? _lastPosition;
   DateTime? _lastTick;
+  DateTime? _lastFixAt;
+  double _smoothedAltitude = 0;
+  bool _hasAltitude = false;
+  String _gpsStatus = 'idle';
 
   LiveActivitySession? get session => _session;
+
+  /// `idle`, `starting`, `ready`, `permission_denied`, `service_disabled`,
+  /// or `unavailable`.
+  String get gpsStatus => _gpsStatus;
 
   void start(ActivityKind kind) {
     _timer?.cancel();
     final now = DateTime.now();
     _lastTick = now;
+    _lastFixAt = null;
+    _lastPosition = null;
+    _hasAltitude = false;
+    _gpsStatus = 'starting';
     _session = LiveActivitySession(kind: kind, startedAt: now);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     _startGps();
@@ -23,46 +41,99 @@ class LiveActivityController extends ChangeNotifier {
   }
 
   Future<void> _startGps() async {
-    if (!await Geolocator.isLocationServiceEnabled()) return;
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      _gpsStatus = 'service_disabled';
+      notifyListeners();
+      return;
+    }
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
+      _gpsStatus = 'permission_denied';
+      notifyListeners();
       return;
     }
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: 5,
-      ),
-    ).listen(_onPosition);
+    _positionSubscription =
+        Geolocator.getPositionStream(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.bestForNavigation,
+            distanceFilter: 3,
+          ),
+        ).listen(
+          _onPosition,
+          onError: (_) {
+            _gpsStatus = 'unavailable';
+            notifyListeners();
+          },
+        );
   }
 
   void _onPosition(Position position) {
+    final current = _session;
+    if (current == null) return;
+    // Reject low-accuracy fixes instead of drawing them on the route.
+    if (position.accuracy > 30) return;
+
+    final now = DateTime.now();
     final previous = _lastPosition;
-    _lastPosition = position;
     if (previous == null) {
+      _lastPosition = position;
+      _lastFixAt = now;
+      _smoothedAltitude = position.altitude;
+      _hasAltitude = true;
+      _gpsStatus = 'ready';
       addLocation(
         latitude: position.latitude,
         longitude: position.longitude,
+        altitude: position.altitude,
       );
       return;
     }
-    if (position.accuracy > 50) return;
+
+    final seconds = _lastFixAt == null
+        ? 0.0
+        : now.difference(_lastFixAt!).inMilliseconds / 1000;
     final distance = Geolocator.distanceBetween(
       previous.latitude,
       previous.longitude,
       position.latitude,
       position.longitude,
     );
-    final elevation = position.altitude - previous.altitude;
+    final speed = seconds > 0 ? distance / seconds : 0.0;
+    final limit = current.kind == ActivityKind.cycling ? 30.0 : 12.0;
+    if (seconds > 0 && speed > limit) return; // GPS jump, ignore.
+
+    var gain = 0.0;
+    var loss = 0.0;
+    if (_hasAltitude) {
+      final delta = position.altitude - _smoothedAltitude;
+      if (delta.abs() >= 1.0) {
+        if (delta > 0) {
+          gain = delta;
+        } else {
+          loss = -delta;
+        }
+        _smoothedAltitude = position.altitude;
+      }
+    } else {
+      _smoothedAltitude = position.altitude;
+      _hasAltitude = true;
+    }
+
+    _lastPosition = position;
+    _lastFixAt = now;
+    _gpsStatus = 'ready';
     addLocation(
       latitude: position.latitude,
       longitude: position.longitude,
-      distanceMeters: distance > 0 ? distance : 0,
-      elevationGainMeters: elevation > 0 ? elevation : 0,
+      distanceMeters: distance,
+      elevationGainMeters: gain,
+      elevationLossMeters: loss,
+      speedKmh: speed * 3.6,
+      altitude: position.altitude,
     );
   }
 
@@ -87,6 +158,8 @@ class LiveActivityController extends ChangeNotifier {
     _positionSubscription?.cancel();
     _positionSubscription = null;
     _lastPosition = null;
+    _lastFixAt = null;
+    _gpsStatus = 'idle';
     _session = null;
     notifyListeners();
     if (current == null) return null;
@@ -102,22 +175,47 @@ class LiveActivityController extends ChangeNotifier {
     );
   }
 
+  /// Adds one validated route point. Public so tests and replay can feed the
+  /// session without a real GPS stream.
   void addLocation({
     required double latitude,
     required double longitude,
     double distanceMeters = 0,
     double elevationGainMeters = 0,
+    double elevationLossMeters = 0,
+    double speedKmh = 0,
+    double? altitude,
   }) {
     final current = _session;
     if (current == null || current.isPaused) return;
-    final route = [
-      ...current.route,
-      {'latitude': latitude, 'longitude': longitude},
-    ];
+
+    final point = <String, double>{
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+    if (altitude != null) {
+      point['altitude'] = altitude;
+    }
+    final route = [...current.route, point];
+    final nextDistance = current.distanceMeters + distanceMeters;
+
+    final splits = [...current.splits];
+    final completedKilometers = (nextDistance / 1000).floor();
+    while (splits.length < completedKilometers) {
+      final covered = splits.fold(Duration.zero, (sum, split) => sum + split);
+      final split = current.elapsed - covered;
+      splits.add(split.isNegative ? Duration.zero : split);
+    }
+
     _session = current.copyWith(
-      distanceMeters: current.distanceMeters + distanceMeters,
+      distanceMeters: nextDistance,
       elevationGainMeters: current.elevationGainMeters + elevationGainMeters,
+      elevationLossMeters: current.elevationLossMeters + elevationLossMeters,
+      maxSpeedKmh: speedKmh > current.maxSpeedKmh
+          ? speedKmh
+          : current.maxSpeedKmh,
       route: route,
+      splits: splits,
     );
     notifyListeners();
   }
@@ -128,12 +226,10 @@ class LiveActivityController extends ChangeNotifier {
     if (current == null || last == null || current.isPaused) return;
     final now = DateTime.now();
     _lastTick = now;
+    final elapsed = current.elapsed + now.difference(last);
     _session = current.copyWith(
-      elapsed: current.elapsed + now.difference(last),
-      calories: (current.elapsed.inSeconds +
-              now.difference(last).inSeconds) /
-          60 *
-          current.caloriesPerMinute,
+      elapsed: elapsed,
+      calories: elapsed.inSeconds / 60 * current.caloriesPerMinute,
     );
     notifyListeners();
   }

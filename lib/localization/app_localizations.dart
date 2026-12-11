@@ -190,6 +190,43 @@ class AppLocalizations {
   String get chooseSport => _text('Pilih olahraga', 'Choose a sport');
   String get jogging => _text('Joging', 'Jogging');
   String get startActivity => _text('Mulai aktivitas', 'Start activity');
+  String get liveGpsFeature =>
+      _text('GPS live dan pelacakan rute', 'Live GPS and route tracking');
+  String get openStreetMapFeature =>
+      _text('Peta OpenStreetMap gratis', 'Free OpenStreetMap map');
+  String get routeLineFeature => _text(
+    'Garis rute yang sudah dilewati',
+    'Line for the route already covered',
+  );
+  String get distanceMeters => _text('meter', 'meters');
+  String get distanceKilometers => _text('kilometer', 'kilometers');
+  String get averageSpeed => _text('Kecepatan rata-rata', 'Average speed');
+  String get maxSpeed => _text('Kecepatan maks', 'Max speed');
+  String get mlIntensity => _text('Intensitas ML', 'ML intensity');
+  String get mlScore => _text('Skor', 'Score');
+  String get mlConfidence => _text('Keyakinan', 'Confidence');
+  String get intensityHigh => _text('Tinggi', 'High');
+  String get intensityModerate => _text('Sedang', 'Moderate');
+  String get intensityLight => _text('Ringan', 'Light');
+  String get recommendationHydrateRecover => _text(
+    'Pertahankan hidrasi dan lakukan pemulihan setelah aktivitas.',
+    'Stay hydrated and recover after the activity.',
+  );
+  String get recommendationIncreaseGradually => _text(
+    'Tingkatkan durasi secara bertahap sesuai kemampuan.',
+    'Increase duration gradually according to your ability.',
+  );
+  String get gpsSearching =>
+      _text('Mencari sinyal GPS...', 'Searching for GPS signal...');
+  String get gpsReady => _text('GPS aktif', 'GPS active');
+  String get gpsPermissionDenied =>
+      _text('Izin lokasi ditolak.', 'Location permission denied.');
+  String get gpsServiceDisabled =>
+      _text('Layanan lokasi tidak aktif.', 'Location service is disabled.');
+  String get gpsUnavailable => _text('GPS tidak tersedia.', 'GPS unavailable.');
+  String get activitySaved => _text('Aktivitas tersimpan.', 'Activity saved.');
+  String get activitySaveFailed =>
+      _text('Gagal menyimpan aktivitas.', 'Failed to save activity.');
   String get stravaLikeActivity =>
       _text('Aktivitas seperti Strava', 'Strava-style activity');
   String get distance => _text('Jarak', 'Distance');
