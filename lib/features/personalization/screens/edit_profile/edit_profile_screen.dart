@@ -1,0 +1,365 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:mobile/utils/constants/app_sizes.dart';
+import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/widgets/app_button.dart';
+import 'package:mobile/common/widgets/app_snackbar.dart';
+import 'package:mobile/common/widgets/app_text_field.dart';
+import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/data/repositories/profile_service.dart';
+
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key, this.user, this.profileService});
+
+  final User? user;
+  final ProfileService? profileService;
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _firstName;
+  late final TextEditingController _middleName;
+  late final TextEditingController _lastName;
+  late final TextEditingController _username;
+  late final TextEditingController _birthPlace;
+  late final TextEditingController _height;
+  late final TextEditingController _weight;
+  late final TextEditingController _bio;
+  DateTime? _birthDate;
+  String? _gender;
+  String? _activityLevel;
+  String? _goal;
+  bool _saving = false;
+  ProfileService? _resolvedService;
+  bool _resolvedDependencies = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_resolvedDependencies) return;
+    _resolvedDependencies = true;
+    _resolvedService =
+        widget.profileService ?? AppBindingsScope.maybeOf(context)?.profileService;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final name = widget.user?.displayName?.trim().split(RegExp(r'\s+')) ?? [];
+    _firstName = TextEditingController(text: name.isEmpty ? '' : name.first);
+    _middleName = TextEditingController();
+    _lastName = TextEditingController(
+      text: name.length > 1 ? name.sublist(1).join(' ') : '',
+    );
+    _username = TextEditingController();
+    _birthPlace = TextEditingController();
+    _height = TextEditingController();
+    _weight = TextEditingController();
+    _bio = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _firstName,
+      _middleName,
+      _lastName,
+      _username,
+      _birthPlace,
+      _height,
+      _weight,
+      _bio,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.editProfile)),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: AppSizes.pagePadding,
+          children: [
+            Text(l10n.profileSubtitle),
+            const SizedBox(height: AppSizes.large),
+            AppTextField(
+              controller: _firstName,
+              label: l10n.firstName,
+              icon: Icons.person_outline,
+              validator: _required(l10n),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            AppTextField(
+              controller: _middleName,
+              label: l10n.middleName,
+              icon: Icons.person_outline,
+            ),
+            const SizedBox(height: AppSizes.medium),
+            AppTextField(
+              controller: _lastName,
+              label: l10n.lastName,
+              icon: Icons.person_outline,
+            ),
+            const SizedBox(height: AppSizes.medium),
+            AppTextField(
+              controller: _username,
+              label: l10n.username,
+              icon: Icons.alternate_email,
+              validator: _required(l10n),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            AppTextField(
+              controller: _birthPlace,
+              label: l10n.birthPlace,
+              icon: Icons.location_on_outlined,
+            ),
+            const SizedBox(height: AppSizes.medium),
+            _DateField(
+              label: l10n.birthDate,
+              value: _birthDate,
+              onTap: _selectBirthDate,
+            ),
+            const SizedBox(height: AppSizes.medium),
+            _ChoiceField(
+              label: l10n.gender,
+              value: _gender == null ? l10n.chooseGender : _genderLabel(l10n),
+              onTap: () => _chooseGender(l10n),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            Row(
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: _height,
+                    label: l10n.height,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: AppSizes.medium),
+                Expanded(
+                  child: AppTextField(
+                    controller: _weight,
+                    label: l10n.weight,
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.medium),
+            _ChoiceField(
+              label: l10n.activityLevel,
+              value: _activityLevel ?? l10n.activityLevel,
+              onTap: () => _chooseActivityLevel(l10n),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            _ChoiceField(
+              label: l10n.fitnessGoal,
+              value: _goal ?? l10n.fitnessGoal,
+              onTap: () => _chooseGoal(l10n),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            AppTextField(
+              controller: _bio,
+              label: l10n.bioOptional,
+              icon: Icons.notes_outlined,
+              maxLines: 3,
+            ),
+            const SizedBox(height: AppSizes.extraLarge),
+            AppButton(
+              label: l10n.saveChanges,
+              icon: Icons.check,
+              loading: _saving,
+              onPressed: _save,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  FormFieldValidator<String> _required(AppLocalizations l10n) {
+    return (value) =>
+        value == null || value.trim().isEmpty ? l10n.fillRequired : null;
+  }
+
+  String _genderLabel(AppLocalizations l10n) => switch (_gender) {
+    'male' => l10n.male,
+    'female' => l10n.female,
+    _ => l10n.other,
+  };
+
+  Future<void> _selectBirthDate() async {
+    final selected = await showDatePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+      initialDate:
+          _birthDate ?? DateTime.now().subtract(const Duration(days: 365 * 25)),
+    );
+    if (selected != null) setState(() => _birthDate = selected);
+  }
+
+  Future<void> _chooseGender(AppLocalizations l10n) async {
+    final value = await _choose<String>(l10n.gender, [
+      (l10n.male, 'male'),
+      (l10n.female, 'female'),
+      (l10n.other, 'other'),
+    ]);
+    if (value != null) setState(() => _gender = value);
+  }
+
+  Future<void> _chooseActivityLevel(AppLocalizations l10n) async {
+    final value = await _choose<String>(l10n.activityLevel, [
+      (l10n.sedentary, 'sedentary'),
+      (l10n.lowActivity, 'low'),
+      (l10n.moderate, 'moderate'),
+      (l10n.active, 'active'),
+      (l10n.extreme, 'extreme'),
+    ]);
+    if (value != null) setState(() => _activityLevel = value);
+  }
+
+  Future<void> _chooseGoal(AppLocalizations l10n) async {
+    final value = await _choose<String>(l10n.fitnessGoal, [
+      (l10n.loseWeight, 'lose_weight'),
+      (l10n.maintain, 'maintain'),
+      (l10n.buildMuscle, 'build_muscle'),
+      (l10n.endurance, 'endurance'),
+    ]);
+    if (value != null) setState(() => _goal = value);
+  }
+
+  Future<T?> _choose<T>(String title, List<(String, T)> options) {
+    return showModalBottomSheet<T>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(AppSizes.medium),
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ...options.map(
+              (option) => ListTile(
+                title: Text(option.$1),
+                onTap: () => Navigator.of(context).pop(option.$2),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final user = widget.user ?? FirebaseAuth.instance.currentUser;
+    if (user == null || _birthDate == null || _gender == null) {
+      if (mounted) {
+        AppSnackBar.show(context, AppLocalizations.of(context).fillRequired);
+      }
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      final result = await (_resolvedService ?? ProfileService()).saveProfile(
+        user: user,
+        firstName: _firstName.text.trim(),
+        middleName: _middleName.text.trim(),
+        lastName: _lastName.text.trim(),
+        username: _username.text.trim(),
+        birthPlace: _birthPlace.text.trim(),
+        birthDate: _birthDate!,
+        gender: _gender!,
+        heightCM: double.tryParse(_height.text) ?? 0,
+        weightKG: double.tryParse(_weight.text) ?? 0,
+        activityLevel: _activityLevel ?? 'moderate',
+        goal: _goal ?? 'maintain',
+        locale: Localizations.localeOf(context).languageCode,
+        units: 'metric',
+        bio: _bio.text.trim(),
+      );
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        AppSnackBar.show(
+          context,
+          result.queued ? l10n.changesQueued : l10n.profileUpdated,
+          type: AppSnackBarType.success,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        AppSnackBar.show(context, AppLocalizations.of(context).saveFailed);
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+}
+
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final DateTime? value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.calendar_today_outlined),
+        ),
+        child: Text(
+          value == null
+              ? label
+              : '${value!.day}/${value!.month}/${value!.year}',
+        ),
+      ),
+    );
+  }
+}
+
+class _ChoiceField extends StatelessWidget {
+  const _ChoiceField({
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSizes.inputRadius),
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: const Icon(Icons.expand_more),
+        ),
+        child: Text(value),
+      ),
+    );
+  }
+}

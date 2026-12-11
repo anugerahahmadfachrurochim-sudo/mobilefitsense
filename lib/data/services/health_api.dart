@@ -1,0 +1,142 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:http/http.dart' as http;
+
+import 'package:mobile/config/app_config.dart';
+import 'package:mobile/features/health/models/health_model.dart';
+import 'package:mobile/utils/http/api_client.dart';
+
+import '../models/api_failure.dart';
+import '../models/cached_result.dart';
+import '../repositories/repository_support.dart';
+
+typedef HealthTokenProvider = Future<String?> Function();
+
+class HealthSubmissionResult {
+  const HealthSubmissionResult({required this.alerts, this.queued = false});
+
+  final List<HealthAlertModel> alerts;
+  final bool queued;
+}
+
+class HealthApi extends OfflineAwareRepository {
+  HealthApi({
+    FirebaseAuth? auth,
+    http.Client? client,
+    String? baseUrl,
+    HealthTokenProvider? tokenProvider,
+    ApiClient? apiClient,
+    super.cacheService,
+    super.syncService,
+    super.uidProvider,
+  }) : _api =
+           apiClient ??
+           ApiClient(
+             baseUrl:
+                 baseUrl ??
+                 AppConfig.apiBaseUrl,
+             client: client,
+             tokenProvider:
+                 tokenProvider ??
+                 () async {
+                   final resolvedAuth = auth ?? FirebaseAuth.instance;
+                   return resolvedAuth.currentUser?.getIdToken();
+                 },
+           );
+
+  final ApiClient _api;
+
+  Future<HealthSummaryModel> getSummary() async {
+    final body = await _api.getJson('/api/v1/health/summary');
+    await cacheWrite('health_summary', body);
+    return HealthSummaryModel.fromJson(body);
+  }
+
+  Future<CachedResult<HealthSummaryModel>> getSummaryCached() {
+    return readThrough(
+      resource: 'health_summary',
+      fetch: () => _api.getJson('/api/v1/health/summary'),
+      parse: HealthSummaryModel.fromJson,
+    );
+  }
+
+  Future<List<HealthAlertModel>> getAlerts() async {
+    final items = await _api.getJsonList('/api/v1/health/alerts');
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(HealthAlertModel.fromJson)
+        .toList(growable: false);
+  }
+
+  /// Submits a measurement and reports whether the write was queued locally
+  /// because the device is offline.
+  Future<HealthSubmissionResult> submitMeasurement({
+    required DateTime measuredAt,
+    int? heartRate,
+    int? restingHeartRate,
+    double? weightKg,
+    int? sleepMinutes,
+    String source = 'manual',
+    String? idempotencyKey,
+  }) async {
+    final body = <String, dynamic>{
+      'measuredAt': measuredAt.toUtc().toIso8601String(),
+      'heartRate': ?heartRate,
+      'restingHeartRate': ?restingHeartRate,
+      'weightKg': ?weightKg,
+      'sleepMinutes': ?sleepMinutes,
+      'source': source,
+    };
+    final key =
+        idempotencyKey ?? OfflineAwareRepository.newIdempotencyKey('health');
+    try {
+      final response = await _api.postJson(
+        '/api/v1/health/measurements',
+        idempotencyKey: key,
+        body: body,
+      );
+      return HealthSubmissionResult(
+        alerts: _parseAlerts(response['alerts']),
+      );
+    } on ApiFailure catch (failure) {
+      final queued = await enqueueOfflineWrite(
+        method: 'POST',
+        path: '/api/v1/health/measurements',
+        body: body,
+        idempotencyKey: key,
+        failure: failure,
+      );
+      if (queued) return const HealthSubmissionResult(alerts: [], queued: true);
+      rethrow;
+    }
+  }
+
+  Future<List<HealthAlertModel>> postMeasurement({
+    required DateTime measuredAt,
+    int? heartRate,
+    int? restingHeartRate,
+    double? weightKg,
+    int? sleepMinutes,
+    String source = 'manual',
+    String? idempotencyKey,
+  }) async {
+    final result = await submitMeasurement(
+      measuredAt: measuredAt,
+      heartRate: heartRate,
+      restingHeartRate: restingHeartRate,
+      weightKg: weightKg,
+      sleepMinutes: sleepMinutes,
+      source: source,
+      idempotencyKey: idempotencyKey,
+    );
+    return result.alerts;
+  }
+
+  List<HealthAlertModel> _parseAlerts(Object? alerts) {
+    if (alerts is! List) return const [];
+    return alerts
+        .whereType<Map<String, dynamic>>()
+        .map(HealthAlertModel.fromJson)
+        .toList(growable: false);
+  }
+}
+

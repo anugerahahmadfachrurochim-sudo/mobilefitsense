@@ -1,0 +1,77 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/insight_priority.dart';
+
+export '../models/insight_priority.dart';
+
+class InsightCard extends StatelessWidget {
+  const InsightCard({
+    super.key,
+    required this.title,
+    required this.summary,
+    this.evidence,
+    this.actionLabel,
+    this.onAction,
+    this.priority = InsightPriority.normal,
+  });
+
+  final String title;
+  final String summary;
+  final String? evidence;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final InsightPriority priority;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final accent = switch (priority) {
+      InsightPriority.low => colors.primary,
+      InsightPriority.normal => colors.tertiary,
+      InsightPriority.high => colors.error,
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_awesome, size: 20, color: accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(summary, style: const TextStyle(height: 1.45)),
+            if (evidence != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                evidence!,
+                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
+              ),
+            ],
+            if (actionLabel != null) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: onAction,
+                  child: Text(actionLabel!),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+

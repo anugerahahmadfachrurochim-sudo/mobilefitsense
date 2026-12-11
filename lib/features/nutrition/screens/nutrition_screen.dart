@@ -1,0 +1,309 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../common/widgets/empty_state.dart';
+import '../../../common/widgets/error_state.dart';
+import '../../../common/widgets/loading_skeleton.dart';
+import '../../../localization/app_localizations.dart';
+import '../controllers/nutrition_controller.dart';
+import '../models/nutrition_models.dart';
+
+class NutritionScreen extends StatefulWidget {
+  const NutritionScreen({super.key, this.loader});
+
+  final Future<NutritionDiary> Function()? loader;
+
+  @override
+  State<NutritionScreen> createState() => _NutritionScreenState();
+}
+
+class _NutritionScreenState extends State<NutritionScreen> {
+  late final NutritionController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = NutritionController(loader: widget.loader)..load();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addEntry() async {
+    final l10n = AppLocalizations.of(context);
+    final input = await showDialog<NutritionEntryInput>(
+      context: context,
+      builder: (_) => const _AddNutritionDialog(),
+    );
+    if (input == null || !mounted) return;
+    try {
+      await _controller.addEntry(input);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.mealSaved)),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.saveFailed)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.nutrition)),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addEntry,
+        icon: const Icon(Icons.add),
+        label: Text(l10n.logMeal),
+      ),
+      body: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final state = _controller.state;
+          if (state.isLoading || state.isIdle) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  FitSenseLoadingSkeleton(height: 90),
+                  SizedBox(height: 16),
+                  FitSenseLoadingSkeleton(height: 72),
+                  SizedBox(height: 12),
+                  FitSenseLoadingSkeleton(height: 72),
+                ],
+              ),
+            );
+          }
+              if (state.hasError) {
+            return FitSenseErrorState(
+              title: l10n.loadFailedTitle,
+              message: l10n.loadFailedMessage,
+              retryLabel: l10n.retry,
+              onRetry: _controller.load,
+            );
+          }
+          final diary = state.data;
+          if (diary == null || diary.entries.isEmpty) {
+            return FitSenseEmptyState(
+              title: l10n.noMealsYet,
+              message: l10n.noMealsMessage,
+              icon: Icons.restaurant_outlined,
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+            children: [
+              _TotalsCard(totals: diary.totals),
+              const SizedBox(height: 16),
+              for (final entry in diary.entries) ...[
+                Card(
+                  child: ListTile(
+                    leading: CircleAvatar(child: Text(entry.mealType.isEmpty ? '?' : entry.mealType[0].toUpperCase())),
+                    title: Text(entry.name),
+                    subtitle: Text(
+                       '${_mealTypeLabel(entry.mealType, l10n)} · ${entry.proteinG.round()}g ${l10n.proteinGrams} · ${entry.carbsG.round()}g ${l10n.carbsGrams} · ${entry.fatG.round()}g ${l10n.fatGrams}',
+                    ),
+                    trailing: Text('${entry.calories.round()} kcal'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _TotalsCard extends StatelessWidget {
+  const _TotalsCard({required this.totals});
+
+  final NutritionTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.todayTotals, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                _Total(label: l10n.calories, value: '${totals.calories.round()}', unit: 'kcal'),
+                _Total(label: l10n.proteinGrams, value: '${totals.proteinG.round()}', unit: 'g'),
+                _Total(label: l10n.carbsGrams, value: '${totals.carbsG.round()}', unit: 'g'),
+                _Total(label: l10n.fatGrams, value: '${totals.fatG.round()}', unit: 'g'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Total extends StatelessWidget {
+  const _Total({required this.label, required this.value, required this.unit});
+
+  final String label;
+  final String value;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 2),
+          Text.rich(
+            TextSpan(
+              text: value,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+              children: [TextSpan(text: ' $unit', style: theme.textTheme.labelSmall)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AddNutritionDialog extends StatefulWidget {
+  const _AddNutritionDialog();
+
+  @override
+  State<_AddNutritionDialog> createState() => _AddNutritionDialogState();
+}
+
+class _AddNutritionDialogState extends State<_AddNutritionDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _calories = TextEditingController();
+  final _protein = TextEditingController();
+  final _carbs = TextEditingController();
+  final _fat = TextEditingController();
+  String _mealType = 'snack';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _calories.dispose();
+    _protein.dispose();
+    _carbs.dispose();
+    _fat.dispose();
+    super.dispose();
+  }
+
+  double? _number(TextEditingController controller) =>
+      controller.text.trim().isEmpty ? null : double.tryParse(controller.text.trim());
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.logMeal),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _name,
+                decoration: InputDecoration(labelText: l10n.mealName),
+                validator: (value) => (value == null || value.trim().isEmpty) ? l10n.nameRequired : null,
+              ),
+              TextFormField(
+                controller: _calories,
+                keyboardType: TextInputType.number,
+                 decoration: InputDecoration(labelText: l10n.caloriesKcal),
+                 validator: (value) => double.tryParse(value ?? '') == null ? l10n.invalidNumberInput : null,
+              ),
+              DropdownButtonFormField<String>(
+                initialValue: _mealType,
+                 decoration: InputDecoration(labelText: l10n.mealType),
+                 items: [
+                   DropdownMenuItem(value: 'breakfast', child: Text(l10n.breakfast)),
+                   DropdownMenuItem(value: 'lunch', child: Text(l10n.lunch)),
+                   DropdownMenuItem(value: 'dinner', child: Text(l10n.dinner)),
+                   DropdownMenuItem(value: 'snack', child: Text(l10n.snack)),
+                ],
+                onChanged: (value) => setState(() => _mealType = value ?? 'snack'),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _protein,
+                      keyboardType: TextInputType.number,
+                       decoration: InputDecoration(labelText: l10n.proteinGrams),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _carbs,
+                      keyboardType: TextInputType.number,
+                       decoration: InputDecoration(labelText: l10n.carbsGrams),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _fat,
+                      keyboardType: TextInputType.number,
+                       decoration: InputDecoration(labelText: l10n.fatGrams),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () {
+            if (!(_formKey.currentState?.validate() ?? false)) return;
+            Navigator.pop(
+              context,
+              NutritionEntryInput(
+                name: _name.text.trim(),
+                calories: double.parse(_calories.text.trim()),
+                mealType: _mealType,
+                proteinG: _number(_protein),
+                carbsG: _number(_carbs),
+                fatG: _number(_fat),
+                consumedAt: DateTime.now(),
+              ),
+            );
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+String _mealTypeLabel(String value, AppLocalizations l10n) => switch (value) {
+  'breakfast' => l10n.breakfast,
+  'lunch' => l10n.lunch,
+  'dinner' => l10n.dinner,
+  _ => l10n.snack,
+};

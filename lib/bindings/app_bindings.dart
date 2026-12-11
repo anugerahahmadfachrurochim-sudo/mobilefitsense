@@ -1,0 +1,263 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../config/app_config.dart';
+import '../data/repositories/activity_repository.dart';
+import '../data/repositories/body_metrics_repository.dart';
+import '../data/repositories/goals_repository.dart';
+import '../data/repositories/health_intelligence_repository.dart';
+import '../data/repositories/home_repository.dart';
+import '../data/repositories/insights_repository.dart';
+import '../data/repositories/nutrition_repository.dart';
+import '../data/repositories/personalization_repository.dart';
+import '../data/repositories/progress_repository.dart';
+import '../data/repositories/repository_support.dart';
+import '../data/repositories/workout_repository.dart';
+import '../data/services/auth_service.dart';
+import '../data/services/cache_service.dart';
+import '../data/services/fitness_api.dart';
+import '../data/services/health_api.dart';
+import '../data/repositories/profile_service.dart';
+import '../data/services/sync_service.dart';
+import '../utils/http/api_client.dart';
+
+/// Composition root for the mobile application.
+///
+/// Screens do not construct HTTP clients or repositories directly. Production
+/// code can use [AppBindings.production], while tests can inject fakes into
+/// feature controllers without initializing Firebase.
+class AppBindings {
+  factory AppBindings({
+    AuthService? authService,
+    ApiClient? apiClient,
+    CacheService? cacheService,
+    SyncService? syncService,
+    UidProvider? uidProvider,
+    FitnessApi? fitnessApi,
+    HealthApi? healthApi,
+    ProfileService? profileService,
+  }) {
+    final resolvedApiClient = apiClient ?? _productionApiClient();
+    final resolvedCache = cacheService ?? CacheService();
+    final resolvedSync = syncService ?? SyncService();
+    final resolvedUid = uidProvider ?? _firebaseUid;
+    return AppBindings._(
+      authService: authService ?? AuthService(),
+      apiClient: resolvedApiClient,
+      cacheService: resolvedCache,
+      syncService: resolvedSync,
+      uidProvider: resolvedUid,
+      fitnessApi:
+          fitnessApi ??
+          FitnessApi(
+            apiClient: resolvedApiClient,
+            cacheService: resolvedCache,
+            syncService: resolvedSync,
+            uidProvider: resolvedUid,
+          ),
+      healthApi:
+          healthApi ??
+          HealthApi(
+            apiClient: resolvedApiClient,
+            cacheService: resolvedCache,
+            syncService: resolvedSync,
+            uidProvider: resolvedUid,
+          ),
+      profileService:
+          profileService ??
+          ProfileService(
+            apiClient: resolvedApiClient,
+            cacheService: resolvedCache,
+            syncService: resolvedSync,
+            uidProvider: resolvedUid,
+          ),
+    );
+  }
+
+  AppBindings._({
+    required this.authService,
+    required this.apiClient,
+    required this.cacheService,
+    required this.syncService,
+    required this.uidProvider,
+    required this.fitnessApi,
+    required this.healthApi,
+    required this.profileService,
+  });
+
+  final AuthService authService;
+  final ApiClient apiClient;
+  final CacheService cacheService;
+  final SyncService syncService;
+  final UidProvider uidProvider;
+  final FitnessApi fitnessApi;
+  final HealthApi healthApi;
+  final ProfileService profileService;
+
+  ActivityRepository get activityRepository => ActivityRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  HomeRepository get homeRepository => HomeRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  WorkoutRepository get workoutRepository => WorkoutRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  ProgressRepository get progressRepository => ProgressRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  InsightsRepository get insightsRepository => InsightsRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  PersonalizationRepository get personalizationRepository =>
+      PersonalizationRepository(
+        apiClient: apiClient,
+        cacheService: cacheService,
+        syncService: syncService,
+        uidProvider: uidProvider,
+      );
+
+  GoalsRepository get goalsRepository => GoalsRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  NutritionRepository get nutritionRepository => NutritionRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  BodyMetricsRepository get bodyMetricsRepository => BodyMetricsRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+
+  HealthIntelligenceRepository get healthIntelligenceRepository =>
+      HealthIntelligenceRepository(
+        apiClient: apiClient,
+        cacheService: cacheService,
+        syncService: syncService,
+        uidProvider: uidProvider,
+      );
+
+  /// Replays writes that were queued while offline. Every queued operation
+  /// keeps its original idempotency key so a retry cannot duplicate a record.
+  Future<SyncFlushResult> flushPendingWrites() async {
+    final uid = uidProvider();
+    if (uid == null) {
+      return const SyncFlushResult(completed: 0, failed: 0, pending: 0);
+    }
+    return syncService.flush(
+      uid: uid,
+      execute: (operation) async {
+        final request = switch (operation.operation) {
+          'POST' => apiClient.postJson(
+            operation.path,
+            body: operation.body,
+            idempotencyKey: operation.idempotencyKey,
+          ),
+          'PUT' => apiClient.putJson(
+            operation.path,
+            body: operation.body,
+            idempotencyKey: operation.idempotencyKey,
+          ),
+          _ => Future<void>.error(
+            StateError('Unsupported sync operation ${operation.operation}'),
+          ),
+        };
+        await request;
+      },
+    );
+  }
+
+  /// Clears cached data and queued writes for the signed-in user. Call this on
+  /// sign-out so another account on the device cannot read stale data.
+  Future<void> clearLocalData() async {
+    final uid = uidProvider();
+    if (uid == null) return;
+    await Future.wait([
+      cacheService.clearUser(uid: uid),
+      syncService.clear(uid: uid),
+    ]);
+  }
+
+  static AppBindings production() => AppBindings();
+
+  static String? _firebaseUid() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      // Firebase may not be initialized in widget tests.
+      return null;
+    }
+  }
+
+  static ApiClient _productionApiClient() {
+    return ApiClient(
+      baseUrl: AppConfig.apiBaseUrl,
+      tokenProvider: () async {
+        final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+        return token;
+      },
+    );
+  }
+}
+
+/// Exposes the composition root to screens without passing every service
+/// through constructor parameters. Tests that build a screen in isolation can
+/// still inject fake loaders/services directly.
+class AppBindingsScope extends InheritedWidget {
+  const AppBindingsScope({
+    super.key,
+    required this.bindings,
+    required super.child,
+  });
+
+  final AppBindings bindings;
+
+  static AppBindings? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<AppBindingsScope>()
+        ?.bindings;
+  }
+
+  static AppBindings of(BuildContext context) {
+    final bindings = maybeOf(context);
+    assert(bindings != null, 'AppBindingsScope is missing above this widget.');
+    return bindings!;
+  }
+
+  @override
+  bool updateShouldNotify(AppBindingsScope oldWidget) =>
+      bindings != oldWidget.bindings;
+}
+
+
+

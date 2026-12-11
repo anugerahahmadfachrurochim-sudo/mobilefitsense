@@ -1,0 +1,330 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../common/widgets/error_state.dart';
+import '../../../common/widgets/loading_skeleton.dart';
+import '../../../localization/app_localizations.dart';
+import '../controllers/health_assessment_controller.dart';
+import '../models/health_intelligence_models.dart';
+
+class HealthAssessmentScreen extends StatefulWidget {
+  const HealthAssessmentScreen({super.key, this.loader});
+
+  final Future<HealthAssessment> Function()? loader;
+
+  @override
+  State<HealthAssessmentScreen> createState() => _HealthAssessmentScreenState();
+}
+
+class _HealthAssessmentScreenState extends State<HealthAssessmentScreen> {
+  late final HealthAssessmentController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = HealthAssessmentController(loader: widget.loader)..load();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.healthAssessment)),
+      body: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final state = _controller.state;
+          if (state.isLoading || state.isIdle) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  FitSenseLoadingSkeleton(height: 90),
+                  SizedBox(height: 12),
+                  FitSenseLoadingSkeleton(height: 90),
+                  SizedBox(height: 12),
+                  FitSenseLoadingSkeleton(height: 140),
+                ],
+              ),
+            );
+          }
+          if (state.hasError) {
+            return FitSenseErrorState(
+              title: l10n.loadFailedTitle,
+               message: l10n.loadFailedMessage,
+              retryLabel: l10n.retry,
+              onRetry: _controller.load,
+            );
+          }
+          final assessment = state.data;
+          if (assessment == null) return const SizedBox.shrink();
+          return _AssessmentView(assessment: assessment);
+        },
+      ),
+    );
+  }
+}
+
+class _AssessmentView extends StatelessWidget {
+  const _AssessmentView({required this.assessment});
+
+  final HealthAssessment assessment;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+      children: [
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 32,
+                  child: Text(
+                    assessment.bmi.toStringAsFixed(1),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${l10n.bmiLabel} · ${_bmiLabel(assessment.bmiCategory, l10n)}',
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${l10n.idealWeightLabel}: ${assessment.idealMinKg.toStringAsFixed(1)} - ${assessment.idealMaxKg.toStringAsFixed(1)} kg',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _VitalTile(
+          icon: Icons.favorite_outline,
+          label: l10n.heartRateLabel,
+          value: assessment.heartRate.latestBpm == null
+              ? l10n.notMeasuredYet
+              : '${assessment.heartRate.latestBpm} bpm',
+          detail: assessment.heartRate.restingBpm == null
+              ? null
+               : l10n.heartRateDetailValue(
+                   assessment.heartRate.restingBpm,
+                   assessment.heartRate.maxBpm,
+                 ),
+        ),
+        _VitalTile(
+          icon: Icons.water_drop_outlined,
+          label: l10n.bloodPressureLabel,
+          value: assessment.bloodPressure.value == null
+              ? l10n.notMeasuredYet
+              : '${assessment.bloodPressure.value}/${assessment.bloodPressure.secondary ?? '-'} mmHg',
+          detail: assessment.bloodPressure.label,
+        ),
+        _VitalTile(
+          icon: Icons.bloodtype_outlined,
+          label: l10n.bloodGlucoseLabel,
+          value: assessment.bloodGlucose.value == null
+              ? l10n.notMeasuredYet
+              : '${assessment.bloodGlucose.value} mg/dL',
+          detail: assessment.bloodGlucose.label,
+        ),
+        _VitalTile(
+          icon: Icons.air,
+          label: l10n.oxygenSaturationLabel,
+          value: assessment.oxygenSaturation.value == null
+              ? l10n.notMeasuredYet
+              : '${assessment.oxygenSaturation.value}%',
+          detail: assessment.oxygenSaturation.category,
+        ),
+        _VitalTile(
+          icon: Icons.thermostat_outlined,
+          label: l10n.bodyTemperatureLabel,
+          value: assessment.bodyTemperature.value == null
+              ? l10n.notMeasuredYet
+              : '${assessment.bodyTemperature.value} °C',
+          detail: assessment.bodyTemperature.category,
+        ),
+        const SizedBox(height: 20),
+        Text(l10n.riskPrediction, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        for (final risk in assessment.risks) _RiskCard(risk: risk),
+        const SizedBox(height: 20),
+        Text(l10n.organSystems, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(
+            children: [
+              for (final system in assessment.systems)
+                ExpansionTile(
+                  leading: Icon(_systemIcon(system.system)),
+                  title: Text(system.organ),
+                  subtitle: Text('${system.system} · ${_statusLabel(system.status, l10n)}'),
+                  childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final signal in system.signals)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text('• $signal'),
+                      ),
+                    if (system.advice.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(system.advice, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                    ],
+                  ],
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text(l10n.recommendations, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: 8),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final item in assessment.recommendations)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.check_circle_outline, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(item)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          assessment.disclaimer.isEmpty ? l10n.medicalDisclaimer : assessment.disclaimer,
+          style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant, height: 1.4),
+        ),
+      ],
+    );
+  }
+
+  static String _bmiLabel(String category, AppLocalizations l10n) {
+    return switch (category) {
+      'underweight' => l10n.riskLow,
+      'ideal' => l10n.statusGood,
+      'overweight' => l10n.statusAttention,
+      'obese' => l10n.statusWarning,
+      _ => l10n.notMeasuredYet,
+    };
+  }
+
+  static String _statusLabel(String status, AppLocalizations l10n) {
+    return switch (status) {
+      'good' => l10n.statusGood,
+      'attention' => l10n.statusAttention,
+      'warning' => l10n.statusWarning,
+      _ => l10n.notMeasuredYet,
+    };
+  }
+
+  static IconData _systemIcon(String system) {
+    return switch (system) {
+      'Kardiovaskular' => Icons.favorite_outline,
+      'Metabolik' => Icons.bloodtype_outlined,
+      'Pernapasan' => Icons.air,
+      'Urinaria' => Icons.water_drop_outlined,
+      'Hepatobilier' => Icons.science_outlined,
+      'Muskuloskeletal' => Icons.accessibility_new,
+      _ => Icons.monitor_heart_outlined,
+    };
+  }
+}
+
+class _VitalTile extends StatelessWidget {
+  const _VitalTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.detail,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        leading: CircleAvatar(child: Icon(icon, size: 20)),
+        title: Text(label),
+        subtitle: detail == null || detail!.isEmpty
+            ? null
+            : Text(detail!, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+        trailing: Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+}
+
+class _RiskCard extends StatelessWidget {
+  const _RiskCard({required this.risk});
+
+  final RiskScore risk;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final name = risk.kind == 'cardiovascular' ? l10n.cardiovascularRisk : l10n.diabetesRisk;
+    final level = switch (risk.level) {
+      'low' => l10n.riskLow,
+      'moderate' => l10n.riskModerate,
+      'high' => l10n.riskHigh,
+      _ => l10n.riskVeryHigh,
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w800))),
+                Text('${risk.score}% · $level', style: TextStyle(color: theme.colorScheme.primary)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(value: risk.score / 100, minHeight: 8),
+            if (risk.factors.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Text(l10n.contributingFactors,
+                  style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant)),
+              for (final factor in risk.factors)
+                Text('• $factor', style: const TextStyle(fontSize: 12)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
