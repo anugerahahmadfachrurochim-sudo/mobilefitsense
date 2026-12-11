@@ -26,6 +26,9 @@ class ActivityMlService {
             : 7,
       ActivityKind.jogging => speed >= 10 ? 10 : 8,
       ActivityKind.walking => speed >= 6 ? 5 : 3.5,
+      ActivityKind.fitness => speed >= 8 ? 8 : 6,
+      ActivityKind.gym => 8,
+      ActivityKind.homeWorkout => speed >= 6 ? 9 : 7,
       ActivityKind.workout => 7,
       _ => 6,
     };

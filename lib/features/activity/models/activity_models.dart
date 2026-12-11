@@ -3,11 +3,20 @@ enum ActivityKind {
   jogging,
   running,
   cycling,
+  fitness,
+  gym,
+  homeWorkout,
   swimming,
   strength,
   yoga,
   workout,
-  other,
+  other;
+
+  /// Wire value shared with the backend and the ML observation schema.
+  String get apiValue => switch (this) {
+    ActivityKind.homeWorkout => 'home_workout',
+    _ => name,
+  };
 }
 
 class ActivityRecord {
@@ -48,8 +57,8 @@ class ActivityRecord {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'kind': kind.name,
-    'activityType': kind.name,
+    'kind': kind.apiValue,
+    'activityType': kind.apiValue,
     'title': title,
     'startedAt': startedAt.toUtc().toIso8601String(),
     'durationMinutes': durationMinutes,
@@ -109,8 +118,8 @@ class ActivityLogInput {
   final List<Map<String, double>>? route;
 
   Map<String, dynamic> toJson() => {
-    'kind': kind.name,
-    'activityType': kind.name,
+    'kind': kind.apiValue,
+    'activityType': kind.apiValue,
     'title': title,
     'startedAt': startedAt.toUtc().toIso8601String(),
     'durationMinutes': durationMinutes,
@@ -197,6 +206,9 @@ class LiveActivitySession {
     ActivityKind.jogging => 10,
     ActivityKind.workout => 10,
     ActivityKind.walking => 5,
+    ActivityKind.fitness => 8,
+    ActivityKind.gym => 8,
+    ActivityKind.homeWorkout => 9,
     _ => 7,
   };
 
@@ -232,6 +244,9 @@ ActivityKind _activityKind(String? value) => switch (value) {
   'jogging' => ActivityKind.jogging,
   'running' => ActivityKind.running,
   'cycling' => ActivityKind.cycling,
+  'fitness' => ActivityKind.fitness,
+  'gym' => ActivityKind.gym,
+  'home_workout' || 'homeWorkout' => ActivityKind.homeWorkout,
   'swimming' => ActivityKind.swimming,
   'strength' => ActivityKind.strength,
   'yoga' => ActivityKind.yoga,

@@ -40,8 +40,15 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
               decoration: InputDecoration(labelText: l10n.activityType),
               items: [
                 DropdownMenuItem(value: 'walking', child: Text(l10n.walking)),
+                DropdownMenuItem(value: 'jogging', child: Text(l10n.jogging)),
                 DropdownMenuItem(value: 'running', child: Text(l10n.running)),
                 DropdownMenuItem(value: 'cycling', child: Text(l10n.cycling)),
+                DropdownMenuItem(value: 'fitness', child: Text(l10n.fitness)),
+                DropdownMenuItem(value: 'gym', child: Text(l10n.gym)),
+                DropdownMenuItem(
+                  value: 'home_workout',
+                  child: Text(l10n.homeWorkout),
+                ),
               ],
               onChanged: (value) {
                 if (value != null) setState(() => _activity = value);

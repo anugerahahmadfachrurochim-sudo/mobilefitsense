@@ -189,6 +189,10 @@ class AppLocalizations {
   String get activity => _text('Aktivitas', 'Activity');
   String get chooseSport => _text('Pilih olahraga', 'Choose a sport');
   String get jogging => _text('Joging', 'Jogging');
+  String get fitness => 'Fitness';
+  String get gym => 'Gym';
+  String get homeWorkout => _text('Workout di rumah', 'Home workout');
+  String get startSport => _text('Mulai olahraga', 'Start sport');
   String get startActivity => _text('Mulai aktivitas', 'Start activity');
   String get liveGpsFeature =>
       _text('GPS live dan pelacakan rute', 'Live GPS and route tracking');

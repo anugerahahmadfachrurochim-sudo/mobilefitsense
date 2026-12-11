@@ -28,6 +28,9 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     ActivityKind.jogging,
     ActivityKind.running,
     ActivityKind.cycling,
+    ActivityKind.fitness,
+    ActivityKind.gym,
+    ActivityKind.homeWorkout,
   ];
 
   @override
@@ -52,6 +55,9 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     ActivityKind.jogging => l10n.jogging,
     ActivityKind.running => l10n.running,
     ActivityKind.cycling => l10n.cycling,
+    ActivityKind.fitness => l10n.fitness,
+    ActivityKind.gym => l10n.gym,
+    ActivityKind.homeWorkout => l10n.homeWorkout,
     _ => l10n.activity,
   };
 
@@ -60,6 +66,9 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     ActivityKind.jogging => Icons.directions_run,
     ActivityKind.running => Icons.speed,
     ActivityKind.cycling => Icons.pedal_bike,
+    ActivityKind.fitness => Icons.favorite,
+    ActivityKind.gym => Icons.fitness_center,
+    ActivityKind.homeWorkout => Icons.sports_gymnastics,
     _ => Icons.fitness_center,
   };
 
