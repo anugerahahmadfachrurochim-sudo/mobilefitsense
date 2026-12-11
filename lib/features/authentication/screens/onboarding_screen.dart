@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/theme/app_theme.dart';
 
 import 'auth_gateway_screen.dart';
 
@@ -20,16 +22,19 @@ class OnboardingScreen extends StatelessWidget {
               const Spacer(),
               Center(
                 child: Container(
-                  width: 190,
-                  height: 190,
+                  width: 210,
+                  height: 210,
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE9FBC4),
-                    borderRadius: BorderRadius.circular(64),
+                    color: const Color(0xFFFFE3D6),
+                    borderRadius: BorderRadius.circular(70),
                   ),
-                  child: const Icon(
-                    Icons.monitor_heart_outlined,
-                    color: Color(0xFF0D1930),
-                    size: 100,
+                  child: AppPhoto(
+                    'assets/images/photos/home_hero.jpg',
+                    width: 182,
+                    height: 182,
+                    radius: 56,
+                    fallbackAsset: 'assets/images/people/onboarding_hero.png',
                   ),
                 ),
               ),
@@ -72,7 +77,7 @@ class OnboardingScreen extends StatelessWidget {
                   ),
                   label: Text(l10n.continueWithGoogle),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF0D1930),
+                    backgroundColor: FitSenseTheme.orange,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),

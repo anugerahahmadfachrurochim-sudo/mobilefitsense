@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/common/widgets/activity_list_tile.dart';
+import 'package:mobile/common/widgets/app_asset_image.dart';
 
 import 'log_activity_screen.dart';
 import 'live_activity_screen.dart';
@@ -46,7 +47,17 @@ class ActivityScreen extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 140,
+          width: double.infinity,
+          child: AppPhoto(
+            'assets/images/photos/running.jpg',
+            radius: 24,
+            fallbackAsset: 'assets/icons/images/equipment/shoes.png',
+          ),
+        ),
+        const SizedBox(height: 16),
         Text(
           l10n.recentActivity,
           style: TextStyle(color: scheme.onSurfaceVariant),
@@ -54,14 +65,14 @@ class ActivityScreen extends StatelessWidget {
         const SizedBox(height: 24),
         ActivityListTile(
           title: l10n.walking,
-           subtitle: l10n.activityToday(24),
+          subtitle: l10n.activityToday(24),
           value: '164 kcal',
           icon: Icons.directions_walk,
         ),
         const SizedBox(height: 12),
         ActivityListTile(
           title: l10n.heartRate,
-           subtitle: l10n.activityAverage(72),
+          subtitle: l10n.activityAverage(72),
           value: '72 bpm',
           icon: Icons.favorite_outline,
         ),

@@ -74,6 +74,8 @@ flutter:
     - assets/icons/images/health/
     - assets/icons/images/equipment/
     - assets/images/photos/
+    - assets/images/people/
+    - assets/images/food/
     - assets/logo/logo.png
     - assets/logo/logo-FitSense.png
     - assets/logo/logo.ico

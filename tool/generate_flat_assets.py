@@ -39,6 +39,17 @@ def finish(img: Image.Image, size: int, relative: str) -> Path:
     return path
 
 
+PHOTO_OUT = ROOT / "assets" / "images"
+
+
+def finish_image(img: Image.Image, size: int, relative: str) -> Path:
+    img = img.resize((size, size), Image.LANCZOS)
+    path = PHOTO_OUT / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+    return path
+
+
 # --- Navigation (single tint color, applied by the app) -------------------
 
 
@@ -311,6 +322,116 @@ def equipment_shoes() -> Path:
     return finish(img, size, "equipment/shoes.png")
 
 
+# --- People, goals, and food illustrations --------------------------------
+
+SKIN = (232, 180, 138, 255)
+SKIN_SOFT = (246, 214, 190, 255)
+LEAF = (104, 170, 80, 255)
+TOMATO = (220, 90, 60, 255)
+GRAIN = (240, 190, 60, 255)
+BG_SOFT = (255, 235, 224, 255)
+
+
+def _person_canvas() -> tuple[Image.Image, ImageDraw.ImageDraw]:
+    img = new(256)
+    d = ImageDraw.Draw(img)
+    d.ellipse(k(16, 16, 240, 240), fill=BG_SOFT)
+    return img, d
+
+
+def _head(d: ImageDraw.ImageDraw, cy: int = 74) -> None:
+    cx, radius = 128, 26
+    d.ellipse(k(cx - radius, cy - radius, cx + radius, cy + radius), fill=SKIN)
+    d.pieslice(
+        k(cx - radius - 2, cy - radius - 8, cx + radius + 2, cy + radius - 4),
+        180,
+        360,
+        fill=INK,
+    )
+    d.rounded_rectangle(k(cx - 9, cy + 20, cx + 9, cy + 42), radius=6 * SCALE, fill=SKIN)
+
+
+def _legs(d: ImageDraw.ImageDraw, y: int = 196) -> None:
+    d.rounded_rectangle(k(106, y, 124, 240), radius=8 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(132, y, 150, 240), radius=8 * SCALE, fill=SKIN)
+
+
+def person_lose_weight() -> Path:
+    img, d = _person_canvas()
+    _head(d)
+    _legs(d)
+    d.rounded_rectangle(k(66, 112, 90, 178), radius=11 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(166, 112, 190, 178), radius=11 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(88, 104, 168, 194), radius=34 * SCALE, fill=ORANGE)
+    d.rounded_rectangle(k(84, 150, 172, 164), radius=6 * SCALE, fill=WHITE)
+    d.rectangle(k(158, 146, 176, 168), fill=INK)
+    d.rounded_rectangle(k(98, 180, 158, 210), radius=14 * SCALE, fill=INK)
+    return finish_image(img, 256, "people/goal_lose_weight.png")
+
+
+def person_build_muscle() -> Path:
+    img, d = _person_canvas()
+    _head(d)
+    _legs(d)
+    d.rounded_rectangle(k(80, 100, 176, 192), radius=28 * SCALE, fill=ORANGE)
+    d.polygon(k(104, 104, 152, 104, 128, 138), fill=WHITE)
+    d.rounded_rectangle(k(52, 104, 86, 130), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(56, 74, 84, 112), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(170, 104, 204, 130), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(172, 74, 200, 112), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(60, 64, 80, 82), radius=4 * SCALE, fill=INK)
+    d.rounded_rectangle(k(46, 58, 58, 88), radius=3 * SCALE, fill=ORANGE)
+    d.rounded_rectangle(k(82, 58, 94, 88), radius=3 * SCALE, fill=ORANGE)
+    d.rounded_rectangle(k(98, 184, 158, 212), radius=14 * SCALE, fill=INK)
+    return finish_image(img, 256, "people/goal_build_muscle.png")
+
+
+def person_keep_fit() -> Path:
+    img, d = _person_canvas()
+    _head(d)
+    _legs(d)
+    d.rounded_rectangle(k(92, 104, 164, 190), radius=30 * SCALE, fill=ORANGE)
+    d.ellipse(k(108, 124, 132, 148), fill=WHITE)
+    d.ellipse(k(124, 124, 148, 148), fill=WHITE)
+    d.polygon(k(110, 138, 146, 138, 128, 164), fill=WHITE)
+    d.rounded_rectangle(k(74, 112, 96, 156), radius=10 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(160, 112, 182, 156), radius=10 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(98, 180, 158, 210), radius=14 * SCALE, fill=INK)
+    return finish_image(img, 256, "people/goal_keep_fit.png")
+
+
+def person_onboarding_hero() -> Path:
+    img, d = _person_canvas()
+    _head(d)
+    _legs(d)
+    d.rounded_rectangle(k(84, 104, 172, 192), radius=30 * SCALE, fill=ORANGE)
+    d.rounded_rectangle(k(58, 108, 88, 134), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(62, 132, 90, 168), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(168, 108, 198, 134), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(166, 132, 194, 168), radius=12 * SCALE, fill=SKIN)
+    d.rounded_rectangle(k(92, 166, 108, 176), radius=4 * SCALE, fill=INK)
+    d.rounded_rectangle(k(52, 158, 96, 172), radius=5 * SCALE, fill=INK)
+    d.rounded_rectangle(k(44, 150, 56, 180), radius=4 * SCALE, fill=ORANGE)
+    d.rounded_rectangle(k(92, 150, 104, 180), radius=4 * SCALE, fill=ORANGE)
+    d.rounded_rectangle(k(98, 184, 158, 212), radius=14 * SCALE, fill=INK)
+    return finish_image(img, 256, "people/onboarding_hero.png")
+
+
+def food_meal_bowl() -> Path:
+    img = new(256)
+    d = ImageDraw.Draw(img)
+    d.ellipse(k(20, 88, 236, 220), fill=WHITE)
+    d.pieslice(k(20, 88, 236, 220), 0, 180, fill=ORANGE)
+    d.ellipse(k(52, 62, 204, 138), fill=(250, 250, 246, 255))
+    d.ellipse(k(64, 78, 108, 122), fill=LEAF)
+    d.ellipse(k(98, 62, 134, 98), fill=TOMATO)
+    d.ellipse(k(128, 74, 166, 112), fill=GRAIN)
+    d.ellipse(k(160, 86, 196, 122), fill=LEAF)
+    d.ellipse(k(84, 96, 116, 128), fill=TOMATO)
+    d.rounded_rectangle(k(30, 210, 226, 226), radius=8 * SCALE, fill=INK)
+    return finish_image(img, 256, "food/meal_bowl.png")
+
+
 def main() -> None:
     generated = [
         nav_home(),
@@ -334,6 +455,11 @@ def main() -> None:
         equipment_yoga_mat(),
         equipment_gym_machine(),
         equipment_shoes(),
+        person_lose_weight(),
+        person_build_muscle(),
+        person_keep_fit(),
+        person_onboarding_hero(),
+        food_meal_bowl(),
     ]
     for path in generated:
         print(path.relative_to(ROOT))

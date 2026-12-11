@@ -299,7 +299,7 @@ class _HomeLoadedContent extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         Container(
-          padding: const EdgeInsets.all(22),
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [FitSenseTheme.orange, Color(0xFFFF9A5C)],
@@ -308,52 +308,83 @@ class _HomeLoadedContent extends StatelessWidget {
             ),
             borderRadius: BorderRadius.circular(28),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.snapshot,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: .85),
-                        fontWeight: FontWeight.w600,
-                      ),
+              Positioned.fill(
+                child: AppPhoto(
+                  'assets/images/photos/home_hero.jpg',
+                  radius: 0,
+                  fit: BoxFit.cover,
+                  fallbackAsset: 'assets/icons/images/equipment/dumbbell.png',
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        FitSenseTheme.orange.withValues(alpha: .94),
+                        FitSenseTheme.orange.withValues(alpha: .35),
+                      ],
                     ),
                   ),
-                  const AppAssetImage(
-                    'assets/icons/images/health/heart.png',
-                    size: 28,
-                    color: Colors.white,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.smallSteps,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 27,
-                  height: 1.08,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -1,
                 ),
               ),
-              const SizedBox(height: 22),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: LinearProgressIndicator(
-                  value: consistency / 100,
-                  minHeight: 9,
-                  backgroundColor: Colors.white24,
-                  valueColor: AlwaysStoppedAnimation(FitSenseTheme.lime),
+              Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.snapshot,
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: .9),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const AppAssetImage(
+                          'assets/icons/images/health/heart.png',
+                          size: 28,
+                          color: Colors.white,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      l10n.smallSteps,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 27,
+                        height: 1.08,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: LinearProgressIndicator(
+                        value: consistency / 100,
+                        minHeight: 9,
+                        backgroundColor: Colors.white24,
+                        valueColor: const AlwaysStoppedAnimation(Colors.white),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      l10n.activityGoal(consistency),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: .9),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                l10n.activityGoal(consistency),
-                style: TextStyle(color: Colors.white.withValues(alpha: .72)),
               ),
             ],
           ),
