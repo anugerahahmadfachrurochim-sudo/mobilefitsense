@@ -43,8 +43,16 @@ PHOTO_OUT = ROOT / "assets" / "images"
 
 
 def finish_image(img: Image.Image, size: int, relative: str) -> Path:
-    img = img.resize((size, size), Image.LANCZOS)
+    """Deprecated flat placeholder writer.
+
+    The people/food assets are real licensed photography now. Never overwrite
+    them with an illustration, even if an old helper below is called by hand.
+    """
     path = PHOTO_OUT / relative
+    if path.exists():
+        print(f"skip existing photo asset: {relative}")
+        return path
+    img = img.resize((size, size), Image.LANCZOS)
     path.parent.mkdir(parents=True, exist_ok=True)
     img.save(path)
     return path
@@ -455,12 +463,10 @@ def main() -> None:
         equipment_yoga_mat(),
         equipment_gym_machine(),
         equipment_shoes(),
-        person_lose_weight(),
-        person_build_muscle(),
-        person_keep_fit(),
-        person_onboarding_hero(),
-        food_meal_bowl(),
     ]
+    # People and food assets are licensed photography, not flat illustrations.
+    # They live in assets/images/people and assets/images/food and are derived
+    # from the photos in assets/images/photos (see CREDITS.md there).
     for path in generated:
         print(path.relative_to(ROOT))
 

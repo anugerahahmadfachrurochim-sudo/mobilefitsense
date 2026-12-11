@@ -14,5 +14,18 @@ required). No image was taken from Google Images.
 | `home_workout.jpg` | https://www.pexels.com/photo/man-in-black-active-wear-exercising-at-home-8846573/ | MART PRODUCTION |
 | `home_hero.jpg` | https://www.pexels.com/photo/fit-woman-lifting-dumbbell-in-gym-interior-34103469/ | Mynor Castañeda |
 
+## Derived fallback images
+
+These are square crops of the photos above, saved as PNG under
+`assets/images/people/` and `assets/images/food/`:
+
+| Derived file | Source photo |
+| --- | --- |
+| `people/onboarding_hero.png` | `home_hero.jpg` |
+| `people/goal_build_muscle.png` | `workout_gym.jpg` |
+| `people/goal_keep_fit.png` | `daily_challenge.jpg` |
+| `people/goal_lose_weight.png` | `running.jpg` |
+| `food/meal_bowl.png` | `nutrition_food.jpg` |
+
 Replace a file with your own licensed photo any time; keep the same file name
 so the UI mapping does not change.
