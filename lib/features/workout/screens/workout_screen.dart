@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/common/widgets/fit_sense_section_header.dart';
 import 'package:mobile/common/widgets/workout_plan_card.dart';
 
@@ -45,21 +46,30 @@ class WorkoutScreen extends StatelessWidget {
           actionLabel: l10n.viewPlan,
         ),
         const SizedBox(height: 8),
-         _ExerciseTile(
-           icon: Icons.accessibility_new,
-           title: l10n.bodyweightSquat,
-           detail: l10n.exerciseSetsReps(3, 12),
-         ),
-         _ExerciseTile(
-           icon: Icons.fitness_center,
-           title: l10n.dumbbellPress,
-           detail: l10n.exerciseSetsReps(3, 10),
-         ),
-         _ExerciseTile(
-           icon: Icons.directions_run,
-           title: l10n.mountainClimbers,
-           detail: l10n.exerciseSetsSeconds(3, 30),
-         ),
+        _ExerciseTile(
+          iconAsset: 'assets/icons/images/equipment/yoga_mat.png',
+          title: l10n.bodyweightSquat,
+          detail: l10n.exerciseSetsReps(3, 12),
+        ),
+        _ExerciseTile(
+          iconAsset: 'assets/icons/images/equipment/dumbbell.png',
+          title: l10n.dumbbellPress,
+          detail: l10n.exerciseSetsReps(3, 10),
+        ),
+        _ExerciseTile(
+          iconAsset: 'assets/icons/images/equipment/shoes.png',
+          title: l10n.mountainClimbers,
+          detail: l10n.exerciseSetsSeconds(3, 30),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 130,
+          child: AppPhoto(
+            'assets/images/photos/workout_gym.jpg',
+            radius: 24,
+            fallbackAsset: 'assets/icons/images/equipment/gym_machine.png',
+          ),
+        ),
       ],
     );
   }
@@ -67,12 +77,12 @@ class WorkoutScreen extends StatelessWidget {
 
 class _ExerciseTile extends StatelessWidget {
   const _ExerciseTile({
-    required this.icon,
+    required this.iconAsset,
     required this.title,
     required this.detail,
   });
 
-  final IconData icon;
+  final String iconAsset;
   final String title;
   final String detail;
 
@@ -84,7 +94,7 @@ class _ExerciseTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: scheme.secondaryContainer,
-          child: Icon(icon, color: scheme.primary),
+          child: AppAssetImage(iconAsset, size: 24),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(detail),

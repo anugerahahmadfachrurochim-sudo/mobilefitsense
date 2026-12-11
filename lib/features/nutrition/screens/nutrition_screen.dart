@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
+import '../../../common/widgets/app_asset_image.dart';
 import '../../../localization/app_localizations.dart';
 import '../controllers/nutrition_controller.dart';
 import '../models/nutrition_models.dart';
@@ -41,14 +42,12 @@ class _NutritionScreenState extends State<NutritionScreen> {
     try {
       await _controller.addEntry(input);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.mealSaved)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.mealSaved)));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.saveFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
     }
   }
 
@@ -80,7 +79,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
               ),
             );
           }
-              if (state.hasError) {
+          if (state.hasError) {
             return FitSenseErrorState(
               title: l10n.loadFailedTitle,
               message: l10n.loadFailedMessage,
@@ -90,24 +89,53 @@ class _NutritionScreenState extends State<NutritionScreen> {
           }
           final diary = state.data;
           if (diary == null || diary.entries.isEmpty) {
-            return FitSenseEmptyState(
-              title: l10n.noMealsYet,
-              message: l10n.noMealsMessage,
-              icon: Icons.restaurant_outlined,
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+              children: [
+                SizedBox(
+                  height: 160,
+                  child: AppPhoto(
+                    'assets/images/photos/nutrition_food.jpg',
+                    radius: 24,
+                    fallbackAsset: 'assets/images/food/meal_bowl.png',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FitSenseEmptyState(
+                  title: l10n.noMealsYet,
+                  message: l10n.noMealsMessage,
+                  icon: Icons.restaurant_outlined,
+                ),
+              ],
             );
           }
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
             children: [
+              SizedBox(
+                height: 140,
+                child: AppPhoto(
+                  'assets/images/photos/nutrition_food.jpg',
+                  radius: 24,
+                  fallbackAsset: 'assets/images/food/meal_bowl.png',
+                ),
+              ),
+              const SizedBox(height: 16),
               _TotalsCard(totals: diary.totals),
               const SizedBox(height: 16),
               for (final entry in diary.entries) ...[
                 Card(
                   child: ListTile(
-                    leading: CircleAvatar(child: Text(entry.mealType.isEmpty ? '?' : entry.mealType[0].toUpperCase())),
+                    leading: CircleAvatar(
+                      child: Text(
+                        entry.mealType.isEmpty
+                            ? '?'
+                            : entry.mealType[0].toUpperCase(),
+                      ),
+                    ),
                     title: Text(entry.name),
                     subtitle: Text(
-                       '${_mealTypeLabel(entry.mealType, l10n)} · ${entry.proteinG.round()}g ${l10n.proteinGrams} · ${entry.carbsG.round()}g ${l10n.carbsGrams} · ${entry.fatG.round()}g ${l10n.fatGrams}',
+                      '${_mealTypeLabel(entry.mealType, l10n)} · ${entry.proteinG.round()}g ${l10n.proteinGrams} · ${entry.carbsG.round()}g ${l10n.carbsGrams} · ${entry.fatG.round()}g ${l10n.fatGrams}',
                     ),
                     trailing: Text('${entry.calories.round()} kcal'),
                   ),
@@ -137,14 +165,35 @@ class _TotalsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.todayTotals, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              l10n.todayTotals,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
-                _Total(label: l10n.calories, value: '${totals.calories.round()}', unit: 'kcal'),
-                _Total(label: l10n.proteinGrams, value: '${totals.proteinG.round()}', unit: 'g'),
-                _Total(label: l10n.carbsGrams, value: '${totals.carbsG.round()}', unit: 'g'),
-                _Total(label: l10n.fatGrams, value: '${totals.fatG.round()}', unit: 'g'),
+                _Total(
+                  label: l10n.calories,
+                  value: '${totals.calories.round()}',
+                  unit: 'kcal',
+                ),
+                _Total(
+                  label: l10n.proteinGrams,
+                  value: '${totals.proteinG.round()}',
+                  unit: 'g',
+                ),
+                _Total(
+                  label: l10n.carbsGrams,
+                  value: '${totals.carbsG.round()}',
+                  unit: 'g',
+                ),
+                _Total(
+                  label: l10n.fatGrams,
+                  value: '${totals.fatG.round()}',
+                  unit: 'g',
+                ),
               ],
             ),
           ],
@@ -168,13 +217,23 @@ class _Total extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 2),
           Text.rich(
             TextSpan(
               text: value,
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
-              children: [TextSpan(text: ' $unit', style: theme.textTheme.labelSmall)],
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w900,
+              ),
+              children: [
+                TextSpan(text: ' $unit', style: theme.textTheme.labelSmall),
+              ],
             ),
           ),
         ],
@@ -210,7 +269,9 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
   }
 
   double? _number(TextEditingController controller) =>
-      controller.text.trim().isEmpty ? null : double.tryParse(controller.text.trim());
+      controller.text.trim().isEmpty
+      ? null
+      : double.tryParse(controller.text.trim());
 
   @override
   Widget build(BuildContext context) {
@@ -226,24 +287,32 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
               TextFormField(
                 controller: _name,
                 decoration: InputDecoration(labelText: l10n.mealName),
-                validator: (value) => (value == null || value.trim().isEmpty) ? l10n.nameRequired : null,
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? l10n.nameRequired
+                    : null,
               ),
               TextFormField(
                 controller: _calories,
                 keyboardType: TextInputType.number,
-                 decoration: InputDecoration(labelText: l10n.caloriesKcal),
-                 validator: (value) => double.tryParse(value ?? '') == null ? l10n.invalidNumberInput : null,
+                decoration: InputDecoration(labelText: l10n.caloriesKcal),
+                validator: (value) => double.tryParse(value ?? '') == null
+                    ? l10n.invalidNumberInput
+                    : null,
               ),
               DropdownButtonFormField<String>(
                 initialValue: _mealType,
-                 decoration: InputDecoration(labelText: l10n.mealType),
-                 items: [
-                   DropdownMenuItem(value: 'breakfast', child: Text(l10n.breakfast)),
-                   DropdownMenuItem(value: 'lunch', child: Text(l10n.lunch)),
-                   DropdownMenuItem(value: 'dinner', child: Text(l10n.dinner)),
-                   DropdownMenuItem(value: 'snack', child: Text(l10n.snack)),
+                decoration: InputDecoration(labelText: l10n.mealType),
+                items: [
+                  DropdownMenuItem(
+                    value: 'breakfast',
+                    child: Text(l10n.breakfast),
+                  ),
+                  DropdownMenuItem(value: 'lunch', child: Text(l10n.lunch)),
+                  DropdownMenuItem(value: 'dinner', child: Text(l10n.dinner)),
+                  DropdownMenuItem(value: 'snack', child: Text(l10n.snack)),
                 ],
-                onChanged: (value) => setState(() => _mealType = value ?? 'snack'),
+                onChanged: (value) =>
+                    setState(() => _mealType = value ?? 'snack'),
               ),
               Row(
                 children: [
@@ -251,7 +320,7 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
                     child: TextFormField(
                       controller: _protein,
                       keyboardType: TextInputType.number,
-                       decoration: InputDecoration(labelText: l10n.proteinGrams),
+                      decoration: InputDecoration(labelText: l10n.proteinGrams),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -259,7 +328,7 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
                     child: TextFormField(
                       controller: _carbs,
                       keyboardType: TextInputType.number,
-                       decoration: InputDecoration(labelText: l10n.carbsGrams),
+                      decoration: InputDecoration(labelText: l10n.carbsGrams),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -267,7 +336,7 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
                     child: TextFormField(
                       controller: _fat,
                       keyboardType: TextInputType.number,
-                       decoration: InputDecoration(labelText: l10n.fatGrams),
+                      decoration: InputDecoration(labelText: l10n.fatGrams),
                     ),
                   ),
                 ],
@@ -277,7 +346,10 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
         FilledButton(
           onPressed: () {
             if (!(_formKey.currentState?.validate() ?? false)) return;
