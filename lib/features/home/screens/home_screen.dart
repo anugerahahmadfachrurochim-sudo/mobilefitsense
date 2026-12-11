@@ -315,7 +315,6 @@ class _HomeLoadedContent extends StatelessWidget {
                   'assets/images/photos/home_hero.jpg',
                   radius: 0,
                   fit: BoxFit.cover,
-                  fallbackAsset: 'assets/icons/images/equipment/dumbbell.png',
                 ),
               ),
               Positioned.fill(
@@ -347,11 +346,6 @@ class _HomeLoadedContent extends StatelessWidget {
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                        ),
-                        const AppAssetImage(
-                          'assets/icons/images/health/heart.png',
-                          size: 28,
-                          color: Colors.white,
                         ),
                       ],
                     ),

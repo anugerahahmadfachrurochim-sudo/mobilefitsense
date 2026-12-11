@@ -11,12 +11,16 @@ class AppAssetImage extends StatelessWidget {
     this.size = 24,
     this.color,
     this.fit = BoxFit.contain,
+    this.fallbackIcon,
   });
 
   final String asset;
   final double size;
   final Color? color;
   final BoxFit fit;
+
+  /// Vector fallback when the asset itself cannot be loaded.
+  final IconData? fallbackIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,7 @@ class AppAssetImage extends StatelessWidget {
       colorBlendMode: color == null ? null : BlendMode.srcIn,
       filterQuality: FilterQuality.high,
       errorBuilder: (context, error, stackTrace) => Icon(
-        Icons.image_not_supported_outlined,
+        fallbackIcon ?? Icons.image_not_supported_outlined,
         size: size,
         color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
       ),

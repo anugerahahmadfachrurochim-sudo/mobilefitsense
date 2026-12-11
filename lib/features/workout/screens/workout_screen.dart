@@ -64,11 +64,7 @@ class WorkoutScreen extends StatelessWidget {
         const SizedBox(height: 20),
         SizedBox(
           height: 130,
-          child: AppPhoto(
-            'assets/images/photos/workout_gym.jpg',
-            radius: 24,
-            fallbackAsset: 'assets/icons/images/equipment/gym_machine.png',
-          ),
+          child: AppPhoto('assets/images/photos/workout_gym.jpg', radius: 24),
         ),
       ],
     );

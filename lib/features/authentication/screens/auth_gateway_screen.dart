@@ -145,11 +145,7 @@ class _AuthGatewayScreenState extends State<AuthGatewayScreen> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Image.asset(
-                          'assets/icons/images/google/google.png',
-                          width: 22,
-                          height: 22,
-                        ),
+                      : const Icon(Icons.g_mobiledata, size: 26),
                   label: Text(
                     _isLoading ? l10n.connecting : l10n.continueWithGoogle,
                   ),

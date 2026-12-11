@@ -51,11 +51,7 @@ class ActivityScreen extends StatelessWidget {
         SizedBox(
           height: 140,
           width: double.infinity,
-          child: AppPhoto(
-            'assets/images/photos/running.jpg',
-            radius: 24,
-            fallbackAsset: 'assets/icons/images/equipment/shoes.png',
-          ),
+          child: AppPhoto('assets/images/photos/running.jpg', radius: 24),
         ),
         const SizedBox(height: 16),
         Text(
