@@ -5,14 +5,16 @@ class MetricStatCard extends StatelessWidget {
     super.key,
     required this.value,
     required this.label,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     this.tint,
     this.accent,
   });
 
   final String value;
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final Color? tint;
   final Color? accent;
 
@@ -29,7 +31,9 @@ class MetricStatCard extends StatelessWidget {
             CircleAvatar(
               radius: 18,
               backgroundColor: tint ?? colors.secondaryContainer,
-              child: Icon(icon, size: 19, color: iconColor),
+              child:
+                  iconWidget ??
+                  Icon(icon ?? Icons.insights, size: 19, color: iconColor),
             ),
             const SizedBox(height: 15),
             Text(

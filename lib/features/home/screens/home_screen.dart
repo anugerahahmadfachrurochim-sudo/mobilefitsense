@@ -18,6 +18,7 @@ import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/common/widgets/app_bottom_nav.dart';
+import 'package:mobile/common/widgets/app_gif_icon.dart';
 import 'package:mobile/common/widgets/fit_sense_section_header.dart';
 import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
@@ -61,11 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
           style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5),
         ),
         actions: [
-          IconButton(
-            tooltip: l10n.appearance,
-            onPressed: () => showFitSenseThemePicker(context),
-            icon: const Icon(Icons.brightness_6_outlined),
-          ),
           Padding(
             padding: const EdgeInsets.only(right: 20),
             child: CircleAvatar(
@@ -74,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ? null
                   : NetworkImage(widget.user.photoURL!),
               child: widget.user.photoURL == null
-                  ? const Icon(Icons.person_outline)
+                  ? const AppAssetImage('assets/logo/logo.png', size: 24)
                   : null,
             ),
           ),
@@ -399,7 +395,7 @@ class _HomeLoadedContent extends StatelessWidget {
           children: [
             Expanded(
               child: MetricStatCard(
-                icon: Icons.local_fire_department_outlined,
+                iconWidget: const AppGifIcon('nutrition', size: 22),
                 value: home.caloriesBurned.toStringAsFixed(0),
                 label: l10n.kcalBurned,
                 tint: Color(0xFFFFE8D2),
@@ -408,7 +404,7 @@ class _HomeLoadedContent extends StatelessWidget {
             SizedBox(width: 12),
             Expanded(
               child: MetricStatCard(
-                icon: Icons.favorite_border,
+                iconWidget: const AppGifIcon('heart', size: 22),
                 value: home.averageHeartRate == 0
                     ? '--'
                     : '${home.averageHeartRate}',
@@ -423,7 +419,7 @@ class _HomeLoadedContent extends StatelessWidget {
           children: [
             Expanded(
               child: MetricStatCard(
-                icon: Icons.directions_run_outlined,
+                iconWidget: const AppGifIcon('activity', size: 22),
                 value: '${home.activeMinutes}',
                 label: l10n.activeMinutes,
                 tint: Color(0xFFE2F4FF),
@@ -432,7 +428,7 @@ class _HomeLoadedContent extends StatelessWidget {
             SizedBox(width: 12),
             Expanded(
               child: MetricStatCard(
-                icon: Icons.flag_outlined,
+                iconWidget: const AppGifIcon('workout', size: 22),
                 value: '${home.completedWorkouts}',
                 label: l10n.workouts,
                 tint: Color(0xFFE9FBC4),
@@ -464,7 +460,7 @@ class _HomeLoadedContent extends StatelessWidget {
         const SizedBox(height: 16),
         Card(
           child: ListTile(
-            leading: Icon(Icons.favorite_border, color: scheme.error),
+            leading: const AppGifIcon('heart', size: 26),
             title: Text(l10n.healthAndHeart),
             subtitle: Text(
               home.averageHeartRate == 0
@@ -510,7 +506,7 @@ class _ProfileContent extends StatelessWidget {
                   ? null
                   : NetworkImage(user.photoURL!),
               child: user.photoURL == null
-                  ? const Icon(Icons.person_outline)
+                  ? const AppGifIcon('profile', size: 30)
                   : null,
             ),
             title: Text(

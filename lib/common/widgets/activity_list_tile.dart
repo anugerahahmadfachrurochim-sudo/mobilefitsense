@@ -6,14 +6,16 @@ class ActivityListTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.value,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     this.onTap,
   });
 
   final String title;
   final String subtitle;
   final String value;
-  final IconData icon;
+  final IconData? icon;
+  final Widget? iconWidget;
   final VoidCallback? onTap;
 
   @override
@@ -25,7 +27,9 @@ class ActivityListTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: colors.secondaryContainer,
-          child: Icon(icon, color: colors.primary),
+          child:
+              iconWidget ??
+              Icon(icon ?? Icons.directions_run, color: colors.primary),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(subtitle),

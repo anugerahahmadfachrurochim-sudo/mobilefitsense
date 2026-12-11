@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/common/widgets/activity_list_tile.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
+import 'package:mobile/common/widgets/app_gif_icon.dart';
 
 import 'log_activity_screen.dart';
 import 'live_activity_screen.dart';
@@ -67,14 +68,14 @@ class ActivityScreen extends StatelessWidget {
           title: l10n.walking,
           subtitle: l10n.activityToday(24),
           value: '164 kcal',
-          icon: Icons.directions_walk,
+          iconWidget: const AppGifIcon('shoes', size: 26),
         ),
         const SizedBox(height: 12),
         ActivityListTile(
           title: l10n.heartRate,
           subtitle: l10n.activityAverage(72),
           value: '72 bpm',
-          icon: Icons.favorite_outline,
+          iconWidget: const AppGifIcon('heart', size: 26),
         ),
         const SizedBox(height: 28),
         Text(
