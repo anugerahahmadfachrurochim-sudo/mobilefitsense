@@ -1,7 +1,8 @@
 # Animated GIF icons
 
 Animated Flaticon icons used across feature screens (never in the bottom
-navigation, which keeps the flat PNGs in `../images/nav/`).
+navigation, which keeps the flat PNGs in `../images/nav/`). Credits are in
+`CREDITS.md`.
 
 File names are stable and resolved by `AppGifIcon`:
 
@@ -10,5 +11,5 @@ File names are stable and resolved by `AppGifIcon`:
 `yoga_mat`, `gym_machine`, `shoes`, `home`, `workout`, `activity`, `progress`,
 `profile`, `nutrition`, `people`.
 
-If a GIF is missing, the matching Flaticon PNG is shown instead.
-
+If a GIF is missing, the matching Flaticon PNG in `../images/` is shown
+instead, so the UI never breaks.
