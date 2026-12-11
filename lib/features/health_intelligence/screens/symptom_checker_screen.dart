@@ -37,9 +37,8 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
     if (_selected.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.selectAtLeastOneSymptom)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.selectAtLeastOneSymptom)));
       return;
     }
     try {
@@ -52,9 +51,8 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.loadFailedMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.loadFailedMessage)));
     }
   }
 
@@ -85,7 +83,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
           if (state.hasError) {
             return FitSenseErrorState(
               title: l10n.loadFailedTitle,
-               message: l10n.loadFailedMessage,
+              message: l10n.loadFailedMessage,
               retryLabel: l10n.retry,
               onRetry: _controller.load,
             );
@@ -101,7 +99,9 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
             children: [
               Text(
                 l10n.selectSymptoms,
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 8),
               for (final entry in grouped.entries)
@@ -120,7 +120,11 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                               label: Text(symptom.label),
                               selected: _selected.contains(symptom.id),
                               avatar: symptom.redFlag
-                                  ? Icon(Icons.warning_amber, size: 18, color: theme.colorScheme.error)
+                                  ? Icon(
+                                      Icons.warning_amber,
+                                      size: 18,
+                                      color: theme.colorScheme.error,
+                                    )
                                   : null,
                               onSelected: (selected) {
                                 setState(() {
@@ -138,7 +142,10 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                   ),
                 ),
               const SizedBox(height: 16),
-              Text(l10n.severity, style: const TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                l10n.severity,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -207,7 +214,10 @@ class _ResultView extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(urgent ? Icons.warning_amber : Icons.info_outline, color: color),
+              Icon(
+                urgent ? Icons.warning_amber : Icons.info_outline,
+                color: color,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -220,12 +230,20 @@ class _ResultView extends StatelessWidget {
         ),
         if (result.redFlags.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text(l10n.redFlags, style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(
+            l10n.redFlags,
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
           for (final flag in result.redFlags)
             Text('• $flag', style: TextStyle(color: theme.colorScheme.error)),
         ],
         const SizedBox(height: 16),
-        Text(l10n.possibleConditions, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          l10n.possibleConditions,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 8),
         for (final condition in result.conditions)
           Card(
@@ -236,22 +254,43 @@ class _ResultView extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(condition.name, style: const TextStyle(fontWeight: FontWeight.w700))),
-                      Text('${condition.matchPercent}% ${l10n.matchingPercent}'),
+                      Expanded(
+                        child: Text(
+                          condition.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      Text(
+                        '${condition.matchPercent}% ${l10n.matchingPercent}',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  LinearProgressIndicator(value: condition.matchPercent / 100, minHeight: 6),
+                  LinearProgressIndicator(
+                    value: condition.matchPercent / 100,
+                    minHeight: 6,
+                  ),
                   if (condition.note.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    Text(condition.note, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant)),
+                    Text(
+                      condition.note,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ],
               ),
             ),
           ),
         const SizedBox(height: 12),
-        Text(l10n.affectedBodySystems, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          l10n.affectedBodySystems,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 8),
         for (final system in result.bodySystems)
           ListTile(
@@ -261,7 +300,12 @@ class _ResultView extends StatelessWidget {
             subtitle: Text(system.organs.join(', ')),
           ),
         const SizedBox(height: 12),
-        Text(l10n.recommendations, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          l10n.recommendations,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         for (final recommendation in result.recommendations)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 2),
@@ -269,8 +313,14 @@ class _ResultView extends StatelessWidget {
           ),
         const SizedBox(height: 10),
         Text(
-          result.disclaimer.isEmpty ? l10n.medicalDisclaimer : result.disclaimer,
-          style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant, height: 1.4),
+          result.disclaimer.isEmpty
+              ? l10n.medicalDisclaimer
+              : result.disclaimer,
+          style: TextStyle(
+            fontSize: 12,
+            color: theme.colorScheme.onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
       ],
     );

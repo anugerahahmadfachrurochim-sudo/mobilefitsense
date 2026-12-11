@@ -3,25 +3,26 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
-import '../controllers/health_assessment_controller.dart';
+import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
+import '../widgets/intelligence_metadata_card.dart';
 
 class HealthAssessmentScreen extends StatefulWidget {
   const HealthAssessmentScreen({super.key, this.loader});
 
-  final Future<HealthAssessment> Function()? loader;
+  final Future<HealthScreeningResult> Function()? loader;
 
   @override
   State<HealthAssessmentScreen> createState() => _HealthAssessmentScreenState();
 }
 
 class _HealthAssessmentScreenState extends State<HealthAssessmentScreen> {
-  late final HealthAssessmentController _controller;
+  late final HealthScreeningController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = HealthAssessmentController(loader: widget.loader)..load();
+    _controller = HealthScreeningController(loader: widget.loader)..load();
   }
 
   @override
@@ -56,14 +57,28 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen> {
           if (state.hasError) {
             return FitSenseErrorState(
               title: l10n.loadFailedTitle,
-               message: l10n.loadFailedMessage,
+              message: l10n.loadFailedMessage,
               retryLabel: l10n.retry,
               onRetry: _controller.load,
             );
           }
-          final assessment = state.data;
-          if (assessment == null) return const SizedBox.shrink();
-          return _AssessmentView(assessment: assessment);
+          final screening = state.data;
+          if (screening == null) return const SizedBox.shrink();
+          final metadata = IntelligenceMetadataCard(
+            intelligence: screening.intelligence,
+          );
+          final assessment = screening.assessment;
+          if (assessment == null) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+              children: [
+                metadata,
+                const SizedBox(height: 12),
+                Text(l10n.intelligenceInsufficientData),
+              ],
+            );
+          }
+          return _AssessmentView(assessment: assessment, header: metadata);
         },
       ),
     );
@@ -71,9 +86,10 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen> {
 }
 
 class _AssessmentView extends StatelessWidget {
-  const _AssessmentView({required this.assessment});
+  const _AssessmentView({required this.assessment, this.header});
 
   final HealthAssessment assessment;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +98,7 @@ class _AssessmentView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
+        if (header != null) ...[header!, const SizedBox(height: 12)],
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),
@@ -99,8 +116,12 @@ class _AssessmentView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${l10n.bmiLabel} · ${_bmiLabel(assessment.bmiCategory, l10n)}',
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(
+                        '${l10n.bmiLabel} · ${_bmiLabel(assessment.bmiCategory, l10n)}',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         '${l10n.idealWeightLabel}: ${assessment.idealMinKg.toStringAsFixed(1)} - ${assessment.idealMaxKg.toStringAsFixed(1)} kg',
@@ -121,10 +142,10 @@ class _AssessmentView extends StatelessWidget {
               : '${assessment.heartRate.latestBpm} bpm',
           detail: assessment.heartRate.restingBpm == null
               ? null
-               : l10n.heartRateDetailValue(
-                   assessment.heartRate.restingBpm,
-                   assessment.heartRate.maxBpm,
-                 ),
+              : l10n.heartRateDetailValue(
+                  assessment.heartRate.restingBpm,
+                  assessment.heartRate.maxBpm,
+                ),
         ),
         _VitalTile(
           icon: Icons.water_drop_outlined,
@@ -159,11 +180,21 @@ class _AssessmentView extends StatelessWidget {
           detail: assessment.bodyTemperature.category,
         ),
         const SizedBox(height: 20),
-        Text(l10n.riskPrediction, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          l10n.riskPrediction,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 8),
         for (final risk in assessment.risks) _RiskCard(risk: risk),
         const SizedBox(height: 20),
-        Text(l10n.organSystems, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          l10n.organSystems,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 8),
         Card(
           child: Column(
@@ -172,7 +203,9 @@ class _AssessmentView extends StatelessWidget {
                 ExpansionTile(
                   leading: Icon(_systemIcon(system.system)),
                   title: Text(system.organ),
-                  subtitle: Text('${system.system} · ${_statusLabel(system.status, l10n)}'),
+                  subtitle: Text(
+                    '${system.system} · ${_statusLabel(system.status, l10n)}',
+                  ),
                   childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -183,7 +216,12 @@ class _AssessmentView extends StatelessWidget {
                       ),
                     if (system.advice.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(system.advice, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        system.advice,
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -191,7 +229,12 @@ class _AssessmentView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text(l10n.recommendations, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          l10n.recommendations,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 8),
         Card(
           child: Padding(
@@ -217,8 +260,14 @@ class _AssessmentView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          assessment.disclaimer.isEmpty ? l10n.medicalDisclaimer : assessment.disclaimer,
-          style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant, height: 1.4),
+          assessment.disclaimer.isEmpty
+              ? l10n.medicalDisclaimer
+              : assessment.disclaimer,
+          style: TextStyle(
+            fontSize: 12,
+            color: theme.colorScheme.onSurfaceVariant,
+            height: 1.4,
+          ),
         ),
       ],
     );
@@ -245,12 +294,12 @@ class _AssessmentView extends StatelessWidget {
 
   static IconData _systemIcon(String system) {
     return switch (system) {
-      'Kardiovaskular' => Icons.favorite_outline,
-      'Metabolik' => Icons.bloodtype_outlined,
-      'Pernapasan' => Icons.air,
-      'Urinaria' => Icons.water_drop_outlined,
-      'Hepatobilier' => Icons.science_outlined,
-      'Muskuloskeletal' => Icons.accessibility_new,
+      'Kardiovaskular' || 'Cardiovascular' => Icons.favorite_outline,
+      'Metabolik' || 'Metabolic' => Icons.bloodtype_outlined,
+      'Pernapasan' || 'Respiratory' => Icons.air,
+      'Urinaria' || 'Urinary' => Icons.water_drop_outlined,
+      'Hepatobilier' || 'Hepatobiliary' => Icons.science_outlined,
+      'Muskuloskeletal' || 'Musculoskeletal' => Icons.accessibility_new,
       _ => Icons.monitor_heart_outlined,
     };
   }
@@ -278,8 +327,14 @@ class _VitalTile extends StatelessWidget {
         title: Text(label),
         subtitle: detail == null || detail!.isEmpty
             ? null
-            : Text(detail!, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-        trailing: Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            : Text(
+                detail!,
+                style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              ),
+        trailing: Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ),
     );
   }
@@ -294,7 +349,9 @@ class _RiskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final name = risk.kind == 'cardiovascular' ? l10n.cardiovascularRisk : l10n.diabetesRisk;
+    final name = risk.kind == 'cardiovascular'
+        ? l10n.cardiovascularRisk
+        : l10n.diabetesRisk;
     final level = switch (risk.level) {
       'low' => l10n.riskLow,
       'moderate' => l10n.riskModerate,
@@ -309,16 +366,29 @@ class _RiskCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w800))),
-                Text('${risk.score}% · $level', style: TextStyle(color: theme.colorScheme.primary)),
+                Expanded(
+                  child: Text(
+                    name,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  '${risk.score}% · $level',
+                  style: TextStyle(color: theme.colorScheme.primary),
+                ),
               ],
             ),
             const SizedBox(height: 10),
             LinearProgressIndicator(value: risk.score / 100, minHeight: 8),
             if (risk.factors.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Text(l10n.contributingFactors,
-                  style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant)),
+              Text(
+                l10n.contributingFactors,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
               for (final factor in risk.factors)
                 Text('• $factor', style: const TextStyle(fontSize: 12)),
             ],

@@ -28,6 +28,16 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
     );
   }
 
+  /// Full intelligence envelope: deterministic assessment plus status,
+  /// confidence, data quality, provenance, limitations and safety flags.
+  Future<HealthScreeningResult> getScreening() async {
+    final response = await apiClient.getJson(
+      '/api/v1/intelligence/health/screening',
+    );
+    await cacheWrite('health_screening', response);
+    return HealthScreeningResult.fromJson(response);
+  }
+
   Future<IntelligenceResult> predictActivity({
     required String activityKind,
     double? averageHeartRate,

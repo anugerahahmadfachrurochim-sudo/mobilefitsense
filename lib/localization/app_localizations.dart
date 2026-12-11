@@ -483,8 +483,7 @@ class AppLocalizations {
   String get bmiObese => _text('Obesitas', 'Obese');
   String get symptomRiskEmergency => _text('Darurat', 'Emergency');
   String get symptomRiskUrgent => _text('Perlu segera', 'Urgent');
-  String get symptomRiskElevated =>
-      _text('Perlu perhatian', 'Needs attention');
+  String get symptomRiskElevated => _text('Perlu perhatian', 'Needs attention');
   String get symptomRiskLow => _text('Rendah', 'Low');
   String get symptomRiskUnknown => _text('Belum diketahui', 'Unknown');
   String get safetyEmergency => _text(
@@ -528,6 +527,17 @@ class AppLocalizations {
   String get systemMental => _text('Kesehatan mental', 'Mental health');
   String get systemEyesEars => _text('Mata & telinga', 'Eyes & ears');
   String get systemReproductive => _text('Reproduksi', 'Reproductive');
+  String get sourceManual => _text('Input manual', 'Manual entry');
+  String get sourceSensor => _text('Sensor', 'Sensor');
+  String get sourceWearable => 'Wearable';
+  String get sourceGps => 'GPS';
+  String get sourceStrava => 'Strava';
+  String get sourceGlucometer => _text('Glukometer', 'Glucometer');
+  String get sourceEcg => 'ECG';
+  String get sourceLab => _text('Hasil lab', 'Lab result');
+  String get sourceIntegration => _text('Integrasi', 'Integration');
+  String get sourceBodyMetrics => _text('Data tubuh', 'Body metrics');
+  String get sourceActivity => _text('Aktivitas', 'Activity');
 
   // Nutrition
   String get nutrition => _text('Nutrisi & kalori', 'Nutrition & calories');

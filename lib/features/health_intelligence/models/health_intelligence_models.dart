@@ -1,3 +1,5 @@
+import '../../../data/models/intelligence_result.dart';
+
 class HeartRateZone {
   const HeartRateZone({
     required this.name,
@@ -37,7 +39,9 @@ class HeartRateSummary {
   final List<HeartRateZone> zones;
 
   factory HeartRateSummary.fromJson(Object? json) {
-    final source = json is Map<String, dynamic> ? json : const <String, dynamic>{};
+    final source = json is Map<String, dynamic>
+        ? json
+        : const <String, dynamic>{};
     final zones = source['zones'];
     return HeartRateSummary(
       latestBpm: (source['latestBpm'] as num?)?.toInt(),
@@ -55,19 +59,35 @@ class HeartRateSummary {
 }
 
 class VitalBand {
-  const VitalBand({this.value, this.secondary, this.category = 'unknown', this.label = ''});
+  const VitalBand({
+    this.value,
+    this.secondary,
+    this.category = 'unknown',
+    this.label = '',
+  });
 
   final int? value;
   final int? secondary;
   final String category;
   final String label;
 
-  factory VitalBand.fromJson(Object? json, {String valueKey = 'systolic', String? secondaryKey}) {
-    final source = json is Map<String, dynamic> ? json : const <String, dynamic>{};
+  factory VitalBand.fromJson(
+    Object? json, {
+    String valueKey = 'systolic',
+    String? secondaryKey,
+  }) {
+    final source = json is Map<String, dynamic>
+        ? json
+        : const <String, dynamic>{};
     return VitalBand(
       value: (source[valueKey] as num?)?.toInt(),
-      secondary: secondaryKey == null ? null : (source[secondaryKey] as num?)?.toInt(),
-      category: source['category'] as String? ?? source['status'] as String? ?? 'unknown',
+      secondary: secondaryKey == null
+          ? null
+          : (source[secondaryKey] as num?)?.toInt(),
+      category:
+          source['category'] as String? ??
+          source['status'] as String? ??
+          'unknown',
       label: source['label'] as String? ?? '',
     );
   }
@@ -160,7 +180,9 @@ class HealthAssessment {
 
   factory HealthAssessment.fromJson(Map<String, dynamic> json) {
     final ideal = json['idealWeight'];
-    final idealMap = ideal is Map<String, dynamic> ? ideal : const <String, dynamic>{};
+    final idealMap = ideal is Map<String, dynamic>
+        ? ideal
+        : const <String, dynamic>{};
     return HealthAssessment(
       bmi: (json['bmi'] as num?)?.toDouble() ?? 0,
       bmiCategory: json['bmiCategory'] as String? ?? 'unknown',
@@ -189,6 +211,29 @@ class HealthAssessment {
       recommendations: _strings(json['recommendations']),
       modelVersion: json['modelVersion'] as String? ?? 'health-rules-v1',
       disclaimer: json['disclaimer'] as String? ?? '',
+    );
+  }
+}
+
+class HealthScreeningResult {
+  const HealthScreeningResult({required this.intelligence, this.assessment});
+
+  final IntelligenceResult intelligence;
+  final HealthAssessment? assessment;
+
+  factory HealthScreeningResult.fromJson(Map<String, dynamic> json) {
+    final intelligence = IntelligenceResult.fromJson(json);
+    HealthAssessment? assessment;
+    if (intelligence.result.isNotEmpty) {
+      try {
+        assessment = HealthAssessment.fromJson(intelligence.result);
+      } catch (_) {
+        assessment = null;
+      }
+    }
+    return HealthScreeningResult(
+      intelligence: intelligence,
+      assessment: assessment,
     );
   }
 }
@@ -298,7 +343,10 @@ class SymptomCheckResult {
       reportId: json['reportId'] as String? ?? '',
       urgency: json['urgency'] as String? ?? 'self_care',
       urgencyLabel: json['urgencyLabel'] as String? ?? '',
-      conditions: _objects(json['possibleConditions'], PossibleCondition.fromJson),
+      conditions: _objects(
+        json['possibleConditions'],
+        PossibleCondition.fromJson,
+      ),
       bodySystems: _objects(json['bodySystems'], BodySystemSummary.fromJson),
       redFlags: _strings(json['redFlags']),
       recommendations: _strings(json['recommendations']),

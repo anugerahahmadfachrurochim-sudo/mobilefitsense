@@ -10,8 +10,10 @@ class SymptomCheckerController extends AsyncController<List<SymptomItem>> {
   }) : _repository = repository,
        super(
          loader ??
-             () => (repository ?? AppBindings.production().healthIntelligenceRepository)
-                 .getSymptomCatalog(),
+             () =>
+                 (repository ??
+                         AppBindings.production().healthIntelligenceRepository)
+                     .getSymptomCatalog(),
        );
 
   final HealthIntelligenceRepository? _repository;

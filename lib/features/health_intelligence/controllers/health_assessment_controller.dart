@@ -10,8 +10,10 @@ class HealthAssessmentController extends AsyncController<HealthAssessment> {
   }) : _repository = repository,
        super(
          loader ??
-             () => (repository ?? AppBindings.production().healthIntelligenceRepository)
-                 .getAssessment(),
+             () =>
+                 (repository ??
+                         AppBindings.production().healthIntelligenceRepository)
+                     .getAssessment(),
        );
 
   final HealthIntelligenceRepository? _repository;
