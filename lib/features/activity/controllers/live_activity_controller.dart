@@ -10,6 +10,9 @@ import '../models/activity_models.dart';
 /// Filters noisy fixes, rejects impossible jumps, smooths elevation, records
 /// kilometer splits, and never counts a paused segment.
 class LiveActivityController extends ChangeNotifier {
+  /// Fixes with a worse accuracy radius are ignored.
+  static const maxAccuracyMeters = 50.0;
+
   LiveActivitySession? _session;
   Timer? _timer;
   StreamSubscription<Position>? _positionSubscription;
@@ -75,7 +78,7 @@ class LiveActivityController extends ChangeNotifier {
     final current = _session;
     if (current == null) return;
     // Reject low-accuracy fixes instead of drawing them on the route.
-    if (position.accuracy > 30) return;
+    if (position.accuracy > maxAccuracyMeters) return;
 
     final now = DateTime.now();
     final previous = _lastPosition;
