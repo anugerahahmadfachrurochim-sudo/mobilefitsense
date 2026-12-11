@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
-import 'package:mobile/common/widgets/app_gif_icon.dart';
 import 'package:mobile/common/widgets/progress_ring.dart';
 
 class ProgressScreen extends StatelessWidget {
@@ -122,7 +121,7 @@ class ProgressScreen extends StatelessWidget {
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: scheme.secondaryContainer,
-              child: const AppGifIcon('progress', size: 26),
+              child: Icon(Icons.insights_outlined, color: scheme.primary),
             ),
             title: Text(l10n.keepGoing),
             subtitle: Text(l10n.logActivity),

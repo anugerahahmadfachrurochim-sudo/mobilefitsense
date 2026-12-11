@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app_asset_image.dart';
-
 class AppBottomNavItem {
-  const AppBottomNavItem({required this.asset, required this.label});
+  const AppBottomNavItem({
+    required this.icon,
+    required this.label,
+    this.selectedIcon,
+  });
 
-  final String asset;
+  final IconData icon;
+  final IconData? selectedIcon;
   final String label;
 }
 
-/// Floating pill navigation. Every icon is a flat PNG tinted from the same
-/// color source, so the whole bar stays visually consistent.
+/// Floating pill navigation built from Flutter's own vector icons.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -25,8 +27,7 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     return SafeArea(
       top: false,
       child: Container(
@@ -63,8 +64,10 @@ class AppBottomNav extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppAssetImage(
-                          items[index].asset,
+                        Icon(
+                          index == selectedIndex
+                              ? items[index].selectedIcon ?? items[index].icon
+                              : items[index].icon,
                           size: 24,
                           color: index == selectedIndex
                               ? colors.primary

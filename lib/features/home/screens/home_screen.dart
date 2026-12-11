@@ -18,7 +18,6 @@ import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/common/widgets/app_bottom_nav.dart';
-import 'package:mobile/common/widgets/app_gif_icon.dart';
 import 'package:mobile/common/widgets/fit_sense_section_header.dart';
 import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
@@ -97,23 +96,28 @@ class _HomeScreenState extends State<HomeScreen> {
         onSelected: (index) => setState(() => _selectedIndex = index),
         items: [
           AppBottomNavItem(
-            asset: 'assets/icons/images/nav/home.png',
+            icon: Icons.grid_view_outlined,
+            selectedIcon: Icons.grid_view,
             label: l10n.today,
           ),
           AppBottomNavItem(
-            asset: 'assets/icons/images/nav/workout.png',
+            icon: Icons.fitness_center_outlined,
+            selectedIcon: Icons.fitness_center,
             label: l10n.workouts,
           ),
           AppBottomNavItem(
-            asset: 'assets/icons/images/nav/activity.png',
+            icon: Icons.directions_run_outlined,
+            selectedIcon: Icons.directions_run,
             label: l10n.activity,
           ),
           AppBottomNavItem(
-            asset: 'assets/icons/images/nav/progress.png',
+            icon: Icons.insights_outlined,
+            selectedIcon: Icons.insights,
             label: l10n.yourProgress,
           ),
           AppBottomNavItem(
-            asset: 'assets/icons/images/nav/profile.png',
+            icon: Icons.person_outline,
+            selectedIcon: Icons.person,
             label: l10n.profile,
           ),
         ],
@@ -395,7 +399,7 @@ class _HomeLoadedContent extends StatelessWidget {
           children: [
             Expanded(
               child: MetricStatCard(
-                iconWidget: const AppGifIcon('nutrition', size: 22),
+                icon: Icons.local_fire_department_outlined,
                 value: home.caloriesBurned.toStringAsFixed(0),
                 label: l10n.kcalBurned,
                 tint: Color(0xFFFFE8D2),
@@ -404,7 +408,7 @@ class _HomeLoadedContent extends StatelessWidget {
             SizedBox(width: 12),
             Expanded(
               child: MetricStatCard(
-                iconWidget: const AppGifIcon('heart', size: 22),
+                icon: Icons.favorite_border,
                 value: home.averageHeartRate == 0
                     ? '--'
                     : '${home.averageHeartRate}',
@@ -419,7 +423,7 @@ class _HomeLoadedContent extends StatelessWidget {
           children: [
             Expanded(
               child: MetricStatCard(
-                iconWidget: const AppGifIcon('activity', size: 22),
+                icon: Icons.directions_run_outlined,
                 value: '${home.activeMinutes}',
                 label: l10n.activeMinutes,
                 tint: Color(0xFFE2F4FF),
@@ -428,7 +432,7 @@ class _HomeLoadedContent extends StatelessWidget {
             SizedBox(width: 12),
             Expanded(
               child: MetricStatCard(
-                iconWidget: const AppGifIcon('workout', size: 22),
+                icon: Icons.flag_outlined,
                 value: '${home.completedWorkouts}',
                 label: l10n.workouts,
                 tint: Color(0xFFE9FBC4),
@@ -460,7 +464,7 @@ class _HomeLoadedContent extends StatelessWidget {
         const SizedBox(height: 16),
         Card(
           child: ListTile(
-            leading: const AppGifIcon('heart', size: 26),
+            leading: Icon(Icons.favorite_border, color: scheme.error),
             title: Text(l10n.healthAndHeart),
             subtitle: Text(
               home.averageHeartRate == 0
@@ -506,7 +510,7 @@ class _ProfileContent extends StatelessWidget {
                   ? null
                   : NetworkImage(user.photoURL!),
               child: user.photoURL == null
-                  ? const AppGifIcon('profile', size: 30)
+                  ? const Icon(Icons.person_outline)
                   : null,
             ),
             title: Text(
