@@ -69,6 +69,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/icons/images/google/google.png
     - assets/images/photos/
     - assets/images/people/
     - assets/images/food/

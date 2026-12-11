@@ -70,7 +70,11 @@ class OnboardingScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.g_mobiledata, size: 26),
+                  icon: Image.asset(
+                    'assets/icons/images/google/google.png',
+                    width: 22,
+                    height: 22,
+                  ),
                   label: Text(l10n.continueWithGoogle),
                   style: FilledButton.styleFrom(
                     backgroundColor: FitSenseTheme.orange,
