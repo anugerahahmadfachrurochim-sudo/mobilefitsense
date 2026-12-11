@@ -1,3 +1,33 @@
+# Environment
 .env
 .env.*
 !.env.example
+
+# Flutter/Dart
+.dart_tool/
+.pub-cache/
+.pub/
+/build/
+coverage/
+*.lock.bak
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.history/
+
+# Python caches (tooling leftovers)
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store
+Thumbs.db
+*.log
+android/build/
