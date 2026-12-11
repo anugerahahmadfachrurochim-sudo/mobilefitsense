@@ -7,9 +7,8 @@ import 'package:mobile/data/models/cached_result.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
-import 'package:mobile/localization/language_picker.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
-import 'package:mobile/utils/theme/theme_picker.dart';
+import 'package:mobile/features/menu/screens/menu_screen.dart';
 import 'package:mobile/features/progress/screens/progress_screen.dart';
 import 'package:mobile/features/workout/screens/workout_screen.dart';
 import 'package:mobile/features/activity/screens/activity_screen.dart';
@@ -105,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const WorkoutScreen(),
               const ActivityScreen(),
               const ProgressScreen(),
-              _ProfileContent(user: widget.user),
+              MenuScreen(user: widget.user),
             ],
           ),
         ),
@@ -135,9 +134,9 @@ class _HomeScreenState extends State<HomeScreen> {
             label: l10n.yourProgress,
           ),
           AppBottomNavItem(
-            icon: Icons.person_outline,
-            selectedIcon: Icons.person,
-            label: l10n.profile,
+            icon: Icons.apps_outlined,
+            selectedIcon: Icons.apps,
+            label: l10n.menu,
           ),
         ],
       ),
@@ -490,67 +489,6 @@ class _HomeLoadedContent extends StatelessWidget {
                 builder: (_) => const HealthSummaryScreen(),
               ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ProfileContent extends StatelessWidget {
-  const _ProfileContent({required this.user});
-
-  final User user;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(
-          l10n.profile,
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 20),
-        Card(
-          child: ListTile(
-            contentPadding: const EdgeInsets.all(16),
-            leading: CircleAvatar(
-              radius: 28,
-              backgroundImage: user.photoURL == null
-                  ? null
-                  : NetworkImage(user.photoURL!),
-              child: user.photoURL == null
-                  ? const Icon(Icons.person_outline)
-                  : null,
-            ),
-            title: Text(
-              user.displayName ?? l10n.appName,
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            subtitle: Text(user.email ?? l10n.googleAccount),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.brightness_6_outlined),
-            title: Text(l10n.appearance),
-            subtitle: Text('${l10n.light}, ${l10n.night}, ${l10n.system}'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showFitSenseThemePicker(context),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.translate_outlined),
-            title: Text(l10n.language),
-            subtitle: Text(l10n.isIndonesian ? l10n.indonesian : l10n.english),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showFitSenseLanguagePicker(context),
           ),
         ),
       ],

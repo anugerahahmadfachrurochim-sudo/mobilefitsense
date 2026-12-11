@@ -41,6 +41,10 @@ class AppLocalizations {
     'Complete a workout to unlock a personalized recommendation.',
   );
   String get profile => _text('Profil', 'Profile');
+  String get menu => _text('Menu', 'Menu');
+  String get healthMenu => _text('Kesehatan', 'Health');
+  String get trainingMenu => _text('Latihan', 'Training');
+  String get accountMenu => _text('Akun', 'Account');
   String get appearance => _text('Tampilan', 'Appearance');
   String get appearanceDescription => _text(
     'Pilih tampilan FitSense di perangkat ini.',
