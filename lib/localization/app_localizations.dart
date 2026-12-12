@@ -302,6 +302,92 @@ class AppLocalizations {
   String get notifications => _text('Notifikasi', 'Notifications');
   String get privacy => _text('Privasi dan keamanan', 'Privacy and security');
   String get helpCenter => _text('Pusat bantuan', 'Help center');
+  String get settingsSubtitle => _text(
+    'Akun, notifikasi, privasi, dan bantuan',
+    'Account, notifications, privacy, and help',
+  );
+  String get settingsMenu => _text('Semua pengaturan', 'All settings');
+  String get settingsEditProfileSubtitle => _text(
+    'Ubah nama, bio, dan data tubuh',
+    'Change name, bio, and body data',
+  );
+  String get settingsNotifyWorkout =>
+      _text('Pengingat latihan', 'Workout reminders');
+  String get settingsNotifyWorkoutSubtitle => _text(
+    'Ingatkan sesi latihan dan istirahat.',
+    'Remind you about sessions and rest.',
+  );
+  String get settingsNotifyHealth =>
+      _text('Peringatan kesehatan', 'Health alerts');
+  String get settingsNotifyHealthSubtitle => _text(
+    'Hasil pengukuran dan tanda yang perlu ditinjau.',
+    'Measurement results and signs worth reviewing.',
+  );
+  String get settingsNotifyInsights =>
+      _text('Insight mingguan', 'Weekly insights');
+  String get settingsNotifyInsightsSubtitle =>
+      _text('Ringkasan progres setiap minggu.', 'A weekly progress summary.');
+  String get settingsNotifyMarketing =>
+      _text('Promosi dan produk', 'Promotions and product news');
+  String get settingsNotifyMarketingSubtitle =>
+      _text('Tips dan informasi fitur baru.', 'Tips and new feature updates.');
+  String get settingsLocation => _text('Izin lokasi', 'Location permissions');
+  String get settingsLocationSubtitle => _text(
+    'Kelola akses GPS untuk pelacakan aktivitas.',
+    'Manage GPS access for activity tracking.',
+  );
+  String get settingsPrivacyPolicy =>
+      _text('Kebijakan privasi', 'Privacy policy');
+  String get settingsPrivacyBody => _text(
+    'FitSense menyimpan data kesehatan hanya untuk akun Anda. Data dikirim melalui koneksi terenkripsi, disimpan untuk menjalankan fitur, dan dapat diekspor atau dihapus. Hasil kesehatan bersifat skrining, bukan diagnosis medis.',
+    'FitSense stores health data only for your account. Data travels over encrypted connections, is kept to run the features, and can be exported or deleted. Health results are screening, not a medical diagnosis.',
+  );
+  String get settingsTerms => _text('Syarat & ketentuan', 'Terms of service');
+  String get settingsTermsBody => _text(
+    'FitSense adalah alat bantu kebugaran dan skrining edukatif. Aplikasi tidak menggantikan tenaga kesehatan profesional. Gunakan sesuai kemampuan Anda dan hentikan aktivitas bila merasa nyeri atau sakit.',
+    'FitSense is a fitness and educational screening aid. It does not replace professional healthcare. Use it within your ability and stop exercising if you feel pain or unwell.',
+  );
+  String get settingsExportData => _text('Ekspor data', 'Export data');
+  String get settingsExportDataSubtitle => _text(
+    'Minta salinan data akun Anda.',
+    'Request a copy of your account data.',
+  );
+  String get settingsExportDataBody => _text(
+    'Permintaan ekspor akan diproses lewat dukungan. Hubungi support@fitsense.app dari email akun Anda.',
+    'Export requests are handled through support. Contact support@fitsense.app from your account email.',
+  );
+  String get settingsDeleteAccount => _text('Hapus akun', 'Delete account');
+  String get settingsDeleteAccountSubtitle => _text(
+    'Hapus akun dan data terkait secara permanen.',
+    'Permanently remove your account and related data.',
+  );
+  String get settingsDeleteAccountConfirm => _text(
+    'Hapus akun ini permanen? Tindakan ini tidak bisa dibatalkan.',
+    'Delete this account permanently? This cannot be undone.',
+  );
+  String get settingsDeleteAccountFailed => _text(
+    'Akun belum bisa dihapus. Masuk ulang lalu coba lagi, atau hubungi dukungan.',
+    'The account could not be deleted. Sign in again and retry, or contact support.',
+  );
+  String get settingsDeleteAccountSuccess =>
+      _text('Akun berhasil dihapus.', 'Account deleted.');
+  String get settingsSupportAndAbout =>
+      _text('Bantuan & tentang', 'Support & about');
+  String get settingsHelpCenterBody => _text(
+    'Butuh bantuan? Kirim pertanyaan ke support@fitsense.app dan kami akan membantu.',
+    'Need help? Email support@fitsense.app and we will help.',
+  );
+  String get settingsLicenses =>
+      _text('Lisensi open source', 'Open source licenses');
+  String get settingsVersion => _text('Versi aplikasi', 'App version');
+  String get settingsAboutBody => _text(
+    'FitSense membantu Anda berolahraga, memantau tanda vital, dan memahami data tubuh dengan penjelasan yang jelas.',
+    'FitSense helps you exercise, track vital signs, and understand your body data with clear explanations.',
+  );
+  String get settingsNotificationPreference => _text(
+    'Preferensi notifikasi disimpan di perangkat ini.',
+    'Notification preferences are saved on this device.',
+  );
   String get email => 'Email';
   String get profileDetails => _text('Detail profil', 'Profile details');
   String get noProfileData => _text(

@@ -2,19 +2,19 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/utils/constants/app_sizes.dart';
-import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_card.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/localization/language_picker.dart';
 import 'package:mobile/utils/theme/theme_picker.dart';
 
-import '../../authentication/screens/auth_gateway_screen.dart';
+import '../../authentication/actions/sign_out_action.dart';
 import '../../body_metrics/screens/body_metrics_screen.dart';
 import '../../goals/screens/goals_screen.dart';
 import '../../health_intelligence/screens/health_assessment_screen.dart';
 import '../../health_intelligence/screens/symptom_checker_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
 import 'edit_profile/edit_profile_screen.dart';
+import 'settings/settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, this.user});
@@ -44,6 +44,16 @@ class ProfileScreen extends StatelessWidget {
         padding: AppSizes.pagePadding,
         children: [
           _ProfileHero(user: account),
+          const SizedBox(height: AppSizes.small),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => EditProfileScreen(user: account),
+              ),
+            ),
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(l10n.editProfile),
+          ),
           const SizedBox(height: AppSizes.large),
           const _CompletionCard(),
           const SizedBox(height: AppSizes.large),
@@ -80,7 +90,9 @@ class ProfileScreen extends StatelessWidget {
             title: l10n.healthAssessment,
             subtitle: l10n.healthAssessmentSubtitle,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const HealthAssessmentScreen()),
+              MaterialPageRoute<void>(
+                builder: (_) => const HealthAssessmentScreen(),
+              ),
             ),
           ),
           _SettingsTile(
@@ -88,7 +100,9 @@ class ProfileScreen extends StatelessWidget {
             title: l10n.symptomChecker,
             subtitle: l10n.symptomCheckerSubtitle,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const SymptomCheckerScreen()),
+              MaterialPageRoute<void>(
+                builder: (_) => const SymptomCheckerScreen(),
+              ),
             ),
           ),
           _SettingsTile(
@@ -104,7 +118,9 @@ class ProfileScreen extends StatelessWidget {
             title: l10n.bodyMetrics,
             subtitle: l10n.bodyMetricsSubtitle,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const BodyMetricsScreen()),
+              MaterialPageRoute<void>(
+                builder: (_) => const BodyMetricsScreen(),
+              ),
             ),
           ),
           _SettingsTile(
@@ -121,6 +137,16 @@ class ProfileScreen extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: AppSizes.small),
+          _SettingsTile(
+            icon: Icons.settings_outlined,
+            title: l10n.settingsMenu,
+            subtitle: l10n.settingsSubtitle,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SettingsScreen(user: account),
+              ),
+            ),
+          ),
           _SettingsTile(
             icon: Icons.tune_outlined,
             title: l10n.appearance,
@@ -154,55 +180,10 @@ class ProfileScreen extends StatelessWidget {
             title: l10n.signOut,
             subtitle: l10n.confirmSignOut,
             destructive: true,
-            onTap: () => _confirmSignOut(context, l10n),
+            onTap: () => confirmSignOut(context, l10n),
           ),
         ],
       ),
-    );
-  }
-
-  Future<void> _confirmSignOut(
-    BuildContext context,
-    AppLocalizations l10n,
-  ) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.signOut),
-        content: Text(l10n.confirmSignOut),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.signOut),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-
-    final bindings = AppBindingsScope.maybeOf(context);
-    final navigator = Navigator.of(context);
-    if (bindings != null) {
-      // Clear this user's cache and queued writes before Firebase forgets the
-      // UID, otherwise another account could read stale local data.
-      try {
-        await bindings.clearLocalData();
-      } catch (_) {
-        // Local cleanup must not block signing out.
-      }
-      try {
-        await bindings.authService.signOut();
-      } catch (_) {
-        // Navigation below still returns the user to the auth screen.
-      }
-    }
-    navigator.pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const AuthGatewayScreen()),
-      (route) => false,
     );
   }
 }
@@ -344,4 +325,3 @@ class _SettingsTile extends StatelessWidget {
     );
   }
 }
-

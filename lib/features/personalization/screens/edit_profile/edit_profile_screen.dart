@@ -43,7 +43,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_resolvedDependencies) return;
     _resolvedDependencies = true;
     _resolvedService =
-        widget.profileService ?? AppBindingsScope.maybeOf(context)?.profileService;
+        widget.profileService ??
+        AppBindingsScope.maybeOf(context)?.profileService;
   }
 
   @override
