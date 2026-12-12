@@ -1,0 +1,267 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../bindings/app_bindings.dart';
+import '../../../../common/widgets/app_card.dart';
+import '../../../../data/models/settings_content.dart';
+import '../../../../localization/app_localizations.dart';
+import '../../../../utils/constants/app_sizes.dart';
+import 'settings_content_widgets.dart';
+
+typedef DeleteAccountAction = Future<void> Function();
+
+class PrivacySecurityScreen extends StatefulWidget {
+  const PrivacySecurityScreen({
+    super.key,
+    this.user,
+    this.deleteAccount,
+    this.contentLoader,
+  });
+
+  final User? user;
+  final DeleteAccountAction? deleteAccount;
+  final SettingsContentRepositoryBuilder? contentLoader;
+
+  @override
+  State<PrivacySecurityScreen> createState() => _PrivacySecurityScreenState();
+}
+
+class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
+  bool _deleting = false;
+
+  Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.settingsDeleteAccount),
+        content: Text(l10n.settingsDeleteAccountConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: Text(l10n.settingsDeleteAccount),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _deleting = true);
+    final user =
+        widget.user ??
+        (widget.deleteAccount == null
+            ? FirebaseAuth.instance.currentUser
+            : null);
+    final uid = user?.uid;
+    try {
+      if (widget.deleteAccount != null) {
+        await widget.deleteAccount!();
+      } else {
+        if (user == null) {
+          throw FirebaseAuthException(code: 'no-current-user');
+        }
+        await user.delete();
+      }
+      if (!mounted) return;
+      await AppBindingsScope.maybeOf(context)?.clearLocalData(uid: uid);
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const _AccountDeletedScreen()),
+        (route) => false,
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      final message = switch (error.code) {
+        'requires-recent-login' ||
+        'user-token-expired' => l10n.settingsDeleteAccountReauthRequired,
+        _ => l10n.settingsDeleteAccountFailed,
+      };
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.settingsDeleteAccountFailed)));
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContentPageView(
+      page: 'privacy',
+      repository: widget.contentLoader,
+      builder: (context, content) {
+        final fallback = SettingsContentFallback.forPage(
+          'privacy',
+          english: !AppLocalizations.of(context).isIndonesian,
+        );
+        final hero = content.hero ?? fallback.hero!;
+        final location =
+            content.item('privacy.location') ??
+            fallback.item('privacy.location')!;
+        final policy =
+            content.item('privacy.policy') ?? fallback.item('privacy.policy')!;
+        final terms =
+            content.item('privacy.terms') ?? fallback.item('privacy.terms')!;
+        final export =
+            content.item('privacy.export') ?? fallback.item('privacy.export')!;
+        final delete =
+            content.item('privacy.delete') ?? fallback.item('privacy.delete')!;
+        final security =
+            content.item('privacy.security') ??
+            fallback.item('privacy.security')!;
+
+        return Scaffold(
+          appBar: AppBar(title: Text(AppLocalizations.of(context).privacy)),
+          body: SingleChildScrollView(
+            padding: AppSizes.pagePadding,
+            child: Column(
+              children: [
+                SettingsContentHero(item: hero),
+                const SizedBox(height: AppSizes.medium),
+                _PrivacyActionCard(
+                  item: location,
+                  icon: Icons.location_on_outlined,
+                  onTap: () => Geolocator.openAppSettings(),
+                ),
+                const SizedBox(height: AppSizes.small),
+                _PrivacyActionCard(
+                  item: policy,
+                  icon: Icons.policy_outlined,
+                  onTap: () => _showDocument(context, policy),
+                ),
+                const SizedBox(height: AppSizes.small),
+                _PrivacyActionCard(
+                  item: terms,
+                  icon: Icons.description_outlined,
+                  onTap: () => _showDocument(context, terms),
+                ),
+                const SizedBox(height: AppSizes.small),
+                _PrivacyActionCard(
+                  item: export,
+                  icon: Icons.download_outlined,
+                  onTap: () => _showDocument(context, export),
+                ),
+                const SizedBox(height: AppSizes.small),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    title: Text(
+                      delete.title,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    subtitle: delete.subtitle == null
+                        ? null
+                        : Text(delete.subtitle!),
+                    trailing: _deleting
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.chevron_right),
+                    onTap: _deleting ? null : _deleteAccount,
+                  ),
+                ),
+                const SizedBox(height: AppSizes.medium),
+                SettingsContentCard(
+                  item: security,
+                  icon: Icons.shield_outlined,
+                ),
+                const SizedBox(height: AppSizes.large),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showDocument(BuildContext context, SettingsContentItem item) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(item.title),
+        content: SingleChildScrollView(
+          child: Text(
+            [
+              if (item.subtitle != null) item.subtitle!,
+              if (item.body != null) item.body!,
+              for (final point in item.points) '${point.title}: ${point.body}',
+            ].join('\n\n'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(AppLocalizations.of(context).close),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrivacyActionCard extends StatelessWidget {
+  const _PrivacyActionCard({
+    required this.item,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final SettingsContentItem item;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(item.title),
+        subtitle: item.subtitle == null ? null : Text(item.subtitle!),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _AccountDeletedScreen extends StatelessWidget {
+  const _AccountDeletedScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.settingsDeleteAccount)),
+      body: Center(
+        child: Padding(
+          padding: AppSizes.pagePadding,
+          child: Text(
+            l10n.settingsDeleteAccountSuccess,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}

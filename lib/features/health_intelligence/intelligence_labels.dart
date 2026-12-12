@@ -28,7 +28,7 @@ String intelligenceSourceLabel(AppLocalizations l10n, String source) {
     'sensor' => l10n.sourceSensor,
     'wearable' => l10n.sourceWearable,
     'gps' => l10n.sourceGps,
-    'strava' => l10n.sourceStrava,
+    'activity_sync' => l10n.sourceActivitySync,
     'glucometer' => l10n.sourceGlucometer,
     'ecg' => l10n.sourceEcg,
     'lab' => l10n.sourceLab,

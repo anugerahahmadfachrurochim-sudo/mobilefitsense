@@ -1,43 +1,47 @@
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/preferences_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/theme/theme_picker.dart';
 import '../../../authentication/actions/sign_out_action.dart';
-import '../../../authentication/screens/auth_gateway_screen.dart';
-import '../../../body_metrics/screens/body_metrics_screen.dart';
-import '../../../goals/screens/goals_screen.dart';
-import '../../../health_intelligence/screens/health_assessment_screen.dart';
-import '../../../health_intelligence/screens/symptom_checker_screen.dart';
-import '../../../nutrition/screens/nutrition_screen.dart';
 import '../edit_profile/edit_profile_screen.dart';
+import 'account_settings_screen.dart';
+import 'help_about_screen.dart';
+import 'health_data_settings_screen.dart';
+import 'notification_settings_screen.dart';
+import 'privacy_security_screen.dart';
+import 'settings_content_widgets.dart';
 
-/// Full settings hub: account, notifications, health data, privacy, support,
-/// and session actions.
+/// Concise settings navigation hub.
+///
+/// The detailed pages own their data and actions. A small set of local quick
+/// preferences remains here for backwards compatibility and fast access.
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, this.user, this.preferences});
+  const SettingsScreen({
+    super.key,
+    this.user,
+    this.preferences,
+    this.contentLoader,
+  });
 
   final User? user;
   final PreferencesService? preferences;
+  final SettingsContentRepositoryBuilder? contentLoader;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const _appVersion = '1.0.0';
-
   late final PreferencesService _preferences =
       widget.preferences ?? PreferencesService();
   bool _notifyWorkout = true;
   bool _notifyHealth = true;
-  bool _notifyInsights = true;
-  bool _notifyMarketing = false;
 
   @override
   void initState() {
@@ -53,19 +57,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final health = await _preferences.loadFlag(
         PreferencesService.notificationHealthKey,
       );
-      final insights = await _preferences.loadFlag(
-        PreferencesService.notificationInsightsKey,
-      );
-      final marketing = await _preferences.loadFlag(
-        PreferencesService.notificationMarketingKey,
-        fallback: false,
-      );
       if (!mounted) return;
       setState(() {
         _notifyWorkout = workout;
         _notifyHealth = health;
-        _notifyInsights = insights;
-        _notifyMarketing = marketing;
       });
     } catch (_) {
       // Defaults stay when storage is unavailable (e.g. widget tests).
@@ -84,260 +79,155 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
-  Future<void> _showInfo(String title, String body) {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(title),
-        content: Text(body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _deleteAccount() async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.settingsDeleteAccount),
-        content: Text(l10n.settingsDeleteAccountConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.settingsDeleteAccount),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await FirebaseAuth.instance.currentUser?.delete();
-    } on FirebaseAuthException {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsDeleteAccountFailed)),
-        );
-      }
-      return;
-    }
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const AuthGatewayScreen()),
-      (route) => false,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
+    return SettingsContentPageView(
+      page: 'settings',
+      repository: widget.contentLoader,
+      builder: (context, content) => _buildScreen(context, content),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context, SettingsContentPage content) {
     final l10n = AppLocalizations.of(context);
     final user = widget.user;
+    final english = !l10n.isIndonesian;
+    final fallback = SettingsContentFallback.forPage(
+      'settings',
+      english: english,
+    );
+    SettingsContentItem? item(String key) =>
+        content.item(key) ?? fallback.item(key);
+    final heroTitle =
+        content.hero?.title ?? fallback.hero?.title ?? l10n.settings;
+    final account = item('settings.account');
+    final notifications = item('settings.notifications');
+    final health = item('settings.health');
+    final privacy = item('settings.privacy');
+    final help = item('settings.help');
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
-      body: ListView(
+      appBar: AppBar(title: Text(heroTitle)),
+      body: SingleChildScrollView(
         padding: AppSizes.pagePadding,
-        children: [
-          _section(l10n.accountInformation, [
-            _tile(
-              icon: Icons.edit_outlined,
-              title: l10n.editProfile,
-              subtitle: l10n.settingsEditProfileSubtitle,
-              onTap: () => _open(context, EditProfileScreen(user: user)),
-            ),
-            _tile(
-              icon: Icons.email_outlined,
-              title: l10n.email,
-              subtitle: user?.email ?? '—',
-            ),
-            _tile(
-              icon: Icons.translate_outlined,
-              title: l10n.language,
-              subtitle: l10n.isIndonesian ? l10n.indonesian : l10n.english,
-              onTap: () => showFitSenseLanguagePicker(context),
-            ),
-            _tile(
-              icon: Icons.brightness_6_outlined,
-              title: l10n.appearance,
-              subtitle: l10n.appearanceDescription,
-              onTap: () => showFitSenseThemePicker(context),
-            ),
-          ]),
-          _section(l10n.notifications, [
-            _switch(
-              icon: Icons.fitness_center,
-              title: l10n.settingsNotifyWorkout,
-              subtitle: l10n.settingsNotifyWorkoutSubtitle,
-              value: _notifyWorkout,
-              onChanged: (value) {
-                setState(() => _notifyWorkout = value);
-                _saveFlag(PreferencesService.notificationWorkoutKey, value);
-              },
-            ),
-            _switch(
-              icon: Icons.monitor_heart_outlined,
-              title: l10n.settingsNotifyHealth,
-              subtitle: l10n.settingsNotifyHealthSubtitle,
-              value: _notifyHealth,
-              onChanged: (value) {
-                setState(() => _notifyHealth = value);
-                _saveFlag(PreferencesService.notificationHealthKey, value);
-              },
-            ),
-            _switch(
-              icon: Icons.insights_outlined,
-              title: l10n.settingsNotifyInsights,
-              subtitle: l10n.settingsNotifyInsightsSubtitle,
-              value: _notifyInsights,
-              onChanged: (value) {
-                setState(() => _notifyInsights = value);
-                _saveFlag(PreferencesService.notificationInsightsKey, value);
-              },
-            ),
-            _switch(
-              icon: Icons.campaign_outlined,
-              title: l10n.settingsNotifyMarketing,
-              subtitle: l10n.settingsNotifyMarketingSubtitle,
-              value: _notifyMarketing,
-              onChanged: (value) {
-                setState(() => _notifyMarketing = value);
-                _saveFlag(PreferencesService.notificationMarketingKey, value);
-              },
-            ),
-          ]),
-          _section(l10n.trainingAndHealth, [
-            _tile(
-              icon: Icons.accessibility_new,
-              title: l10n.bodyMetrics,
-              subtitle: l10n.bodyMetricsSubtitle,
-              onTap: () => _open(context, const BodyMetricsScreen()),
-            ),
-            _tile(
-              icon: Icons.flag_outlined,
-              title: l10n.goalsAndTargets,
-              subtitle: l10n.goalsSubtitle,
-              onTap: () => _open(context, const GoalsScreen()),
-            ),
-            _tile(
-              icon: Icons.monitor_heart_outlined,
-              title: l10n.healthAssessment,
-              subtitle: l10n.healthAssessmentSubtitle,
-              onTap: () => _open(context, const HealthAssessmentScreen()),
-            ),
-            _tile(
-              icon: Icons.medical_information_outlined,
-              title: l10n.symptomChecker,
-              subtitle: l10n.symptomCheckerSubtitle,
-              onTap: () => _open(context, const SymptomCheckerScreen()),
-            ),
-            _tile(
-              icon: Icons.restaurant_outlined,
-              title: l10n.nutrition,
-              subtitle: l10n.logMeal,
-              onTap: () => _open(context, const NutritionScreen()),
-            ),
-          ]),
-          _section(l10n.privacy, [
-            _tile(
-              icon: Icons.location_on_outlined,
-              title: l10n.settingsLocation,
-              subtitle: l10n.settingsLocationSubtitle,
-              onTap: () => Geolocator.openAppSettings(),
-            ),
-            _tile(
-              icon: Icons.policy_outlined,
-              title: l10n.settingsPrivacyPolicy,
-              onTap: () => _showInfo(
-                l10n.settingsPrivacyPolicy,
-                l10n.settingsPrivacyBody,
+        child: Column(
+          children: [
+            _section(l10n.profilePreferences, [
+              _switch(
+                icon: Icons.fitness_center,
+                title: l10n.settingsNotifyWorkout,
+                subtitle: l10n.settingsNotifyWorkoutSubtitle,
+                value: _notifyWorkout,
+                onChanged: (value) {
+                  setState(() => _notifyWorkout = value);
+                  _saveFlag(PreferencesService.notificationWorkoutKey, value);
+                },
               ),
-            ),
-            _tile(
-              icon: Icons.description_outlined,
-              title: l10n.settingsTerms,
-              onTap: () =>
-                  _showInfo(l10n.settingsTerms, l10n.settingsTermsBody),
-            ),
-            _tile(
-              icon: Icons.download_outlined,
-              title: l10n.settingsExportData,
-              subtitle: l10n.settingsExportDataSubtitle,
-              onTap: () => _showInfo(
-                l10n.settingsExportData,
-                l10n.settingsExportDataBody,
+              _switch(
+                icon: Icons.monitor_heart_outlined,
+                title: l10n.settingsNotifyHealth,
+                subtitle: l10n.settingsNotifyHealthSubtitle,
+                value: _notifyHealth,
+                onChanged: (value) {
+                  setState(() => _notifyHealth = value);
+                  _saveFlag(PreferencesService.notificationHealthKey, value);
+                },
               ),
-            ),
-            _tile(
-              icon: Icons.delete_forever_outlined,
-              title: l10n.settingsDeleteAccount,
-              subtitle: l10n.settingsDeleteAccountSubtitle,
-              destructive: true,
-              onTap: _deleteAccount,
-            ),
-          ]),
-          _section(l10n.settingsSupportAndAbout, [
-            _tile(
-              icon: Icons.help_outline,
-              title: l10n.helpCenter,
-              onTap: () =>
-                  _showInfo(l10n.helpCenter, l10n.settingsHelpCenterBody),
-            ),
+            ]),
+            _section(l10n.settingsMenu, [
+              _tile(
+                icon: Icons.person_outline,
+                title: account?.title ?? l10n.accountMenu,
+                subtitle: account?.subtitle ?? l10n.settingsSubtitle,
+                onTap: () => _open(context, AccountSettingsScreen(user: user)),
+              ),
+              _tile(
+                icon: Icons.notifications_none_outlined,
+                title: notifications?.title ?? l10n.notifications,
+                subtitle:
+                    notifications?.subtitle ??
+                    l10n.settingsNotifyWorkoutSubtitle,
+                onTap: () => _open(
+                  context,
+                  NotificationSettingsScreen(preferences: _preferences),
+                ),
+              ),
+              _tile(
+                icon: Icons.health_and_safety_outlined,
+                title: health?.title ?? l10n.trainingAndHealth,
+                subtitle: health?.subtitle ?? l10n.trainingAndHealth,
+                onTap: () => _open(context, const HealthDataSettingsScreen()),
+              ),
+              _tile(
+                icon: Icons.shield_outlined,
+                title: privacy?.title ?? l10n.privacy,
+                subtitle: privacy?.subtitle ?? l10n.settingsLocationSubtitle,
+                onTap: () => _open(context, PrivacySecurityScreen(user: user)),
+              ),
+              _tile(
+                icon: Icons.help_outline,
+                title: help?.title ?? l10n.helpCenter,
+                subtitle: help?.subtitle ?? l10n.helpCenter,
+                onTap: () => _open(context, const HelpAboutScreen()),
+              ),
+            ]),
+            _section(l10n.accountInformation, [
+              _tile(
+                icon: Icons.edit_outlined,
+                title: l10n.editProfile,
+                subtitle: l10n.settingsEditProfileSubtitle,
+                onTap: () => _open(context, EditProfileScreen(user: user)),
+              ),
+              _tile(
+                icon: Icons.translate_outlined,
+                title: l10n.language,
+                subtitle: l10n.isIndonesian ? l10n.indonesian : l10n.english,
+                onTap: () => showFitSenseLanguagePicker(context),
+              ),
+              _tile(
+                icon: Icons.brightness_6_outlined,
+                title: l10n.appearance,
+                subtitle: l10n.appearanceDescription,
+                onTap: () => showFitSenseThemePicker(context),
+              ),
+            ]),
+            _section(l10n.privacy, [
+              _tile(
+                icon: Icons.policy_outlined,
+                title: l10n.settingsPrivacyPolicy,
+                subtitle: l10n.settingsPrivacyBody,
+                onTap: () => _open(context, PrivacySecurityScreen(user: user)),
+              ),
+            ]),
             _tile(
               icon: Icons.workspace_premium_outlined,
               title: l10n.settingsLicenses,
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: l10n.appName,
-                applicationVersion: _appVersion,
+              subtitle: l10n.settingsVersion,
+              onTap: () => _open(context, const HelpAboutScreen()),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: _tile(
+                icon: Icons.logout,
+                title: l10n.signOut,
+                subtitle: l10n.confirmSignOut,
+                destructive: true,
+                onTap: () => confirmSignOut(context, l10n),
               ),
             ),
-            _tile(
-              icon: Icons.info_outline,
-              title: l10n.settingsVersion,
-              subtitle: _appVersion,
-              onTap: () => showAboutDialog(
-                context: context,
-                applicationName: l10n.appName,
-                applicationVersion: _appVersion,
-                applicationLegalese: '© FitSense',
-                children: [Text(l10n.settingsAboutBody)],
+            const SizedBox(height: AppSizes.small),
+            Center(
+              child: Text(
+                l10n.settingsNotificationPreference,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ]),
-          const SizedBox(height: AppSizes.medium),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: _tile(
-              icon: Icons.logout,
-              title: l10n.signOut,
-              subtitle: l10n.confirmSignOut,
-              destructive: true,
-              onTap: () => confirmSignOut(context, l10n),
-            ),
-          ),
-          const SizedBox(height: AppSizes.small),
-          Center(
-            child: Text(
-              l10n.settingsNotificationPreference,
-              style: TextStyle(
-                fontSize: 11,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

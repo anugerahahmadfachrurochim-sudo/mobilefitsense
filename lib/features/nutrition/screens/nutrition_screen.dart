@@ -137,7 +137,9 @@ class _NutritionScreenState extends State<NutritionScreen> {
                     subtitle: Text(
                       '${_mealTypeLabel(entry.mealType, l10n)} · ${entry.proteinG.round()}g ${l10n.proteinGrams} · ${entry.carbsG.round()}g ${l10n.carbsGrams} · ${entry.fatG.round()}g ${l10n.fatGrams}',
                     ),
-                    trailing: Text('${entry.calories.round()} kcal'),
+                    trailing: Text(
+                      '${entry.calories.round()} ${l10n.kcalUnit}',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),

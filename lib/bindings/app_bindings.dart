@@ -1,8 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
-
 import '../config/app_config.dart';
 import '../data/repositories/activity_repository.dart';
+import '../data/repositories/app_text_repository.dart';
 import '../data/repositories/body_metrics_repository.dart';
 import '../data/repositories/goals_repository.dart';
 import '../data/repositories/health_intelligence_repository.dart';
@@ -12,13 +12,16 @@ import '../data/repositories/nutrition_repository.dart';
 import '../data/repositories/personalization_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/repository_support.dart';
+import '../data/repositories/settings_content_repository.dart';
 import '../data/repositories/workout_repository.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/cache_service.dart';
 import '../data/services/fitness_api.dart';
 import '../data/services/health_api.dart';
 import '../data/repositories/profile_service.dart';
+import '../data/services/remote_config_service.dart';
 import '../data/services/sync_service.dart';
+import '../localization/app_text_store.dart';
 import '../utils/http/api_client.dart';
 
 /// Composition root for the mobile application.
@@ -36,6 +39,7 @@ class AppBindings {
     FitnessApi? fitnessApi,
     HealthApi? healthApi,
     ProfileService? profileService,
+    RemoteConfigService? remoteConfigService,
   }) {
     final resolvedApiClient = apiClient ?? _productionApiClient();
     final resolvedCache = cacheService ?? CacheService();
@@ -71,6 +75,7 @@ class AppBindings {
             syncService: resolvedSync,
             uidProvider: resolvedUid,
           ),
+      remoteConfigService: remoteConfigService ?? RemoteConfigService(),
     );
   }
 
@@ -83,6 +88,7 @@ class AppBindings {
     required this.fitnessApi,
     required this.healthApi,
     required this.profileService,
+    required this.remoteConfigService,
   });
 
   final AuthService authService;
@@ -93,6 +99,12 @@ class AppBindings {
   final FitnessApi fitnessApi;
   final HealthApi healthApi;
   final ProfileService profileService;
+  final RemoteConfigService remoteConfigService;
+
+  /// Session-wide bilingual UI catalog shared by the localization delegate.
+  late final AppTextStore appTextStore = AppTextStore(
+    repository: AppTextRepository(apiClient: apiClient),
+  );
 
   ActivityRepository get activityRepository => ActivityRepository(
     apiClient: apiClient,
@@ -158,6 +170,13 @@ class AppBindings {
     uidProvider: uidProvider,
   );
 
+  SettingsContentRepository get settingsContentRepository =>
+      SettingsContentRepository(
+        apiClient: apiClient,
+        cacheService: cacheService,
+        syncService: syncService,
+        uidProvider: uidProvider,
+      );
 
   HealthIntelligenceRepository get healthIntelligenceRepository =>
       HealthIntelligenceRepository(
@@ -199,16 +218,17 @@ class AppBindings {
 
   /// Clears cached data and queued writes for the signed-in user. Call this on
   /// sign-out so another account on the device cannot read stale data.
-  Future<void> clearLocalData() async {
-    final uid = uidProvider();
-    if (uid == null) return;
+  Future<void> clearLocalData({String? uid}) async {
+    final userId = uid ?? uidProvider();
+    if (userId == null) return;
     await Future.wait([
-      cacheService.clearUser(uid: uid),
-      syncService.clear(uid: uid),
+      cacheService.clearUser(uid: userId),
+      syncService.clear(uid: userId),
     ]);
   }
 
-  static AppBindings production() => AppBindings();
+  static AppBindings production({RemoteConfigService? remoteConfigService}) =>
+      AppBindings(remoteConfigService: remoteConfigService);
 
   static String? _firebaseUid() {
     try {
@@ -258,6 +278,3 @@ class AppBindingsScope extends InheritedWidget {
   bool updateShouldNotify(AppBindingsScope oldWidget) =>
       bindings != oldWidget.bindings;
 }
-
-
-

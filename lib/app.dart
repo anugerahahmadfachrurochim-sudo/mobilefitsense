@@ -6,6 +6,7 @@ import 'bindings/app_bindings.dart';
 import 'data/services/preferences_service.dart';
 import 'features/authentication/screens/splash_screen.dart';
 import 'localization/app_localizations.dart';
+import 'localization/app_text_store.dart';
 import 'localization/locale_controller.dart';
 import 'utils/theme/app_theme.dart';
 import 'utils/theme/theme_controller.dart';
@@ -31,6 +32,7 @@ class FitSenseApp extends StatefulWidget {
 class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
   late final ThemeController _themeController;
   late final LocaleController _localeController;
+  AppTextStore? _textStore;
 
   @override
   void initState() {
@@ -51,6 +53,9 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
     );
     widget.bindings?.apiClient.localeProvider = () =>
         _localeController.locale.languageCode;
+    _textStore = widget.bindings?.appTextStore;
+    final textStore = _textStore;
+    if (textStore != null) unawaited(textStore.load());
   }
 
   @override
@@ -83,8 +88,13 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
       child: FitSenseLocaleScope(
         controller: _localeController,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_themeController, _localeController]),
+          animation: Listenable.merge([
+            _themeController,
+            _localeController,
+            _textStore,
+          ]),
           builder: (context, _) {
+            final textStore = _textStore;
             final app = MaterialApp(
               debugShowCheckedModeBanner: false,
               title: 'FitSense',
@@ -93,7 +103,12 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
               themeMode: _themeController.mode.materialMode,
               locale: _localeController.locale,
               localizationsDelegates: [
-                AppLocalizations.delegate,
+                textStore == null
+                    ? AppLocalizations.delegate
+                    : AppLocalizations.delegateFor(
+                        textStore,
+                        textStore.revision,
+                      ),
                 ...GlobalMaterialLocalizations.delegates,
               ],
               supportedLocales: AppLocalizations.supportedLocales,

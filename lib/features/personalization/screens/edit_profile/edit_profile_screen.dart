@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,14 +8,21 @@ import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_button.dart';
 import 'package:mobile/common/widgets/app_snackbar.dart';
 import 'package:mobile/common/widgets/app_text_field.dart';
+import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key, this.user, this.profileService});
+  const EditProfileScreen({
+    super.key,
+    this.user,
+    this.profileService,
+    this.profileLoader,
+  });
 
   final User? user;
   final ProfileService? profileService;
+  final ProfileLoader? profileLoader;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -34,8 +43,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _activityLevel;
   String? _goal;
   bool _saving = false;
+  bool _loadingProfile = false;
   ProfileService? _resolvedService;
   bool _resolvedDependencies = false;
+  bool _profileLoadStarted = false;
 
   @override
   void didChangeDependencies() {
@@ -45,6 +56,63 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _resolvedService =
         widget.profileService ??
         AppBindingsScope.maybeOf(context)?.profileService;
+    if (_profileLoadStarted) return;
+    _profileLoadStarted = true;
+    final loader = widget.profileLoader ?? _serviceProfileLoader();
+    if (loader == null) return;
+    _loadingProfile = true;
+    unawaited(_loadProfile(loader));
+  }
+
+  ProfileLoader? _serviceProfileLoader() {
+    final user = widget.user ?? _currentUserOrNull();
+    if (user == null) return null;
+    return () async {
+      final service = _resolvedService ?? ProfileService();
+      return (await service.getProfileCached()).data;
+    };
+  }
+
+  Future<void> _loadProfile(ProfileLoader loader) async {
+    try {
+      final profile = await loader();
+      if (!mounted) return;
+      _applyProfile(profile);
+    } catch (_) {
+      // The form remains usable with Firebase's display name and empty fields.
+    } finally {
+      if (mounted) setState(() => _loadingProfile = false);
+    }
+  }
+
+  void _applyProfile(ProfileDraft profile) {
+    _firstName.text = profile.firstName;
+    _middleName.text = profile.middleName;
+    _lastName.text = profile.lastName;
+    _username.text = profile.username;
+    _birthPlace.text = profile.birthPlace;
+    _height.text = profile.heightCm?.toString() ?? '';
+    _weight.text = profile.weightKg?.toString() ?? '';
+    _bio.text = profile.bio;
+    setState(() {
+      _birthDate = profile.birthDate;
+      _gender = _emptyToNull(profile.gender);
+      _activityLevel = _emptyToNull(profile.activityLevel);
+      _goal = _emptyToNull(profile.goal);
+    });
+  }
+
+  User? _currentUserOrNull() {
+    try {
+      return FirebaseAuth.instance.currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _emptyToNull(String value) {
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   @override
@@ -91,6 +159,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           padding: AppSizes.pagePadding,
           children: [
             Text(l10n.profileSubtitle),
+            if (_loadingProfile) ...[
+              const SizedBox(height: AppSizes.small),
+              const LinearProgressIndicator(),
+            ],
             const SizedBox(height: AppSizes.large),
             AppTextField(
               controller: _firstName,
@@ -158,13 +230,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             const SizedBox(height: AppSizes.medium),
             _ChoiceField(
               label: l10n.activityLevel,
-              value: _activityLevel ?? l10n.activityLevel,
+              value: _activityLabel(l10n),
               onTap: () => _chooseActivityLevel(l10n),
             ),
             const SizedBox(height: AppSizes.medium),
             _ChoiceField(
               label: l10n.fitnessGoal,
-              value: _goal ?? l10n.fitnessGoal,
+              value: _goalLabel(l10n),
               onTap: () => _chooseGoal(l10n),
             ),
             const SizedBox(height: AppSizes.medium),
@@ -196,6 +268,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     'male' => l10n.male,
     'female' => l10n.female,
     _ => l10n.other,
+  };
+
+  String _activityLabel(AppLocalizations l10n) => switch (_activityLevel) {
+    'sedentary' => l10n.sedentary,
+    'low' || 'light' => l10n.lowActivity,
+    'moderate' => l10n.moderate,
+    'active' => l10n.active,
+    'extreme' => l10n.extreme,
+    _ => l10n.activityLevel,
+  };
+
+  String _goalLabel(AppLocalizations l10n) => switch (_goal) {
+    'lose_weight' || 'lose' => l10n.loseWeight,
+    'maintain' => l10n.maintain,
+    'build_muscle' || 'gain' => l10n.buildMuscle,
+    'endurance' => l10n.endurance,
+    _ => l10n.fitnessGoal,
   };
 
   Future<void> _selectBirthDate() async {

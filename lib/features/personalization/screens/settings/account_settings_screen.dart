@@ -1,0 +1,145 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../common/widgets/app_card.dart';
+import '../../../../data/models/settings_content.dart';
+import '../../../../localization/app_localizations.dart';
+import '../../../../localization/language_picker.dart';
+import '../../../../utils/constants/app_sizes.dart';
+import '../../../../utils/theme/theme_picker.dart';
+import '../edit_profile/edit_profile_screen.dart';
+import 'settings_content_widgets.dart';
+
+class AccountSettingsScreen extends StatelessWidget {
+  const AccountSettingsScreen({super.key, this.user, this.contentLoader});
+
+  final User? user;
+  final SettingsContentRepositoryBuilder? contentLoader;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsContentPageView(
+      page: 'account',
+      repository: contentLoader,
+      builder: (context, content) {
+        final fallback = SettingsContentFallback.forPage(
+          'account',
+          english: !AppLocalizations.of(context).isIndonesian,
+        );
+        final hero = content.hero ?? fallback.hero!;
+        final profile =
+            content.item('account.profile') ??
+            fallback.item('account.profile')!;
+        final email =
+            content.item('account.email') ?? fallback.item('account.email')!;
+        final language =
+            content.item('account.language') ??
+            fallback.item('account.language')!;
+        final appearance =
+            content.item('account.appearance') ??
+            fallback.item('account.appearance')!;
+        final security =
+            content.item('account.security') ??
+            fallback.item('account.security')!;
+
+        return Scaffold(
+          appBar: AppBar(title: Text(AppLocalizations.of(context).accountMenu)),
+          body: SingleChildScrollView(
+            padding: AppSizes.pagePadding,
+            child: Column(
+              children: [
+                SettingsContentHero(item: hero),
+                const SizedBox(height: AppSizes.medium),
+                _AccountActionCard(
+                  item: profile,
+                  icon: Icons.edit_outlined,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => EditProfileScreen(user: user),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSizes.small),
+                AppCard(
+                  child: Row(
+                    children: [
+                      const Icon(Icons.email_outlined),
+                      const SizedBox(width: AppSizes.small),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              email.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(user?.email ?? '—'),
+                            if (email.body != null) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                email.body!,
+                                style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSizes.small),
+                _AccountActionCard(
+                  item: language,
+                  icon: Icons.translate_outlined,
+                  onTap: () => showFitSenseLanguagePicker(context),
+                ),
+                const SizedBox(height: AppSizes.small),
+                _AccountActionCard(
+                  item: appearance,
+                  icon: Icons.brightness_6_outlined,
+                  onTap: () => showFitSenseThemePicker(context),
+                ),
+                const SizedBox(height: AppSizes.medium),
+                SettingsContentCard(item: security, icon: Icons.lock_outline),
+                const SizedBox(height: AppSizes.large),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _AccountActionCard extends StatelessWidget {
+  const _AccountActionCard({
+    required this.item,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final SettingsContentItem item;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(item.title),
+        subtitle: item.subtitle == null ? null : Text(item.subtitle!),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
+      ),
+    );
+  }
+}

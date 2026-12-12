@@ -11,6 +11,7 @@ class PreferencesService {
   static const notificationHealthKey = 'fitsense_notify_health';
   static const notificationInsightsKey = 'fitsense_notify_insights';
   static const notificationMarketingKey = 'fitsense_notify_marketing';
+  static const notificationCenterKey = 'fitsense_notify_center';
 
   Future<bool> loadFlag(String key, {bool fallback = true}) async {
     final prefs = await SharedPreferences.getInstance();

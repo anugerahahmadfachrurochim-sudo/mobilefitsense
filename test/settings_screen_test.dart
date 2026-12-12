@@ -4,13 +4,13 @@ import 'package:mobile/features/personalization/screens/settings/settings_screen
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('settings screen exposes detailed account, health, and privacy '
-      'sections', (tester) async {
+  testWidgets('settings hub exposes account, health, privacy, and help '
+      'navigation', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pengaturan'), findsOneWidget);
+    expect(find.text('Pusat pengaturan'), findsOneWidget);
     expect(find.text('Informasi akun'), findsOneWidget);
     expect(find.text('Edit profil'), findsOneWidget);
     expect(find.text('Notifikasi'), findsOneWidget);
@@ -18,11 +18,11 @@ void main() {
 
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Privasi dan keamanan'),
+      find.text('Privasi & keamanan'),
       300,
       scrollable: scrollable,
     );
-    expect(find.text('Privasi dan keamanan'), findsOneWidget);
+    expect(find.text('Privasi & keamanan'), findsOneWidget);
     expect(find.text('Kebijakan privasi'), findsOneWidget);
 
     await tester.scrollUntilVisible(

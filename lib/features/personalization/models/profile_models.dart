@@ -1,5 +1,7 @@
 import '../../../utils/helpers/iso_date.dart';
 
+typedef ProfileLoader = Future<ProfileDraft> Function();
+
 class ProfileDraft {
   const ProfileDraft({
     this.firstName = '',

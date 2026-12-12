@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/utils/constants/app_sizes.dart';
+import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_card.dart';
+import 'package:mobile/data/models/settings_content.dart';
+import 'package:mobile/features/personalization/models/profile_completion.dart';
+import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/localization/language_picker.dart';
 import 'package:mobile/utils/theme/theme_picker.dart';
@@ -15,16 +21,94 @@ import '../../health_intelligence/screens/symptom_checker_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
 import 'edit_profile/edit_profile_screen.dart';
 import 'settings/settings_screen.dart';
+import 'settings/help_about_screen.dart';
+import 'settings/notification_settings_screen.dart';
+import 'settings/privacy_security_screen.dart';
+import 'settings/settings_content_widgets.dart';
 
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, this.user});
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({
+    super.key,
+    this.user,
+    this.profileLoader,
+    this.contentLoader,
+  });
 
   final User? user;
+  final ProfileLoader? profileLoader;
+  final SettingsContentRepositoryBuilder? contentLoader;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  ProfileDraft? _profile;
+  bool _profileLoadStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_profileLoadStarted) return;
+    _profileLoadStarted = true;
+
+    final loader = widget.profileLoader ?? _serviceProfileLoader();
+    if (loader != null) unawaited(_loadProfile(loader));
+  }
+
+  ProfileLoader? _serviceProfileLoader() {
+    final user = widget.user ?? _currentUserOrNull();
+    final service = AppBindingsScope.maybeOf(context)?.profileService;
+    if (user == null || service == null) return null;
+    return () async => (await service.getProfileCached()).data;
+  }
+
+  Future<void> _loadProfile(ProfileLoader loader) async {
+    try {
+      final profile = await loader();
+      if (mounted) setState(() => _profile = profile);
+    } catch (_) {
+      // Firebase account details and the local content catalog remain usable.
+    }
+  }
+
+  User? _currentUserOrNull() {
+    try {
+      return FirebaseAuth.instance.currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    return SettingsContentPageView(
+      page: 'profile',
+      repository: widget.contentLoader,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, SettingsContentPage content) {
     final l10n = AppLocalizations.of(context);
-    final account = user;
+    final account = widget.user ?? _currentUserOrNull();
+    final fallback = SettingsContentFallback.forPage(
+      'profile',
+      english: !l10n.isIndonesian,
+    );
+    final completion =
+        content.item('profile.completion') ??
+        fallback.item('profile.completion')!;
+    final settings =
+        content.item('profile.settings') ?? fallback.item('profile.settings')!;
+    final notifications =
+        content.item('profile.notifications') ??
+        fallback.item('profile.notifications')!;
+    final privacy =
+        content.item('profile.privacy') ?? fallback.item('profile.privacy')!;
+    final help = content.item('profile.help') ?? fallback.item('profile.help')!;
+    final profile = _profile ?? _profileFromAccount(account);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profile),
@@ -33,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
             tooltip: l10n.editProfile,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const EditProfileScreen(),
+                builder: (_) => EditProfileScreen(user: account),
               ),
             ),
             icon: const Icon(Icons.edit_outlined),
@@ -55,7 +139,11 @@ class ProfileScreen extends StatelessWidget {
             label: Text(l10n.editProfile),
           ),
           const SizedBox(height: AppSizes.large),
-          const _CompletionCard(),
+          _CompletionCard(
+            profile: profile,
+            title: completion.title,
+            description: completion.body ?? l10n.noProfileData,
+          ),
           const SizedBox(height: AppSizes.large),
           Text(
             l10n.accountInformation,
@@ -139,8 +227,8 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: AppSizes.small),
           _SettingsTile(
             icon: Icons.settings_outlined,
-            title: l10n.settingsMenu,
-            subtitle: l10n.settingsSubtitle,
+            title: settings.title,
+            subtitle: settings.subtitle ?? l10n.settingsSubtitle,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => SettingsScreen(user: account),
@@ -161,18 +249,31 @@ class ProfileScreen extends StatelessWidget {
           ),
           _SettingsTile(
             icon: Icons.notifications_none_outlined,
-            title: l10n.notifications,
-            subtitle: l10n.profilePreferences,
+            title: notifications.title,
+            subtitle: notifications.subtitle ?? l10n.profilePreferences,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => NotificationSettingsScreen(),
+              ),
+            ),
           ),
           _SettingsTile(
             icon: Icons.lock_outline,
-            title: l10n.privacy,
-            subtitle: l10n.privacy,
+            title: privacy.title,
+            subtitle: privacy.subtitle ?? l10n.privacy,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PrivacySecurityScreen(user: account),
+              ),
+            ),
           ),
           _SettingsTile(
             icon: Icons.help_outline,
-            title: l10n.helpCenter,
-            subtitle: l10n.helpCenter,
+            title: help.title,
+            subtitle: help.subtitle ?? l10n.helpCenter,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const HelpAboutScreen()),
+            ),
           ),
           const SizedBox(height: AppSizes.medium),
           _SettingsTile(
@@ -184,6 +285,14 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  ProfileDraft _profileFromAccount(User? account) {
+    final names = account?.displayName?.trim().split(RegExp(r'\s+')) ?? [];
+    return ProfileDraft(
+      firstName: names.isEmpty ? '' : names.first,
+      lastName: names.length > 1 ? names.last : '',
     );
   }
 }
@@ -228,11 +337,18 @@ class _ProfileHero extends StatelessWidget {
 }
 
 class _CompletionCard extends StatelessWidget {
-  const _CompletionCard();
+  const _CompletionCard({
+    required this.profile,
+    required this.title,
+    required this.description,
+  });
+
+  final ProfileDraft profile;
+  final String title;
+  final String description;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     return AppCard(
       child: Column(
@@ -242,17 +358,23 @@ class _CompletionCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.profileDetails,
+                  title,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
-              Text('40%', style: TextStyle(color: colors.primary)),
+              Text(
+                '${ProfileCompletion.percent(profile)}%',
+                style: TextStyle(color: colors.primary),
+              ),
             ],
           ),
           const SizedBox(height: 12),
-          const LinearProgressIndicator(value: .4, minHeight: 8),
+          LinearProgressIndicator(
+            value: ProfileCompletion.percent(profile) / 100,
+            minHeight: 8,
+          ),
           const SizedBox(height: 10),
-          Text(l10n.noProfileData),
+          Text(description),
         ],
       ),
     );

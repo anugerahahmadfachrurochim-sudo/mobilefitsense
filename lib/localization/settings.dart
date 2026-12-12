@@ -1,0 +1,188 @@
+part of 'app_localizations.dart';
+
+// Settings text.
+
+const Map<String, String> settingsId = {
+  'settings.title': 'Pengaturan',
+  'settings.edit_profile': 'Edit profil',
+  'settings.save_changes': 'Simpan perubahan',
+  'settings.sign_out': 'Keluar',
+  'settings.confirm_sign_out': 'Apakah kamu yakin ingin keluar dari akun ini?',
+  'settings.profile_updated': 'Profil berhasil diperbarui.',
+  'settings.fill_required': 'Field ini wajib diisi.',
+  'settings.choose_gender': 'Pilih gender',
+  'settings.notifications': 'Notifikasi',
+  'settings.privacy': 'Privasi dan keamanan',
+  'settings.help_center': 'Pusat bantuan',
+  'settings.subtitle': 'Akun, notifikasi, privasi, dan bantuan',
+  'settings.menu': 'Semua pengaturan',
+  'settings.edit_profile_subtitle': 'Ubah nama, bio, dan data tubuh',
+  'settings.notify_workout': 'Pengingat latihan',
+  'settings.notify_workout_subtitle': 'Ingatkan sesi latihan dan istirahat.',
+  'settings.notify_health': 'Peringatan kesehatan',
+  'settings.notify_health_subtitle':
+      'Hasil pengukuran dan tanda yang perlu ditinjau.',
+  'settings.notify_insights': 'Insight mingguan',
+  'settings.notify_insights_subtitle': 'Ringkasan progres setiap minggu.',
+  'settings.notify_marketing': 'Promosi dan produk',
+  'settings.notify_marketing_subtitle': 'Tips dan informasi fitur baru.',
+  'settings.location': 'Izin lokasi',
+  'settings.location_subtitle': 'Kelola akses GPS untuk pelacakan aktivitas.',
+  'settings.privacy_policy': 'Kebijakan privasi',
+  'settings.privacy_body': 'FitSense menyimpan data kesehatan hanya untuk akun Anda. Data dikirim melalui koneksi terenkripsi, disimpan untuk menjalankan fitur, dan dapat diekspor atau dihapus. Hasil kesehatan bersifat skrining, bukan diagnosis medis.',
+  'settings.terms': 'Syarat & ketentuan',
+  'settings.terms_body': 'FitSense adalah alat bantu kebugaran dan skrining edukatif. Aplikasi tidak menggantikan tenaga kesehatan profesional. Gunakan sesuai kemampuan Anda dan hentikan aktivitas bila merasa nyeri atau sakit.',
+  'settings.export_data': 'Ekspor data',
+  'settings.export_data_subtitle': 'Minta salinan data akun Anda.',
+  'settings.export_data_body': 'Permintaan ekspor akan diproses lewat dukungan. Hubungi support@fitsense.app dari email akun Anda.',
+  'settings.delete_account': 'Hapus akun',
+  'settings.delete_account_subtitle':
+      'Hapus akun dan data terkait secara permanen.',
+  'settings.delete_account_confirm':
+      'Hapus akun ini permanen? Tindakan ini tidak bisa dibatalkan.',
+  'settings.delete_account_failed': 'Akun belum bisa dihapus. Periksa koneksi atau hubungi dukungan jika masalah berlanjut.',
+  'settings.delete_account_reauth_required': 'Sesi keamanan sudah kedaluwarsa. Masuk kembali untuk mengonfirmasi identitas, lalu coba hapus akun lagi.',
+  'settings.delete_account_success': 'Akun berhasil dihapus.',
+  'settings.support_and_about': 'Bantuan & tentang',
+  'settings.help_center_body': 'Butuh bantuan? Kirim pertanyaan ke support@fitsense.app dan kami akan membantu.',
+  'settings.licenses': 'Lisensi open source',
+  'settings.version': 'Versi aplikasi',
+  'settings.about_body': 'FitSense membantu Anda berolahraga, memantau tanda vital, dan memahami data tubuh dengan penjelasan yang jelas.',
+  'settings.notification_preference':
+      'Preferensi notifikasi disimpan di perangkat ini.',
+};
+
+const Map<String, String> settingsEn = {
+  'settings.title': 'Settings',
+  'settings.edit_profile': 'Edit profile',
+  'settings.save_changes': 'Save changes',
+  'settings.sign_out': 'Sign out',
+  'settings.confirm_sign_out': 'Are you sure you want to sign out?',
+  'settings.profile_updated': 'Profile updated.',
+  'settings.fill_required': 'This field is required.',
+  'settings.choose_gender': 'Choose gender',
+  'settings.notifications': 'Notifications',
+  'settings.privacy': 'Privacy and security',
+  'settings.help_center': 'Help center',
+  'settings.subtitle': 'Account, notifications, privacy, and help',
+  'settings.menu': 'All settings',
+  'settings.edit_profile_subtitle': 'Change name, bio, and body data',
+  'settings.notify_workout': 'Workout reminders',
+  'settings.notify_workout_subtitle': 'Remind you about sessions and rest.',
+  'settings.notify_health': 'Health alerts',
+  'settings.notify_health_subtitle':
+      'Measurement results and signs worth reviewing.',
+  'settings.notify_insights': 'Weekly insights',
+  'settings.notify_insights_subtitle': 'A weekly progress summary.',
+  'settings.notify_marketing': 'Promotions and product news',
+  'settings.notify_marketing_subtitle': 'Tips and new feature updates.',
+  'settings.location': 'Location permissions',
+  'settings.location_subtitle': 'Manage GPS access for activity tracking.',
+  'settings.privacy_policy': 'Privacy policy',
+  'settings.privacy_body': 'FitSense stores health data only for your account. Data travels over encrypted connections, is kept to run the features, and can be exported or deleted. Health results are screening, not a medical diagnosis.',
+  'settings.terms': 'Terms of service',
+  'settings.terms_body': 'FitSense is a fitness and educational screening aid. It does not replace professional healthcare. Use it within your ability and stop exercising if you feel pain or unwell.',
+  'settings.export_data': 'Export data',
+  'settings.export_data_subtitle': 'Request a copy of your account data.',
+  'settings.export_data_body': 'Export requests are handled through support. Contact support@fitsense.app from your account email.',
+  'settings.delete_account': 'Delete account',
+  'settings.delete_account_subtitle':
+      'Permanently remove your account and related data.',
+  'settings.delete_account_confirm':
+      'Delete this account permanently? This cannot be undone.',
+  'settings.delete_account_failed': 'The account could not be deleted. Check your connection or contact support if the problem continues.',
+  'settings.delete_account_reauth_required': 'For security, sign in again to confirm your identity, then try deleting the account again.',
+  'settings.delete_account_success': 'Account deleted.',
+  'settings.support_and_about': 'Support & about',
+  'settings.help_center_body':
+      'Need help? Email support@fitsense.app and we will help.',
+  'settings.licenses': 'Open source licenses',
+  'settings.version': 'App version',
+  'settings.about_body': 'FitSense helps you exercise, track vital signs, and understand your body data with clear explanations.',
+  'settings.notification_preference':
+      'Notification preferences are saved on this device.',
+};
+
+extension SettingsText on AppLocalizations {
+  String get settings => _text('settings.title', settingsId, settingsEn);
+  String get editProfile =>
+      _text('settings.edit_profile', settingsId, settingsEn);
+  String get saveChanges =>
+      _text('settings.save_changes', settingsId, settingsEn);
+  String get signOut => _text('settings.sign_out', settingsId, settingsEn);
+  String get confirmSignOut =>
+      _text('settings.confirm_sign_out', settingsId, settingsEn);
+  String get profileUpdated =>
+      _text('settings.profile_updated', settingsId, settingsEn);
+  String get fillRequired =>
+      _text('settings.fill_required', settingsId, settingsEn);
+  String get chooseGender =>
+      _text('settings.choose_gender', settingsId, settingsEn);
+  String get notifications =>
+      _text('settings.notifications', settingsId, settingsEn);
+  String get privacy => _text('settings.privacy', settingsId, settingsEn);
+  String get helpCenter =>
+      _text('settings.help_center', settingsId, settingsEn);
+  String get settingsSubtitle =>
+      _text('settings.subtitle', settingsId, settingsEn);
+  String get settingsMenu => _text('settings.menu', settingsId, settingsEn);
+  String get settingsEditProfileSubtitle =>
+      _text('settings.edit_profile_subtitle', settingsId, settingsEn);
+  String get settingsNotifyWorkout =>
+      _text('settings.notify_workout', settingsId, settingsEn);
+  String get settingsNotifyWorkoutSubtitle =>
+      _text('settings.notify_workout_subtitle', settingsId, settingsEn);
+  String get settingsNotifyHealth =>
+      _text('settings.notify_health', settingsId, settingsEn);
+  String get settingsNotifyHealthSubtitle =>
+      _text('settings.notify_health_subtitle', settingsId, settingsEn);
+  String get settingsNotifyInsights =>
+      _text('settings.notify_insights', settingsId, settingsEn);
+  String get settingsNotifyInsightsSubtitle =>
+      _text('settings.notify_insights_subtitle', settingsId, settingsEn);
+  String get settingsNotifyMarketing =>
+      _text('settings.notify_marketing', settingsId, settingsEn);
+  String get settingsNotifyMarketingSubtitle =>
+      _text('settings.notify_marketing_subtitle', settingsId, settingsEn);
+  String get settingsLocation =>
+      _text('settings.location', settingsId, settingsEn);
+  String get settingsLocationSubtitle =>
+      _text('settings.location_subtitle', settingsId, settingsEn);
+  String get settingsPrivacyPolicy =>
+      _text('settings.privacy_policy', settingsId, settingsEn);
+  String get settingsPrivacyBody =>
+      _text('settings.privacy_body', settingsId, settingsEn);
+  String get settingsTerms => _text('settings.terms', settingsId, settingsEn);
+  String get settingsTermsBody =>
+      _text('settings.terms_body', settingsId, settingsEn);
+  String get settingsExportData =>
+      _text('settings.export_data', settingsId, settingsEn);
+  String get settingsExportDataSubtitle =>
+      _text('settings.export_data_subtitle', settingsId, settingsEn);
+  String get settingsExportDataBody =>
+      _text('settings.export_data_body', settingsId, settingsEn);
+  String get settingsDeleteAccount =>
+      _text('settings.delete_account', settingsId, settingsEn);
+  String get settingsDeleteAccountSubtitle =>
+      _text('settings.delete_account_subtitle', settingsId, settingsEn);
+  String get settingsDeleteAccountConfirm =>
+      _text('settings.delete_account_confirm', settingsId, settingsEn);
+  String get settingsDeleteAccountFailed =>
+      _text('settings.delete_account_failed', settingsId, settingsEn);
+  String get settingsDeleteAccountReauthRequired =>
+      _text('settings.delete_account_reauth_required', settingsId, settingsEn);
+  String get settingsDeleteAccountSuccess =>
+      _text('settings.delete_account_success', settingsId, settingsEn);
+  String get settingsSupportAndAbout =>
+      _text('settings.support_and_about', settingsId, settingsEn);
+  String get settingsHelpCenterBody =>
+      _text('settings.help_center_body', settingsId, settingsEn);
+  String get settingsLicenses =>
+      _text('settings.licenses', settingsId, settingsEn);
+  String get settingsVersion =>
+      _text('settings.version', settingsId, settingsEn);
+  String get settingsAboutBody =>
+      _text('settings.about_body', settingsId, settingsEn);
+  String get settingsNotificationPreference =>
+      _text('settings.notification_preference', settingsId, settingsEn);
+}
