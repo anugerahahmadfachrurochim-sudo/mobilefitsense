@@ -8,10 +8,15 @@ import 'package:mobile/bindings/app_bindings.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
-import 'package:mobile/features/menu/screens/menu_screen.dart';
+import 'package:mobile/features/personalization/screens/profile_screen.dart';
 import 'package:mobile/features/progress/screens/progress_screen.dart';
 import 'package:mobile/features/workout/screens/workout_screen.dart';
 import 'package:mobile/features/activity/screens/activity_screen.dart';
+import 'package:mobile/features/body_metrics/screens/body_metrics_screen.dart';
+import 'package:mobile/features/goals/screens/goals_screen.dart';
+import 'package:mobile/features/health_intelligence/screens/health_assessment_screen.dart';
+import 'package:mobile/features/health_intelligence/screens/symptom_checker_screen.dart';
+import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/common/widgets/error_state.dart';
@@ -104,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const WorkoutScreen(),
               const ActivityScreen(),
               const ProgressScreen(),
-              MenuScreen(user: widget.user),
+              ProfileScreen(user: widget.user),
             ],
           ),
         ),
@@ -134,9 +139,9 @@ class _HomeScreenState extends State<HomeScreen> {
             label: l10n.yourProgress,
           ),
           AppBottomNavItem(
-            icon: Icons.apps_outlined,
-            selectedIcon: Icons.apps,
-            label: l10n.menu,
+            icon: Icons.person_outline,
+            selectedIcon: Icons.person,
+            label: l10n.profile,
           ),
         ],
       ),
@@ -315,7 +320,9 @@ class _HomeLoadedContent extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineMedium
               ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
+        const _RoundMenu(),
+        const SizedBox(height: 20),
         Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
@@ -492,6 +499,86 @@ class _HomeLoadedContent extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _RoundMenu extends StatelessWidget {
+  const _RoundMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final items = <({IconData icon, String label, WidgetBuilder builder})>[
+      (
+        icon: Icons.monitor_heart_outlined,
+        label: l10n.healthAssessment,
+        builder: (_) => const HealthAssessmentScreen(),
+      ),
+      (
+        icon: Icons.sick_outlined,
+        label: l10n.symptomChecker,
+        builder: (_) => const SymptomCheckerScreen(),
+      ),
+      (
+        icon: Icons.restaurant_outlined,
+        label: l10n.nutrition,
+        builder: (_) => const NutritionScreen(),
+      ),
+      (
+        icon: Icons.accessibility_new,
+        label: l10n.bodyMetrics,
+        builder: (_) => const BodyMetricsScreen(),
+      ),
+      (
+        icon: Icons.flag_outlined,
+        label: l10n.goalsAndTargets,
+        builder: (_) => const GoalsScreen(),
+      ),
+    ];
+    return SizedBox(
+      height: 86,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        separatorBuilder: (context, index) => const SizedBox(width: 16),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return SizedBox(
+            width: 62,
+            child: Column(
+              children: [
+                Material(
+                  color: colors.primary.withValues(alpha: .12),
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.of(context)
+                        .push(MaterialPageRoute<void>(builder: item.builder)),
+                    child: SizedBox(
+                      width: 54,
+                      height: 54,
+                      child: Icon(item.icon, color: colors.primary),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

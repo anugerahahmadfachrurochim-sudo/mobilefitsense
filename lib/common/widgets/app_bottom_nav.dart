@@ -47,41 +47,26 @@ class AppBottomNav extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOut,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(
                       color: index == selectedIndex
                           ? colors.primary.withValues(alpha: 0.12)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          index == selectedIndex
-                              ? items[index].selectedIcon ?? items[index].icon
-                              : items[index].icon,
-                          size: 24,
-                          color: index == selectedIndex
-                              ? colors.primary
-                              : colors.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          items[index].label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: index == selectedIndex
-                                ? FontWeight.w800
-                                : FontWeight.w500,
-                            color: index == selectedIndex
-                                ? colors.primary
-                                : colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Semantics(
+                      label: items[index].label,
+                      selected: index == selectedIndex,
+                      button: true,
+                      child: Icon(
+                        index == selectedIndex
+                            ? items[index].selectedIcon ?? items[index].icon
+                            : items[index].icon,
+                        size: 26,
+                        color: index == selectedIndex
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
