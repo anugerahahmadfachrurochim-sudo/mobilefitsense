@@ -1,4 +1,6 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'bindings/app_bindings.dart';
 import 'data/services/preferences_service.dart';
+import 'data/services/remote_config_service.dart';
 import 'firebase_options.dart';
 
 export 'app.dart';
@@ -13,6 +16,7 @@ export 'app.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await _initializeAppCheck();
   await GoogleSignIn.instance.initialize();
   await Supabase.initialize(
     url: 'https://ennzrbtckewnomqblhcs.supabase.co',
@@ -21,12 +25,54 @@ Future<void> main() async {
   final preferences = PreferencesService();
   final initialThemeMode = await preferences.loadThemeMode();
   final initialLocale = await preferences.loadLocale();
+  final remoteConfig = RemoteConfigService();
+  await remoteConfig.initialize();
   runApp(
     FitSenseApp(
       initialThemeMode: initialThemeMode,
       initialLocale: initialLocale,
       preferences: preferences,
-      bindings: AppBindings.production(),
+      bindings: AppBindings.production(remoteConfigService: remoteConfig),
     ),
+  );
+}
+
+/// Activates Firebase App Check before any other Firebase service is used.
+///
+/// Debug builds use a registered debug token so emulators and CI can pass
+/// attestation. Pass it at run time instead of committing it:
+/// `flutter run --dart-define=APP_CHECK_DEBUG_TOKEN=<token>`.
+///
+/// Web needs a reCAPTCHA site key:
+/// `--dart-define=APP_CHECK_RECAPTCHA_SITE_KEY=<site-key>`.
+Future<void> _initializeAppCheck() async {
+  const debugToken = String.fromEnvironment('APP_CHECK_DEBUG_TOKEN');
+  const recaptchaSiteKey = String.fromEnvironment(
+    'APP_CHECK_RECAPTCHA_SITE_KEY',
+  );
+
+  if (kIsWeb) {
+    if (recaptchaSiteKey.isEmpty) return;
+    await FirebaseAppCheck.instance.activate(
+      providerWeb: ReCaptchaEnterpriseProvider(recaptchaSiteKey),
+    );
+    return;
+  }
+
+  if (defaultTargetPlatform != TargetPlatform.android &&
+      defaultTargetPlatform != TargetPlatform.iOS &&
+      defaultTargetPlatform != TargetPlatform.macOS) {
+    return;
+  }
+
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode
+        ? AndroidDebugProvider(
+            debugToken: debugToken.isEmpty ? null : debugToken,
+          )
+        : const AndroidPlayIntegrityProvider(),
+    providerApple: kDebugMode
+        ? AppleDebugProvider(debugToken: debugToken.isEmpty ? null : debugToken)
+        : const AppleAppAttestWithDeviceCheckFallbackProvider(),
   );
 }

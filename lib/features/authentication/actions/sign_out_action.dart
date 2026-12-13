@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
 import '../../../localization/app_localizations.dart';
-import '../screens/auth_gateway_screen.dart';
+import '../screens/onboarding_screen.dart';
 
 /// Confirms, clears this user's local data, signs out, and returns to auth.
 Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
@@ -42,7 +42,7 @@ Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
     }
   }
   navigator.pushAndRemoveUntil(
-    MaterialPageRoute<void>(builder: (_) => const AuthGatewayScreen()),
+    MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
     (route) => false,
   );
 }

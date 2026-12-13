@@ -42,9 +42,8 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen> {
       await _controller.addMetric(input);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.saveFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
     }
   }
 
@@ -77,17 +76,17 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen> {
           }
           if (state.hasError) {
             return FitSenseErrorState(
-               title: l10n.loadFailedTitle,
-               message: l10n.loadFailedMessage,
-               retryLabel: l10n.retry,
+              title: l10n.loadFailedTitle,
+              message: l10n.loadFailedMessage,
+              retryLabel: l10n.retry,
               onRetry: _controller.load,
             );
           }
           final items = state.data ?? const [];
           if (items.isEmpty) {
-             return FitSenseEmptyState(
-               title: l10n.noBodyMetrics,
-               message: l10n.noBodyMetricsMessage,
+            return FitSenseEmptyState(
+              title: l10n.noBodyMetrics,
+              message: l10n.noBodyMetricsMessage,
               icon: Icons.monitor_weight_outlined,
             );
           }
@@ -98,16 +97,26 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen> {
             itemBuilder: (context, index) {
               final metric = items[index];
               final parts = <String>[
-                if (metric.weightKg != null) '${metric.weightKg!.toStringAsFixed(1)} kg',
-                 if (metric.bodyFatPercent != null) '${metric.bodyFatPercent!.toStringAsFixed(1)}% ${l10n.bodyFatPercent}',
-                 if (metric.muscleMassKg != null) '${metric.muscleMassKg!.toStringAsFixed(1)} kg ${l10n.muscleMassKg}',
-                 if (metric.waistCm != null) '${metric.waistCm!.toStringAsFixed(1)} cm ${l10n.waistCm}',
+                if (metric.weightKg != null)
+                  '${metric.weightKg!.toStringAsFixed(1)} kg',
+                if (metric.bodyFatPercent != null)
+                  '${metric.bodyFatPercent!.toStringAsFixed(1)}% ${l10n.bodyFatPercent}',
+                if (metric.muscleMassKg != null)
+                  '${metric.muscleMassKg!.toStringAsFixed(1)} kg ${l10n.muscleMassKg}',
+                if (metric.waistCm != null)
+                  '${metric.waistCm!.toStringAsFixed(1)} cm ${l10n.waistCm}',
               ];
               return Card(
                 child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.monitor_weight_outlined)),
-                   title: Text(parts.isEmpty ? l10n.addMeasurement : parts.join(' · ')),
-                   subtitle: Text(metric.measuredAt?.toString() ?? l10n.lastMeasured),
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.monitor_weight_outlined),
+                  ),
+                  title: Text(
+                    parts.isEmpty ? l10n.addMeasurement : parts.join(' · '),
+                  ),
+                  subtitle: Text(
+                    metric.measuredAt?.toString() ?? l10n.lastMeasured,
+                  ),
                 ),
               );
             },
@@ -141,7 +150,9 @@ class _AddBodyMetricDialogState extends State<_AddBodyMetricDialog> {
   }
 
   double? _value(TextEditingController controller) =>
-      controller.text.trim().isEmpty ? null : double.tryParse(controller.text.trim());
+      controller.text.trim().isEmpty
+      ? null
+      : double.tryParse(controller.text.trim());
 
   @override
   Widget build(BuildContext context) {
@@ -159,21 +170,45 @@ class _AddBodyMetricDialogState extends State<_AddBodyMetricDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: _weight, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.weightKg)),
-            TextField(controller: _fat, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.bodyFatPercent)),
-            TextField(controller: _muscle, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.muscleMassKg)),
-            TextField(controller: _waist, onChanged: (_) => setState(() {}), keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.waistCm)),
+            TextField(
+              controller: _weight,
+              onChanged: (_) => setState(() {}),
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.weightKg),
+            ),
+            TextField(
+              controller: _fat,
+              onChanged: (_) => setState(() {}),
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.bodyFatPercent),
+            ),
+            TextField(
+              controller: _muscle,
+              onChanged: (_) => setState(() {}),
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.muscleMassKg),
+            ),
+            TextField(
+              controller: _waist,
+              onChanged: (_) => setState(() {}),
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.waistCm),
+            ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
         FilledButton(
-          onPressed: input.hasValue ? () => Navigator.pop(context, input) : null,
+          onPressed: input.hasValue
+              ? () => Navigator.pop(context, input)
+              : null,
           child: Text(l10n.save),
         ),
       ],
     );
   }
 }
-

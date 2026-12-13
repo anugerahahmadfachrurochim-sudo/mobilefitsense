@@ -30,9 +30,7 @@ class ProfileService {
     final resolvedApi =
         apiClient ??
         ApiClient(
-          baseUrl:
-              baseUrl ??
-              AppConfig.apiBaseUrl,
+          baseUrl: baseUrl ?? AppConfig.apiBaseUrl,
           client: client,
           tokenProvider: () async {
             final resolvedAuth = auth ?? FirebaseAuth.instance;
@@ -92,6 +90,7 @@ class ProfileService {
     required String locale,
     required String units,
     required String bio,
+    String avatarUrl = '',
   }) {
     // The UID is part of the canonical contract through the bearer token; the
     // `user` argument is kept for compatibility with existing callers.
@@ -112,8 +111,8 @@ class ProfileService {
         locale: locale,
         units: units,
         bio: bio,
+        avatarUrl: avatarUrl,
       ),
     );
   }
 }
-

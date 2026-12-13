@@ -31,3 +31,7 @@ __pycache__/
 Thumbs.db
 *.log
 android/build/
+
+# Tooling / dependencies lokal
+node_modules/
+dataconnect-backup-wrong/

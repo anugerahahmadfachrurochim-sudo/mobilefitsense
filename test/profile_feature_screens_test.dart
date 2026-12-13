@@ -127,6 +127,11 @@ void main() {
 
     expect(find.widgetWithText(TextFormField, 'Ayu'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'ayu.pratama'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Perempuan'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Perempuan'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Aktif'),
@@ -134,6 +139,11 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Aktif'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Membangun otot'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Membangun otot'), findsOneWidget);
   });
 

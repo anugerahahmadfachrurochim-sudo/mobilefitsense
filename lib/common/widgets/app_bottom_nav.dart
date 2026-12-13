@@ -7,11 +7,15 @@ class AppBottomNavItem {
     required this.icon,
     required this.label,
     this.selectedIcon,
+    this.iconWidget,
+    this.selectedIconWidget,
   });
 
   final IconData icon;
   final IconData? selectedIcon;
   final String label;
+  final Widget? iconWidget;
+  final Widget? selectedIconWidget;
 }
 
 /// Floating pill navigation built from Flutter's own vector icons.
@@ -58,15 +62,19 @@ class AppBottomNav extends StatelessWidget {
                       label: items[index].label,
                       selected: index == selectedIndex,
                       button: true,
-                      child: Icon(
-                        index == selectedIndex
-                            ? items[index].selectedIcon ?? items[index].icon
-                            : items[index].icon,
-                        size: 26,
-                        color: index == selectedIndex
-                            ? colors.primary
-                            : colors.onSurfaceVariant,
-                      ),
+                      child:
+                          (index == selectedIndex
+                              ? items[index].selectedIconWidget
+                              : items[index].iconWidget) ??
+                          Icon(
+                            index == selectedIndex
+                                ? items[index].selectedIcon ?? items[index].icon
+                                : items[index].icon,
+                            size: 26,
+                            color: index == selectedIndex
+                                ? colors.primary
+                                : colors.onSurfaceVariant,
+                          ),
                     ),
                   ),
                 ),

@@ -53,7 +53,9 @@ class NutritionTotals {
   final double fatG;
 
   factory NutritionTotals.fromJson(Object? json) {
-    final source = json is Map<String, dynamic> ? json : const <String, dynamic>{};
+    final source = json is Map<String, dynamic>
+        ? json
+        : const <String, dynamic>{};
     return NutritionTotals(
       calories: (source['calories'] as num?)?.toDouble() ?? 0,
       proteinG: (source['proteinG'] as num?)?.toDouble() ?? 0,

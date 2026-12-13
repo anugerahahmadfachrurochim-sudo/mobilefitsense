@@ -1,0 +1,15 @@
+# Python bytecode
+__pycache__/
+
+# Python virtual environment
+venv/
+
+# Node dependencies & hasil build TypeScript
+node_modules/
+lib/
+
+# Jangan pernah commit kredensial SMTP
+.env
+.env.*
+.secret.local
+*.local

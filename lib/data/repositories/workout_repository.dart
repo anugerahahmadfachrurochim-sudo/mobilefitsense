@@ -29,9 +29,7 @@ class WorkoutRepository extends OfflineAwareRepository {
   }
 
   Future<WriteResult> saveSession(WorkoutSessionInput input) async {
-    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey(
-      'workout',
-    );
+    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('workout');
     try {
       await apiClient.postJson(
         '/api/v1/workouts/sessions',

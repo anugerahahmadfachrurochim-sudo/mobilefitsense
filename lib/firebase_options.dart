@@ -57,6 +57,7 @@ class DefaultFirebaseOptions {
     appId: '1:866909440245:android:23730da523aa4e1c2addbc',
     messagingSenderId: '866909440245',
     projectId: 'fitsense-f48dc',
+    databaseURL: 'https://fitsense-f48dc-default-rtdb.firebaseio.com',
     storageBucket: 'fitsense-f48dc.firebasestorage.app',
   );
 }

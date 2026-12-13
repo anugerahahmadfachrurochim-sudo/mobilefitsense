@@ -14,14 +14,13 @@ typedef HealthMeasurementPoster = Future<List<HealthAlertModel>> Function({
   int? sleepMinutes,
 });
 
-typedef HealthMeasurementSubmitter =
-    Future<HealthSubmissionResult> Function({
-      required DateTime measuredAt,
-      int? heartRate,
-      int? restingHeartRate,
-      double? weightKg,
-      int? sleepMinutes,
-    });
+typedef HealthMeasurementSubmitter = Future<HealthSubmissionResult> Function({
+  required DateTime measuredAt,
+  int? heartRate,
+  int? restingHeartRate,
+  double? weightKg,
+  int? sleepMinutes,
+});
 
 class HealthController extends ChangeNotifier {
   factory HealthController({

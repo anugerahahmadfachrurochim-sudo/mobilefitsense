@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/home/models/home_model.dart';
@@ -27,6 +29,7 @@ import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
 import 'package:mobile/common/widgets/offline_notice.dart';
+import 'package:mobile/common/widgets/profile_avatar.dart';
 
 typedef HomeLoader = Future<HomeModel> Function();
 
@@ -52,6 +55,25 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  String? _avatarUrl;
+  bool _profileLoadStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_profileLoadStarted) return;
+    _profileLoadStarted = true;
+    final service = AppBindingsScope.maybeOf(context)?.profileService;
+    if (service == null) return;
+    unawaited(
+      service
+          .getProfileCached()
+          .then((result) {
+            if (mounted) setState(() => _avatarUrl = result.data.avatarUrl);
+          })
+          .catchError((_) {}),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,14 +89,12 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 20),
-            child: CircleAvatar(
+            child: ProfileAvatar(
+              avatarUrl: (_avatarUrl ?? '').trim().isNotEmpty
+                  ? _avatarUrl
+                  : widget.user.photoURL,
               radius: 18,
-              backgroundImage: widget.user.photoURL == null
-                  ? null
-                  : NetworkImage(widget.user.photoURL!),
-              child: widget.user.photoURL == null
-                  ? const AppAssetImage('assets/logo/logo.png', size: 24)
-                  : null,
+              fallbackIcon: Icons.person_outline,
             ),
           ),
         ],
@@ -109,7 +129,11 @@ class _HomeScreenState extends State<HomeScreen> {
               const WorkoutScreen(),
               const ActivityScreen(),
               const ProgressScreen(),
-              ProfileScreen(user: widget.user),
+              ProfileScreen(
+                user: widget.user,
+                onAvatarChanged: (avatar) =>
+                    setState(() => _avatarUrl = avatar),
+              ),
             ],
           ),
         ),
@@ -142,6 +166,16 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.person_outline,
             selectedIcon: Icons.person,
             label: l10n.profile,
+            iconWidget: ProfileAvatar(
+              avatarUrl: _avatarUrl,
+              radius: 13,
+              fallbackIcon: Icons.person_outline,
+            ),
+            selectedIconWidget: ProfileAvatar(
+              avatarUrl: _avatarUrl,
+              radius: 13,
+              fallbackIcon: Icons.person,
+            ),
           ),
         ],
       ),

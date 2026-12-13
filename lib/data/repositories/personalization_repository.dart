@@ -29,9 +29,7 @@ class PersonalizationRepository extends OfflineAwareRepository {
   }
 
   Future<WriteResult> saveProfile(ProfileDraft profile) async {
-    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey(
-      'profile',
-    );
+    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('profile');
     final body = profile.toJson();
     try {
       await apiClient.putJson(

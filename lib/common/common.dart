@@ -18,4 +18,5 @@ export 'widgets/loading_skeleton.dart';
 export 'widgets/metric_stat_card.dart';
 export 'widgets/offline_notice.dart';
 export 'widgets/progress_ring.dart';
+export 'widgets/profile_avatar.dart';
 export 'widgets/workout_plan_card.dart';

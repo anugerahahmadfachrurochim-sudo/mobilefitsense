@@ -28,11 +28,7 @@ typedef MeasurementSubmitter = Future<HealthSubmissionResult> Function({
 });
 
 class LogHealthMeasurementScreen extends StatefulWidget {
-  const LogHealthMeasurementScreen({
-    super.key,
-    this.poster,
-    this.submitter,
-  });
+  const LogHealthMeasurementScreen({super.key, this.poster, this.submitter});
 
   final MeasurementPoster? poster;
   final MeasurementSubmitter? submitter;

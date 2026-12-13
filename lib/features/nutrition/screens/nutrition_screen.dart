@@ -4,6 +4,7 @@ import '../../../common/widgets/empty_state.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../common/widgets/app_asset_image.dart';
+import '../../../common/widgets/app_options_sheet.dart';
 import '../../../localization/app_localizations.dart';
 import '../controllers/nutrition_controller.dart';
 import '../models/nutrition_models.dart';
@@ -301,20 +302,18 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
                     ? l10n.invalidNumberInput
                     : null,
               ),
-              DropdownButtonFormField<String>(
-                initialValue: _mealType,
-                decoration: InputDecoration(labelText: l10n.mealType),
-                items: [
-                  DropdownMenuItem(
-                    value: 'breakfast',
-                    child: Text(l10n.breakfast),
-                  ),
-                  DropdownMenuItem(value: 'lunch', child: Text(l10n.lunch)),
-                  DropdownMenuItem(value: 'dinner', child: Text(l10n.dinner)),
-                  DropdownMenuItem(value: 'snack', child: Text(l10n.snack)),
+              AppSelectField<String>(
+                label: l10n.mealType,
+                value: _mealType,
+                searchHint: l10n.search,
+                noResultsLabel: l10n.noResults,
+                options: [
+                  AppOption(value: 'breakfast', label: l10n.breakfast),
+                  AppOption(value: 'lunch', label: l10n.lunch),
+                  AppOption(value: 'dinner', label: l10n.dinner),
+                  AppOption(value: 'snack', label: l10n.snack),
                 ],
-                onChanged: (value) =>
-                    setState(() => _mealType = value ?? 'snack'),
+                onChanged: (value) => setState(() => _mealType = value),
               ),
               Row(
                 children: [

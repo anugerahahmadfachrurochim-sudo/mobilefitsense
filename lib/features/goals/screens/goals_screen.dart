@@ -35,14 +35,12 @@ class _GoalsScreenState extends State<GoalsScreen> {
     try {
       await _controller.save(goals);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.goalsSaved)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.goalsSaved)));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.goalsSaveFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.goalsSaveFailed)));
     }
   }
 
@@ -72,7 +70,7 @@ class _GoalsScreenState extends State<GoalsScreen> {
           if (state.hasError) {
             return FitSenseErrorState(
               title: l10n.loadFailedTitle,
-               message: l10n.loadFailedMessage,
+              message: l10n.loadFailedMessage,
               retryLabel: l10n.retry,
               onRetry: _controller.load,
             );
@@ -118,10 +116,16 @@ class _GoalsFormState extends State<_GoalsForm> {
   @override
   void initState() {
     super.initState();
-    _calories = TextEditingController(text: '${widget.goals.dailyCalorieTarget}');
-    _activeMinutes = TextEditingController(text: '${widget.goals.dailyActiveMinutes}');
+    _calories = TextEditingController(
+      text: '${widget.goals.dailyCalorieTarget}',
+    );
+    _activeMinutes = TextEditingController(
+      text: '${widget.goals.dailyActiveMinutes}',
+    );
     _steps = TextEditingController(text: '${widget.goals.dailyStepTarget}');
-    _workouts = TextEditingController(text: '${widget.goals.weeklyWorkoutTarget}');
+    _workouts = TextEditingController(
+      text: '${widget.goals.weeklyWorkoutTarget}',
+    );
     _targetWeight = TextEditingController(
       text: widget.goals.targetWeightKg?.toStringAsFixed(1) ?? '',
     );

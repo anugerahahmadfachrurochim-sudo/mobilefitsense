@@ -40,10 +40,7 @@ abstract class OfflineAwareRepository {
       failure.code == 'network_error' || failure.code == 'timeout';
 
   /// Warms the cache after a normal (non-fallback) successful read.
-  Future<void> cacheWrite(
-    String resource,
-    Map<String, dynamic> body,
-  ) async {
+  Future<void> cacheWrite(String resource, Map<String, dynamic> body) async {
     final uid = currentUid;
     if (uid == null || cacheService == null) return;
     await cacheService!.write(uid: uid, resource: resource, data: body);
@@ -92,9 +89,7 @@ abstract class OfflineAwareRepository {
     required ApiFailure failure,
   }) async {
     final uid = currentUid;
-    if (uid == null ||
-        syncService == null ||
-        !isConnectivityFailure(failure)) {
+    if (uid == null || syncService == null || !isConnectivityFailure(failure)) {
       return false;
     }
     await syncService!.enqueue(

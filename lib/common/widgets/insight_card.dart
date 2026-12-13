@@ -74,4 +74,3 @@ class InsightCard extends StatelessWidget {
     );
   }
 }
-

@@ -138,10 +138,7 @@ class SyncService {
 
   /// Resets retry metadata so the operation is attempted again on the next
   /// flush, even if automatic retries had backed off.
-  Future<void> retry({
-    required String uid,
-    required String operationId,
-  }) async {
+  Future<void> retry({required String uid, required String operationId}) async {
     final operations = (await pending(uid: uid)).toList();
     for (var index = 0; index < operations.length; index++) {
       if (operations[index].id == operationId) {

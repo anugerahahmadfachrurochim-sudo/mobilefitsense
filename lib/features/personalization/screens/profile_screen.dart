@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/utils/constants/app_sizes.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_card.dart';
+import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/features/personalization/models/profile_completion.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
@@ -32,11 +33,13 @@ class ProfileScreen extends StatefulWidget {
     this.user,
     this.profileLoader,
     this.contentLoader,
+    this.onAvatarChanged,
   });
 
   final User? user;
   final ProfileLoader? profileLoader;
   final SettingsContentRepositoryBuilder? contentLoader;
+  final ValueChanged<String?>? onAvatarChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -44,6 +47,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   ProfileDraft? _profile;
+  ProfileLoader? _loader;
   bool _profileLoadStarted = false;
 
   @override
@@ -52,8 +56,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_profileLoadStarted) return;
     _profileLoadStarted = true;
 
-    final loader = widget.profileLoader ?? _serviceProfileLoader();
-    if (loader != null) unawaited(_loadProfile(loader));
+    _loader = widget.profileLoader ?? _serviceProfileLoader();
+    if (_loader != null) unawaited(_loadProfile(_loader!));
   }
 
   ProfileLoader? _serviceProfileLoader() {
@@ -70,6 +74,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {
       // Firebase account details and the local content catalog remain usable.
     }
+  }
+
+  Future<void> _openEditProfile(BuildContext context, User? account) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => EditProfileScreen(user: account)),
+    );
+    final loader = _loader;
+    if (loader != null) await _loadProfile(loader);
+    widget.onAvatarChanged?.call(_profile?.avatarUrl);
   }
 
   User? _currentUserOrNull() {
@@ -115,11 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           IconButton(
             tooltip: l10n.editProfile,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => EditProfileScreen(user: account),
-              ),
-            ),
+            onPressed: () => _openEditProfile(context, account),
             icon: const Icon(Icons.edit_outlined),
           ),
         ],
@@ -127,14 +136,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: ListView(
         padding: AppSizes.pagePadding,
         children: [
-          _ProfileHero(user: account),
+          _ProfileHero(user: account, avatarUrl: _profile?.avatarUrl),
           const SizedBox(height: AppSizes.small),
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => EditProfileScreen(user: account),
-              ),
-            ),
+            onPressed: () => _openEditProfile(context, account),
             icon: const Icon(Icons.edit_outlined),
             label: Text(l10n.editProfile),
           ),
@@ -298,23 +303,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({required this.user});
+  const _ProfileHero({required this.user, this.avatarUrl});
 
   final User? user;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final resolvedAvatar = (avatarUrl ?? '').trim().isNotEmpty
+        ? avatarUrl
+        : user?.photoURL;
     return Column(
       children: [
-        CircleAvatar(
+        ProfileAvatar(
+          avatarUrl: resolvedAvatar,
           radius: 48,
-          backgroundImage: user?.photoURL == null
-              ? null
-              : NetworkImage(user!.photoURL!),
-          child: user?.photoURL == null
-              ? const Icon(Icons.person_outline, size: 46)
-              : null,
+          fallbackIcon: Icons.person_outline,
         ),
         const SizedBox(height: 14),
         Text(

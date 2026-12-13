@@ -4,8 +4,11 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   app_links
+  file_selector_windows
   firebase_core
+  firebase_app_check
   firebase_auth
+  firebase_remote_config
   geolocator_windows
   url_launcher_windows
 )

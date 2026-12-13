@@ -32,9 +32,7 @@ class ActivityRepository extends OfflineAwareRepository {
   }
 
   Future<ActivityRecord> logActivity(ActivityLogInput input) async {
-    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey(
-      'activity',
-    );
+    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('activity');
     try {
       final response = await apiClient.postJson(
         '/api/v1/activity',
@@ -57,10 +55,7 @@ class ActivityRepository extends OfflineAwareRepository {
     }
   }
 
-  Future<Map<String, dynamic>> _fetchOverview({
-    DateTime? from,
-    DateTime? to,
-  }) {
+  Future<Map<String, dynamic>> _fetchOverview({DateTime? from, DateTime? to}) {
     return apiClient.getJson(
       '/api/v1/activity/overview',
       queryParameters: {

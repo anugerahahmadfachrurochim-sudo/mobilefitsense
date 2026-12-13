@@ -18,6 +18,7 @@ class ProfileDraft {
     this.locale = 'id',
     this.units = 'metric',
     this.bio = '',
+    this.avatarUrl = '',
   });
 
   final String firstName;
@@ -34,6 +35,7 @@ class ProfileDraft {
   final String locale;
   final String units;
   final String bio;
+  final String avatarUrl;
 
   factory ProfileDraft.fromJson(Map<String, dynamic> json) {
     return ProfileDraft(
@@ -51,6 +53,7 @@ class ProfileDraft {
       locale: json['locale'] as String? ?? 'id',
       units: json['units'] as String? ?? 'metric',
       bio: json['bio'] as String? ?? '',
+      avatarUrl: json['avatarUrl'] as String? ?? '',
     );
   }
 
@@ -69,5 +72,6 @@ class ProfileDraft {
     'locale': locale,
     'units': units,
     'bio': bio,
+    'avatarUrl': avatarUrl,
   };
 }

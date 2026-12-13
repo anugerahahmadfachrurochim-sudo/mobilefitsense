@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../config/app_config.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/app_text_repository.dart';

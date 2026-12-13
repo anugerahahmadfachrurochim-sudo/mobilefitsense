@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/common/widgets/app_options_sheet.dart';
 
 class LogActivityScreen extends StatefulWidget {
   const LogActivityScreen({super.key});
@@ -35,24 +36,22 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
           padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
           children: [
             const SizedBox(height: 14),
-            DropdownButtonFormField<String>(
-              initialValue: _activity,
-              decoration: InputDecoration(labelText: l10n.activityType),
-              items: [
-                DropdownMenuItem(value: 'walking', child: Text(l10n.walking)),
-                DropdownMenuItem(value: 'jogging', child: Text(l10n.jogging)),
-                DropdownMenuItem(value: 'running', child: Text(l10n.running)),
-                DropdownMenuItem(value: 'cycling', child: Text(l10n.cycling)),
-                DropdownMenuItem(value: 'fitness', child: Text(l10n.fitness)),
-                DropdownMenuItem(value: 'gym', child: Text(l10n.gym)),
-                DropdownMenuItem(
-                  value: 'home_workout',
-                  child: Text(l10n.homeWorkout),
-                ),
+            AppSelectField<String>(
+              label: l10n.activityType,
+              value: _activity,
+              icon: Icons.directions_run_outlined,
+              searchHint: l10n.search,
+              noResultsLabel: l10n.noResults,
+              options: [
+                AppOption(value: 'walking', label: l10n.walking),
+                AppOption(value: 'jogging', label: l10n.jogging),
+                AppOption(value: 'running', label: l10n.running),
+                AppOption(value: 'cycling', label: l10n.cycling),
+                AppOption(value: 'fitness', label: l10n.fitness),
+                AppOption(value: 'gym', label: l10n.gym),
+                AppOption(value: 'home_workout', label: l10n.homeWorkout),
               ],
-              onChanged: (value) {
-                if (value != null) setState(() => _activity = value);
-              },
+              onChanged: (value) => setState(() => _activity = value),
             ),
             const SizedBox(height: 14),
             TextFormField(

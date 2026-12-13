@@ -56,7 +56,6 @@ class BodyMetricInput {
     if (bodyFatPercent != null) 'bodyFatPercent': bodyFatPercent,
     if (muscleMassKg != null) 'muscleMassKg': muscleMassKg,
     if (waistCm != null) 'waistCm': waistCm,
-    if (measuredAt != null)
-      'measuredAt': measuredAt!.toUtc().toIso8601String(),
+    if (measuredAt != null) 'measuredAt': measuredAt!.toUtc().toIso8601String(),
   };
 }

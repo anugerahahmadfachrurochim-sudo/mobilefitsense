@@ -25,9 +25,7 @@ class FitnessApi {
          apiClient:
              apiClient ??
              ApiClient(
-               baseUrl:
-                   baseUrl ??
-                   AppConfig.apiBaseUrl,
+               baseUrl: baseUrl ?? AppConfig.apiBaseUrl,
                client: client,
                tokenProvider: () async {
                  final resolvedAuth = auth ?? FirebaseAuth.instance;
@@ -46,4 +44,3 @@ class FitnessApi {
   Future<CachedResult<HomeModel>> getHomeCached() =>
       _repository.getHomeCached();
 }
-

@@ -10,8 +10,9 @@ class BodyMetricsController extends AsyncController<List<BodyMetric>> {
   }) : _repository = repository,
        super(
          loader ??
-             () => (repository ?? AppBindings.production().bodyMetricsRepository)
-                 .list(),
+             () =>
+                 (repository ?? AppBindings.production().bodyMetricsRepository)
+                     .list(),
        );
 
   final BodyMetricsRepository? _repository;

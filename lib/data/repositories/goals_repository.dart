@@ -52,4 +52,3 @@ class GoalsRepository extends OfflineAwareRepository {
     }
   }
 }
-

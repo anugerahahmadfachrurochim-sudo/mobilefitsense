@@ -15,7 +15,7 @@ void main() {
     expect(
       [
         ActivityScreen,
-        AuthGatewayScreen,
+        OnboardingScreen,
         BodyMetricsScreen,
         HealthController,
         HomeScreen,

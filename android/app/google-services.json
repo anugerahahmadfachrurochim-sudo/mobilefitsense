@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "866909440245",
+    "firebase_url": "https://fitsense-f48dc-default-rtdb.firebaseio.com",
     "project_id": "fitsense-f48dc",
     "storage_bucket": "fitsense-f48dc.firebasestorage.app"
   },
@@ -14,7 +15,15 @@
       },
       "oauth_client": [
         {
-          "client_id": "866909440245-he2ejbtk7dt8g7g3bpt32lmdp8ueaota.apps.googleusercontent.com",
+          "client_id": "866909440245-id2tbc4stgc3c29g0anfigcbldnre0c5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.anugerahahmadfachrurochim.mobile",
+            "certificate_hash": "2789bc97636dc350eb7f10b878c0abfed38ff606"
+          }
+        },
+        {
+          "client_id": "866909440245-phhf8jrcghpp3obkn065i9s3gkf7hcte.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -43,7 +52,15 @@
       },
       "oauth_client": [
         {
-          "client_id": "866909440245-he2ejbtk7dt8g7g3bpt32lmdp8ueaota.apps.googleusercontent.com",
+          "client_id": "866909440245-7pjqsrjf0fgppaeik3hto1r6qlhac3n7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.anugerahahmadfachrurochim.mobile.mobile",
+            "certificate_hash": "2789bc97636dc350eb7f10b878c0abfed38ff606"
+          }
+        },
+        {
+          "client_id": "866909440245-phhf8jrcghpp3obkn065i9s3gkf7hcte.apps.googleusercontent.com",
           "client_type": 3
         }
       ],

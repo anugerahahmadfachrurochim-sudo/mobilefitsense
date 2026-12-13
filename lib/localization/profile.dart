@@ -51,6 +51,8 @@ const Map<String, String> profileId = {
   'profile.details': 'Detail profil',
   'profile.no_profile_data':
       'Lengkapi profil untuk mendapatkan rekomendasi yang lebih personal.',
+  'profile.profile_photo': 'Foto profil',
+  'profile.change_photo': 'Ganti foto profil',
 };
 
 const Map<String, String> profileEn = {
@@ -102,6 +104,8 @@ const Map<String, String> profileEn = {
   'profile.details': 'Profile details',
   'profile.no_profile_data':
       'Complete your profile to get more personal recommendations.',
+  'profile.profile_photo': 'Profile photo',
+  'profile.change_photo': 'Change profile photo',
 };
 
 extension ProfileText on AppLocalizations {
@@ -163,4 +167,8 @@ extension ProfileText on AppLocalizations {
   String get profileDetails => _text('profile.details', profileId, profileEn);
   String get noProfileData =>
       _text('profile.no_profile_data', profileId, profileEn);
+  String get profilePhoto =>
+      _text('profile.profile_photo', profileId, profileEn);
+  String get changeProfilePhoto =>
+      _text('profile.change_photo', profileId, profileEn);
 }

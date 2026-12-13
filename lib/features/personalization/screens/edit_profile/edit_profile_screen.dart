@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/utils/constants/app_sizes.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_button.dart';
+import 'package:mobile/common/widgets/app_options_sheet.dart';
+import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/common/widgets/app_snackbar.dart';
 import 'package:mobile/common/widgets/app_text_field.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
@@ -42,6 +44,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _gender;
   String? _activityLevel;
   String? _goal;
+  String _avatarUrl = '';
   bool _saving = false;
   bool _loadingProfile = false;
   ProfileService? _resolvedService;
@@ -86,10 +89,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _applyProfile(ProfileDraft profile) {
-    _firstName.text = profile.firstName;
+    _firstName.text = profile.firstName.isEmpty
+        ? _firstName.text
+        : profile.firstName;
     _middleName.text = profile.middleName;
-    _lastName.text = profile.lastName;
-    _username.text = profile.username;
+    _lastName.text = profile.lastName.isEmpty
+        ? _lastName.text
+        : profile.lastName;
+    _username.text = profile.username.isEmpty
+        ? _username.text
+        : profile.username;
     _birthPlace.text = profile.birthPlace;
     _height.text = profile.heightCm?.toString() ?? '';
     _weight.text = profile.weightKg?.toString() ?? '';
@@ -99,6 +108,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _gender = _emptyToNull(profile.gender);
       _activityLevel = _emptyToNull(profile.activityLevel);
       _goal = _emptyToNull(profile.goal);
+      _avatarUrl = profile.avatarUrl.isNotEmpty
+          ? profile.avatarUrl
+          : (widget.user?.photoURL ?? _avatarUrl);
     });
   }
 
@@ -124,7 +136,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _lastName = TextEditingController(
       text: name.length > 1 ? name.sublist(1).join(' ') : '',
     );
-    _username = TextEditingController();
+    _username = TextEditingController(
+      text: (widget.user?.email ?? '')
+          .split('@')
+          .first
+          .replaceAll(RegExp(r'[^a-zA-Z0-9._]'), ''),
+    );
     _birthPlace = TextEditingController();
     _height = TextEditingController();
     _weight = TextEditingController();
@@ -164,6 +181,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const LinearProgressIndicator(),
             ],
             const SizedBox(height: AppSizes.large),
+            Center(
+              child: Column(
+                children: [
+                  ProfileAvatar(avatarUrl: _avatarUrl, radius: 44),
+                  TextButton.icon(
+                    onPressed: _pickAvatar,
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(l10n.changeProfilePhoto),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSizes.medium),
+            TextFormField(
+              initialValue: (widget.user ?? _currentUserOrNull())?.email ?? '',
+              readOnly: true,
+              decoration: InputDecoration(
+                labelText: l10n.email,
+                prefixIcon: const Icon(Icons.email_outlined),
+              ),
+            ),
+            const SizedBox(height: AppSizes.medium),
             AppTextField(
               controller: _firstName,
               label: l10n.firstName,
@@ -329,25 +368,22 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<T?> _choose<T>(String title, List<(String, T)> options) {
-    return showModalBottomSheet<T>(
+    final l10n = AppLocalizations.of(context);
+    return showAppOptionsSheet<T>(
       context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(AppSizes.medium),
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
-            ...options.map(
-              (option) => ListTile(
-                title: Text(option.$1),
-                onTap: () => Navigator.of(context).pop(option.$2),
-              ),
-            ),
-          ],
-        ),
-      ),
+      title: title,
+      searchHint: l10n.search,
+      noResultsLabel: l10n.noResults,
+      options: [
+        for (final option in options)
+          AppOption(value: option.$2, label: option.$1),
+      ],
     );
+  }
+
+  Future<void> _pickAvatar() async {
+    final avatar = await pickProfileAvatar();
+    if (avatar != null && mounted) setState(() => _avatarUrl = avatar);
   }
 
   Future<void> _save() async {
@@ -377,6 +413,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         locale: Localizations.localeOf(context).languageCode,
         units: 'metric',
         bio: _bio.text.trim(),
+        avatarUrl: _avatarUrl,
       );
       if (mounted) {
         final l10n = AppLocalizations.of(context);

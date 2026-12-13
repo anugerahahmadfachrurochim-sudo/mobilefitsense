@@ -10,6 +10,8 @@ const Map<String, String> commonId = {
   'common.close': 'Tutup',
   'common.connect': 'Hubungkan',
   'common.optional_field': 'Opsional',
+  'common.search': 'Cari',
+  'common.no_results': 'Tidak ada hasil',
 };
 
 const Map<String, String> commonEn = {
@@ -20,6 +22,8 @@ const Map<String, String> commonEn = {
   'common.close': 'Close',
   'common.connect': 'Connect',
   'common.optional_field': 'Optional',
+  'common.search': 'Search',
+  'common.no_results': 'No results',
 };
 
 extension CommonText on AppLocalizations {
@@ -31,4 +35,6 @@ extension CommonText on AppLocalizations {
   String get connect => _text('common.connect', commonId, commonEn);
   String get optionalField =>
       _text('common.optional_field', commonId, commonEn);
+  String get search => _text('common.search', commonId, commonEn);
+  String get noResults => _text('common.no_results', commonId, commonEn);
 }

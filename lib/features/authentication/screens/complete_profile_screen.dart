@@ -2,6 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/common/widgets/app_options_sheet.dart';
+import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
 
@@ -34,6 +36,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   String _goal = 'maintain';
   String _locale = 'id';
   String _units = 'metric';
+  String _avatarUrl = '';
   DateTime? _birthDate;
   bool _isSaving = false;
   String? _errorMessage;
@@ -47,6 +50,9 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     _middleName.text = names.length > 2
         ? names.sublist(1, names.length - 1).join(' ')
         : '';
+    _avatarUrl = widget.user.photoURL ?? '';
+    final emailName = (widget.user.email ?? '').split('@').first;
+    _username.text = emailName.replaceAll(RegExp(r'[^a-zA-Z0-9._]'), '');
   }
 
   @override
@@ -82,6 +88,11 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     if (selected != null) setState(() => _birthDate = selected);
   }
 
+  Future<void> _pickAvatar() async {
+    final avatar = await pickProfileAvatar();
+    if (avatar != null && mounted) setState(() => _avatarUrl = avatar);
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_birthDate == null) {
@@ -111,6 +122,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         locale: _locale,
         units: _units,
         bio: _bio.text,
+        avatarUrl: _avatarUrl,
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
@@ -162,6 +174,19 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                 style: TextStyle(color: Color(0xFF6B7890), height: 1.4),
               ),
               const SizedBox(height: 26),
+              Center(
+                child: Column(
+                  children: [
+                    ProfileAvatar(avatarUrl: _avatarUrl, radius: 44),
+                    TextButton.icon(
+                      onPressed: _pickAvatar,
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      label: Text(l10n.changeProfilePhoto),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
               _field(_firstName, l10n.firstName, required: true),
               const SizedBox(height: 12),
               _field(_middleName, l10n.middleName),
@@ -171,6 +196,15 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               _readonlyField(
                 l10n.generatedFullName,
                 fullName.isEmpty ? l10n.fullNameAuto : fullName,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                initialValue: widget.user.email ?? '',
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: l10n.email,
+                  prefixIcon: const Icon(Icons.email_outlined),
+                ),
               ),
               const SizedBox(height: 12),
               _field(
@@ -337,18 +371,18 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     required Map<String, String> items,
     required ValueChanged<String> onChanged,
   }) {
-    return DropdownButtonFormField<String>(
-      initialValue: value,
-      decoration: InputDecoration(labelText: label),
-      items: items.entries
+    final l10n = AppLocalizations.of(context);
+    return AppSelectField<String>(
+      label: label,
+      value: value,
+      searchHint: l10n.search,
+      noResultsLabel: l10n.noResults,
+      options: items.entries
           .map(
-            (entry) =>
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            (entry) => AppOption<String>(value: entry.key, label: entry.value),
           )
-          .toList(),
-      onChanged: (next) {
-        if (next != null) onChanged(next);
-      },
+          .toList(growable: false),
+      onChanged: onChanged,
     );
   }
 

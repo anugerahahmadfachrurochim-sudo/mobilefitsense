@@ -31,9 +31,7 @@ class HealthApi extends OfflineAwareRepository {
   }) : _api =
            apiClient ??
            ApiClient(
-             baseUrl:
-                 baseUrl ??
-                 AppConfig.apiBaseUrl,
+             baseUrl: baseUrl ?? AppConfig.apiBaseUrl,
              client: client,
              tokenProvider:
                  tokenProvider ??
@@ -94,9 +92,7 @@ class HealthApi extends OfflineAwareRepository {
         idempotencyKey: key,
         body: body,
       );
-      return HealthSubmissionResult(
-        alerts: _parseAlerts(response['alerts']),
-      );
+      return HealthSubmissionResult(alerts: _parseAlerts(response['alerts']));
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'POST',
@@ -139,4 +135,3 @@ class HealthApi extends OfflineAwareRepository {
         .toList(growable: false);
   }
 }
-
