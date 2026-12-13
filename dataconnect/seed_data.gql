@@ -1,0 +1,27 @@
+mutation SeedAllTables @transaction @auth(expr: "auth.token.admin == true") {
+  profile_insertMany(data: [
+    {id: "00000000-0000-0000-0000-000000000001", name: "Alice Smith", bio: "Full stack dev", email: "alice@example.com", status: "Active"},
+    {id: "00000000-0000-0000-0000-000000000002", name: "Bob Jones", bio: "UI Designer", email: "bob@example.com", status: "Active"},
+    {id: "00000000-0000-0000-0000-000000000003", name: "Charlie Day", bio: "Cloud Engineer", email: "charlie@example.com", status: "Busy"}
+  ])
+  project_insertMany(data: [
+    {title: "Portfolio Site", description: "Personal site", category: "Web", displayOrder: 1, profileId: "00000000-0000-0000-0000-000000000001"},
+    {title: "Design System", description: "UI Kit", category: "Design", displayOrder: 2, profileId: "00000000-0000-0000-0000-000000000002"},
+    {title: "Cloud Migration", description: "AWS project", category: "Cloud", displayOrder: 3, profileId: "00000000-0000-0000-0000-000000000003"}
+  ])
+  service_insertMany(data: [
+    {name: "Web Dev", priceRange: "$500-1000", description: "Custom sites", profileId: "00000000-0000-0000-0000-000000000001"},
+    {name: "Consulting", priceRange: "$200-500", description: "Design advice", profileId: "00000000-0000-0000-0000-000000000002"},
+    {name: "Architecture", priceRange: "$1000+", description: "Cloud design", profileId: "00000000-0000-0000-0000-000000000003"}
+  ])
+  skill_insertMany(data: [
+    {name: "React", proficiencyLevel: "Expert", profileId: "00000000-0000-0000-0000-000000000001"},
+    {name: "Figma", proficiencyLevel: "Advanced", profileId: "00000000-0000-0000-0000-000000000002"},
+    {name: "Terraform", proficiencyLevel: "Expert", profileId: "00000000-0000-0000-0000-000000000003"}
+  ])
+  inquiry_insertMany(data: [
+    {senderName: "Client A", senderEmail: "clientA@test.com", message: "Inquiry about web dev", timestamp: "2023-10-01T10:00:00Z", profileId: "00000000-0000-0000-0000-000000000001"},
+    {senderName: "Client B", senderEmail: "clientB@test.com", message: "Inquiry about design", timestamp: "2023-10-02T11:00:00Z", profileId: "00000000-0000-0000-0000-000000000002"},
+    {senderName: "Client C", senderEmail: "clientC@test.com", message: "Inquiry about cloud", timestamp: "2023-10-03T12:00:00Z", profileId: "00000000-0000-0000-0000-000000000003"}
+  ])
+}

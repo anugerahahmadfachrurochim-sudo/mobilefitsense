@@ -1,0 +1,17 @@
+connectorId: default
+generate:
+  dartSdk:
+    - outputDir: ..\..\lib\dataconnect_generated
+      package: dataconnect_generated/generated.dart
+      clientCache: {}
+  javascriptSdk:
+    - outputDir: ..\..\src\dataconnect-generated
+      package: "@dataconnect/generated"
+      packageJsonDir: ..\..
+      react: false
+      angular: false
+      clientCache: {}
+  adminNodeSdk:
+    - outputDir: ..\..\functions\src\dataconnect-admin-generated
+      package: "@dataconnect/admin-generated"
+      packageJsonDir: ..\..\functions

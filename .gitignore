@@ -35,3 +35,7 @@ android/build/
 # Tooling / dependencies lokal
 node_modules/
 dataconnect-backup-wrong/
+
+# Duplikat unduhan konfigurasi Firebase
+android/app/google-services (1).json
+android/app/google-services .json

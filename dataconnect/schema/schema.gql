@@ -1,0 +1,42 @@
+type Profile @table {
+  name: String!
+  bio: String!
+  email: String!
+  status: String!
+  websiteUrl: String
+  resumeUrl: String
+  githubUrl: String
+}
+
+type Project @table {
+  title: String!
+  description: String!
+  category: String!
+  displayOrder: Int!
+  imageUrl: String
+  projectUrl: String
+  techStack: [String]
+  profile: Profile!
+}
+
+type Service @table {
+  name: String!
+  priceRange: String!
+  description: String!
+  profile: Profile!
+}
+
+type Inquiry @table {
+  senderName: String!
+  senderEmail: String!
+  message: String!
+  timestamp: Timestamp!
+  status: String
+  profile: Profile!
+}
+
+type Skill @table {
+  name: String!
+  proficiencyLevel: String!
+  profile: Profile!
+}

@@ -1,0 +1,99 @@
+mutation CreateProfile($name: String!, $bio: String!, $email: String!, $status: String!) @auth(level: USER) {
+  profile_insert(data: { id_expr: "auth.uid", name: $name, bio: $bio, email: $email, status: $status })
+}
+
+mutation UpdateProfile($name: String, $bio: String) @auth(level: USER) {
+  profile_update(key: { id_expr: "auth.uid" }, data: { name: $name, bio: $bio })
+}
+
+mutation DeleteProfile @auth(level: USER) {
+  profile_delete(key: { id_expr: "auth.uid" })
+}
+
+query GetMyProfile @auth(level: USER) {
+  profile(key: { id_expr: "auth.uid" }) { name bio email status }
+}
+
+query ListAllProfiles @auth(level: PUBLIC, insecureReason: "Publicly visible profiles for portfolio display.") {
+  profiles { name bio websiteUrl }
+}
+
+mutation CreateProject($title: String!, $description: String!, $category: String!, $displayOrder: Int!) @auth(level: USER) {
+  project_insert(data: { title: $title, description: $description, category: $category, displayOrder: $displayOrder, profileId_expr: "auth.uid" })
+}
+
+mutation UpdateProject($id: UUID!, $title: String) @auth(level: USER) {
+  project_update(key: { id: $id }, data: { title: $title })
+}
+
+mutation DeleteProject($id: UUID!) @auth(level: USER) {
+  project_delete(key: { id: $id })
+}
+
+query GetProject($id: UUID!) @auth(level: PUBLIC, insecureReason: "Public projects") {
+  project(id: $id) { title description techStack }
+}
+
+query ListProjects @auth(level: PUBLIC, insecureReason: "Public list of projects") {
+  projects { title category }
+}
+
+mutation CreateService($name: String!, $priceRange: String!, $description: String!) @auth(level: USER) {
+  service_insert(data: { name: $name, priceRange: $priceRange, description: $description, profileId_expr: "auth.uid" })
+}
+
+mutation UpdateService($id: UUID!, $priceRange: String) @auth(level: USER) {
+  service_update(key: { id: $id }, data: { priceRange: $priceRange })
+}
+
+mutation DeleteService($id: UUID!) @auth(level: USER) {
+  service_delete(key: { id: $id })
+}
+
+query GetService($id: UUID!) @auth(level: PUBLIC, insecureReason: "Public services") {
+  service(id: $id) { name priceRange description }
+}
+
+query ListServices @auth(level: PUBLIC, insecureReason: "Public list of services") {
+  services { name priceRange }
+}
+
+mutation CreateInquiry($senderName: String!, $senderEmail: String!, $message: String!, $profileId: UUID!) @auth(level: PUBLIC, insecureReason: "Public visitors need to submit contact inquiries.") {
+  inquiry_insert(data: { senderName: $senderName, senderEmail: $senderEmail, message: $message, profileId: $profileId, timestamp_expr: "request.time" })
+}
+
+mutation UpdateInquiryStatus($id: UUID!, $status: String!) @auth(level: USER) {
+  inquiry_update(key: { id: $id }, data: { status: $status })
+}
+
+mutation DeleteInquiry($id: UUID!) @auth(level: USER) {
+  inquiry_delete(key: { id: $id })
+}
+
+query GetInquiry($id: UUID!) @auth(level: USER) {
+  inquiry(id: $id) { senderName message timestamp }
+}
+
+query ListMyInquiries @auth(level: USER) {
+  inquiries(where: { profileId: { eq_expr: "auth.uid" } }) { senderName message }
+}
+
+mutation CreateSkill($name: String!, $proficiencyLevel: String!) @auth(level: USER) {
+  skill_insert(data: { name: $name, proficiencyLevel: $proficiencyLevel, profileId_expr: "auth.uid" })
+}
+
+mutation UpdateSkill($id: UUID!, $proficiencyLevel: String!) @auth(level: USER) {
+  skill_update(key: { id: $id }, data: { proficiencyLevel: $proficiencyLevel })
+}
+
+mutation DeleteSkill($id: UUID!) @auth(level: USER) {
+  skill_delete(key: { id: $id })
+}
+
+query GetSkill($id: UUID!) @auth(level: PUBLIC, insecureReason: "Public skills") {
+  skill(id: $id) { name proficiencyLevel }
+}
+
+query ListSkills @auth(level: PUBLIC, insecureReason: "Public list of skills") {
+  skills { name proficiencyLevel }
+}

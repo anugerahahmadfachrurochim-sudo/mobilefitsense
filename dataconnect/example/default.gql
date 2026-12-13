@@ -1,0 +1,20 @@
+mutation CreateProject($title: String!, $description: String!, $category: String!, $displayOrder: Int!, $profileId: UUID!) @auth(level: USER) {
+  project_insert(data: {title: $title, description: $description, category: $category, displayOrder: $displayOrder, profileId: $profileId})
+}
+
+query GetProjectsByProfile($profileId: UUID!) @auth(level: PUBLIC) {
+  projects(where: {profileId: {eq: $profileId}}, orderBy: [{displayOrder: ASC}]) {
+    title
+    description
+    projectUrl
+    techStack
+  }
+}
+
+mutation UpdateProjectOrder($id: UUID!, $newOrder: Int!) @auth(level: USER) {
+  project_update(key: {id: $id}, data: {displayOrder: $newOrder})
+}
+
+mutation DeleteProject($id: UUID!) @auth(level: USER) {
+  project_delete(key: {id: $id})
+}
