@@ -1,14 +1,27 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mobile/utils/theme/theme_controller.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:mobile/app.dart';
 
 void main() {
-  test('system theme follows the operating system automatically', () {
-    expect(FitSenseThemeMode.system.materialMode, ThemeMode.system);
-  });
+  testWidgets('system theme mode follows the OS brightness', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-  test('light and night themes map to explicit Flutter modes', () {
-    expect(FitSenseThemeMode.light.materialMode, ThemeMode.light);
-    expect(FitSenseThemeMode.night.materialMode, ThemeMode.dark);
+    await tester.pumpWidget(const FitSenseApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1400));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
+
+    expect(brightness(), Brightness.dark);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(brightness(), Brightness.light);
   });
 }

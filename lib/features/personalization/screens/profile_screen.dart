@@ -126,13 +126,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: Text(l10n.profile),
-      ),
       body: ListView(
         padding: AppSizes.pagePadding.copyWith(bottom: 120),
         children: [
+          Text(l10n.profile, style: Theme.of(context).textTheme.headlineMedium),
+          const SizedBox(height: AppSizes.medium),
           _ProfileHero(
             user: account,
             avatarUrl: _profile?.avatarUrl,

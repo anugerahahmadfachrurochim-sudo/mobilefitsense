@@ -199,16 +199,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: l10n.settingsPrivacyBody,
                 onTap: () => _open(context, PrivacySecurityScreen(user: user)),
               ),
-            ]),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: _tile(
+              _tile(
                 icon: Icons.workspace_premium_outlined,
                 title: l10n.settingsLicenses,
                 subtitle: l10n.settingsVersion,
                 onTap: () => _open(context, const LicensesScreen()),
               ),
-            ),
+            ]),
             const SizedBox(height: AppSizes.medium),
             AppCard(
               padding: EdgeInsets.zero,

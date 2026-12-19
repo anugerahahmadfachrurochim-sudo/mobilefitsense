@@ -23,7 +23,7 @@ enum FitSenseThemeMode {
       case FitSenseThemeMode.light:
         return 'Light';
       case FitSenseThemeMode.night:
-        return 'Night';
+        return 'Dark';
     }
   }
 
@@ -41,7 +41,7 @@ enum FitSenseThemeMode {
 
 FitSenseThemeMode themeModeFromName(String? name) => switch (name) {
   'light' => FitSenseThemeMode.light,
-  'night' => FitSenseThemeMode.night,
+  'dark' || 'night' => FitSenseThemeMode.night,
   _ => FitSenseThemeMode.system,
 };
 

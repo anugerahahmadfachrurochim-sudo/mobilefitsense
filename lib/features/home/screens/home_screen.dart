@@ -137,6 +137,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) await _loadNotifications();
   }
 
+  Future<void> _openNotifications() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
+    );
+    if (mounted) await _loadNotifications();
+  }
+
   Future<void> _openEditProfile() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -161,32 +168,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBody: true,
-      appBar: _selectedIndex == 0
-          ? AppBar(
-              backgroundColor: Colors.transparent,
-              titleSpacing: 24,
-              title: Text(
-                l10n.appName,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              actions: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 20),
-                  child: GestureDetector(
-                    onTap: _openEditProfile,
-                    child: ProfileAvatar(
-                      avatarUrl: _resolvedAvatar,
-                      radius: 18,
-                      fallbackIcon: Icons.person_outline,
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : null,
       body: SafeArea(
         child: Stack(
           children: [
@@ -195,6 +176,12 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 _HomeContent(
                   name: name,
+                  header: _HomeHeader(
+                    avatarUrl: _resolvedAvatar,
+                    hasNotifications: _notifications.isNotEmpty,
+                    onNotifications: _openNotifications,
+                    onAvatar: _openEditProfile,
+                  ),
                   loader: widget.homeLoader,
                   cachedLoader: widget.cachedHomeLoader,
                 ),
@@ -268,9 +255,15 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeContent extends StatefulWidget {
-  const _HomeContent({required this.name, this.loader, this.cachedLoader});
+  const _HomeContent({
+    required this.name,
+    required this.header,
+    this.loader,
+    this.cachedLoader,
+  });
 
   final String name;
+  final Widget header;
   final HomeLoader? loader;
   final CachedAsyncLoader<HomeModel>? cachedLoader;
 
@@ -352,6 +345,7 @@ class _HomeContentState extends State<_HomeContent> {
       return ListView(
         padding: const EdgeInsets.fromLTRB(24, 14, 24, 120),
         children: [
+          widget.header,
           Text(
             _greetingFor(DateTime.now(), l10n),
             style: TextStyle(
@@ -387,6 +381,7 @@ class _HomeContentState extends State<_HomeContent> {
       onRefresh: _load,
       child: _HomeLoadedContent(
         name: widget.name,
+        header: widget.header,
         home: home,
         fromCache: _fromCache,
         savedAt: _savedAt,
@@ -401,6 +396,7 @@ class _HomeContentState extends State<_HomeContent> {
 class _HomeLoadedContent extends StatelessWidget {
   const _HomeLoadedContent({
     required this.name,
+    required this.header,
     required this.home,
     this.fromCache = false,
     this.savedAt,
@@ -410,6 +406,7 @@ class _HomeLoadedContent extends StatelessWidget {
   });
 
   final String name;
+  final Widget header;
   final HomeModel home;
   final bool fromCache;
   final DateTime? savedAt;
@@ -426,6 +423,7 @@ class _HomeLoadedContent extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(24, 14, 24, 120),
       children: [
+        header,
         if (fromCache || pendingWrites > 0) ...[
           FitSenseOfflineNotice(
             fromCache: fromCache,
@@ -805,12 +803,6 @@ _menuItems(BuildContext context) {
       color: const Color(0xFFDB2777),
     ),
     (
-      icon: Icons.notifications_outlined,
-      label: l10n.notifications,
-      builder: (_) => const NotificationsScreen(),
-      color: const Color(0xFFEA580C),
-    ),
-    (
       icon: Icons.settings_outlined,
       label: l10n.settings,
       builder: (_) => const SettingsScreen(),
@@ -992,6 +984,71 @@ class _HomeSearchResults extends StatelessWidget {
           ],
         ],
       ],
+    );
+  }
+}
+
+/// Brand header row at the top of the home tab. It lives inside the scroll
+/// view, so it scrolls away with the content instead of staying pinned.
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader({
+    required this.avatarUrl,
+    required this.hasNotifications,
+    required this.onNotifications,
+    required this.onAvatar,
+  });
+
+  final String? avatarUrl;
+  final bool hasNotifications;
+  final VoidCallback onNotifications;
+  final VoidCallback onAvatar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.appName,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.notifications,
+            onPressed: onNotifications,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.notifications_outlined),
+                if (hasNotifications)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.error,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: onAvatar,
+            child: ProfileAvatar(
+              avatarUrl: avatarUrl,
+              radius: 18,
+              fallbackIcon: Icons.person_outline,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
