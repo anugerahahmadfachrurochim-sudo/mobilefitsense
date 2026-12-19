@@ -10,7 +10,7 @@ void main() {
   test('getSummary parses backend health summary', () async {
     final api = HealthApi(
       client: MockClient((request) async {
-        expect(request.url.path, '/api/v1/health/summary');
+        expect(request.url.path, '/api/health/summary');
         expect(request.headers['Authorization'], 'Bearer test-token');
         return http.Response(
           jsonEncode({
@@ -42,7 +42,7 @@ void main() {
       final api = HealthApi(
         client: MockClient((request) async {
           expect(request.method, 'POST');
-          expect(request.url.path, '/api/v1/health/measurements');
+          expect(request.url.path, '/api/health/measurements');
           sentBody = jsonDecode(request.body) as Map<String, dynamic>;
           return http.Response(
             jsonEncode({

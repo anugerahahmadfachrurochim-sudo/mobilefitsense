@@ -58,12 +58,12 @@ void main() {
       tokenProvider: () async => 'token-1',
       client: MockClient((request) async {
         expect(request.headers['Authorization'], 'Bearer token-1');
-        expect(request.url.path, '/api/v1/ping');
+        expect(request.url.path, '/api/ping');
         return http.Response(jsonEncode({'status': 'ok'}), 200);
       }),
     );
 
-    final result = await client.getJson('/api/v1/ping');
+    final result = await client.getJson('/api/ping');
 
     expect(result['status'], 'ok');
   });
@@ -78,7 +78,7 @@ void main() {
     );
 
     expect(
-      () => client.getJson('/api/v1/private'),
+      () => client.getJson('/api/private'),
       throwsA(
         isA<ApiFailure>().having(
           (failure) => failure.statusCode,
@@ -100,7 +100,7 @@ void main() {
       }),
     );
 
-    await client.putJson('/api/v1/users/me', body: {'name': 'FitSense'});
+    await client.putJson('/api/users/me', body: {'name': 'FitSense'});
   });
 
   test('local storage persists typed values', () async {

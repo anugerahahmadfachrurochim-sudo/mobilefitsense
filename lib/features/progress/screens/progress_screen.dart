@@ -11,17 +11,20 @@ class ProgressScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 120),
       children: [
         Text(
           l10n.progressSummary,
-          style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w900),
+          style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: 6),
         Text(
           l10n.keepGoing,
-          style: TextStyle(color: scheme.onSurfaceVariant, height: 1.4),
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
+            fontSize: 15,
+            height: 1.4,
+          ),
         ),
         const SizedBox(height: 24),
         const Card(
@@ -50,7 +53,7 @@ class ProgressScreen extends StatelessWidget {
               children: [
                 Text(
                   l10n.thisWeek,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 20),
                 const Row(
@@ -114,7 +117,7 @@ class ProgressScreen extends StatelessWidget {
         Text(
           l10n.weeklyActivity,
           style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w800),
+              ?.copyWith(fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 12),
         Card(
@@ -183,7 +186,7 @@ class _SummaryCard extends StatelessWidget {
             Text(
               value,
               style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w900),
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             Text(label, style: TextStyle(color: scheme.onSurfaceVariant)),
           ],

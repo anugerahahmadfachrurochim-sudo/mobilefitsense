@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/utils/constants/app_sizes.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_card.dart';
+import 'package:mobile/common/widgets/pressable_glass.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
+import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/features/personalization/models/profile_completion.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
@@ -123,20 +125,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final profile = _profile ?? _profileFromAccount(account);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
         title: Text(l10n.profile),
-        actions: [
-          IconButton(
-            tooltip: l10n.editProfile,
-            onPressed: () => _openEditProfile(context, account),
-            icon: const Icon(Icons.edit_outlined),
-          ),
-        ],
       ),
       body: ListView(
-        padding: AppSizes.pagePadding,
+        padding: AppSizes.pagePadding.copyWith(bottom: 120),
         children: [
-          _ProfileHero(user: account, avatarUrl: _profile?.avatarUrl),
+          _ProfileHero(
+            user: account,
+            avatarUrl: _profile?.avatarUrl,
+            email: _profile?.email,
+          ),
           const SizedBox(height: AppSizes.small),
           OutlinedButton.icon(
             onPressed: () => _openEditProfile(context, account),
@@ -303,17 +304,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
 
 class _ProfileHero extends StatelessWidget {
-  const _ProfileHero({required this.user, this.avatarUrl});
+  const _ProfileHero({required this.user, this.avatarUrl, this.email});
 
   final User? user;
   final String? avatarUrl;
+  final String? email;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final resolvedAvatar = (avatarUrl ?? '').trim().isNotEmpty
         ? avatarUrl
-        : user?.photoURL;
+        : AccountIdentity.photoUrl(user);
+    final resolvedEmail = (email ?? '').trim().isNotEmpty
+        ? email!
+        : AccountIdentity.email(user);
     return Column(
       children: [
         ProfileAvatar(
@@ -323,14 +328,16 @@ class _ProfileHero extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          user?.displayName ?? l10n.appName,
+          AccountIdentity.displayName(user).isEmpty
+              ? l10n.appName
+              : AccountIdentity.displayName(user),
           style: Theme.of(context).textTheme.titleLarge
               ?.copyWith(fontWeight: FontWeight.w600),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 4),
         Text(
-          user?.email ?? l10n.noProfileData,
+          resolvedEmail.isEmpty ? l10n.noProfileData : resolvedEmail,
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -434,20 +441,23 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: destructive ? colors.error : null),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: destructive ? colors.error : null,
-            fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: PressableGlass(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(icon, color: destructive ? colors.error : null),
+          title: Text(
+            title,
+            style: TextStyle(
+              color: destructive ? colors.error : null,
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          subtitle: Text(subtitle),
+          trailing: onTap == null ? null : const Icon(Icons.chevron_right),
         ),
-        subtitle: Text(subtitle),
-        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
       ),
     );
   }

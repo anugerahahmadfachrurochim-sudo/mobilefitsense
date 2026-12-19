@@ -14,7 +14,7 @@ class InsightsRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<InsightFeedModel> getFeed() async {
-    final response = await apiClient.getJson('/api/v1/insights');
+    final response = await apiClient.getJson('/api/insights');
     await cacheWrite('insights', response);
     return InsightFeedModel.fromJson(response);
   }
@@ -22,7 +22,7 @@ class InsightsRepository extends OfflineAwareRepository {
   Future<CachedResult<InsightFeedModel>> getFeedCached() {
     return readThrough(
       resource: 'insights',
-      fetch: () => apiClient.getJson('/api/v1/insights'),
+      fetch: () => apiClient.getJson('/api/insights'),
       parse: InsightFeedModel.fromJson,
     );
   }

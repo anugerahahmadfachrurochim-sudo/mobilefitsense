@@ -15,7 +15,7 @@ class PersonalizationRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<ProfileDraft> getProfile() async {
-    final response = await apiClient.getJson('/api/v1/users/me');
+    final response = await apiClient.getJson('/api/users/me');
     await cacheWrite('profile', response);
     return ProfileDraft.fromJson(response);
   }
@@ -23,7 +23,7 @@ class PersonalizationRepository extends OfflineAwareRepository {
   Future<CachedResult<ProfileDraft>> getProfileCached() {
     return readThrough(
       resource: 'profile',
-      fetch: () => apiClient.getJson('/api/v1/users/me'),
+      fetch: () => apiClient.getJson('/api/users/me'),
       parse: ProfileDraft.fromJson,
     );
   }
@@ -33,7 +33,7 @@ class PersonalizationRepository extends OfflineAwareRepository {
     final body = profile.toJson();
     try {
       await apiClient.putJson(
-        '/api/v1/users/me',
+        '/api/users/me',
         body: body,
         idempotencyKey: idempotencyKey,
       );
@@ -42,7 +42,7 @@ class PersonalizationRepository extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'PUT',
-        path: '/api/v1/users/me',
+        path: '/api/users/me',
         body: body,
         idempotencyKey: idempotencyKey,
         failure: failure,

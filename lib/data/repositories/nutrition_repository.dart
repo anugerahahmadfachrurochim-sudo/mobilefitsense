@@ -32,7 +32,7 @@ class NutritionRepository extends OfflineAwareRepository {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('meal');
     try {
       final response = await apiClient.postJson(
-        '/api/v1/nutrition',
+        '/api/nutrition',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
       );
@@ -40,7 +40,7 @@ class NutritionRepository extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'POST',
-        path: '/api/v1/nutrition',
+        path: '/api/nutrition',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
         failure: failure,
@@ -54,7 +54,7 @@ class NutritionRepository extends OfflineAwareRepository {
 
   Future<Map<String, dynamic>> _fetch(DateTime? date) {
     return apiClient.getJson(
-      '/api/v1/nutrition',
+      '/api/nutrition',
       queryParameters: {'date': _dateKey(date)},
     );
   }

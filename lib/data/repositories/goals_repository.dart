@@ -15,7 +15,7 @@ class GoalsRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<FitnessGoals> getGoals() async {
-    final response = await apiClient.getJson('/api/v1/goals');
+    final response = await apiClient.getJson('/api/goals');
     await cacheWrite('goals', response);
     return FitnessGoals.fromJson(response);
   }
@@ -23,7 +23,7 @@ class GoalsRepository extends OfflineAwareRepository {
   Future<CachedResult<FitnessGoals>> getGoalsCached() {
     return readThrough(
       resource: 'goals',
-      fetch: () => apiClient.getJson('/api/v1/goals'),
+      fetch: () => apiClient.getJson('/api/goals'),
       parse: FitnessGoals.fromJson,
     );
   }
@@ -33,7 +33,7 @@ class GoalsRepository extends OfflineAwareRepository {
     final body = goals.toJson();
     try {
       await apiClient.putJson(
-        '/api/v1/goals',
+        '/api/goals',
         body: body,
         idempotencyKey: idempotencyKey,
       );
@@ -42,7 +42,7 @@ class GoalsRepository extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'PUT',
-        path: '/api/v1/goals',
+        path: '/api/goals',
         body: body,
         idempotencyKey: idempotencyKey,
         failure: failure,

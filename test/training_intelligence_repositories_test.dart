@@ -74,7 +74,7 @@ void main() {
     );
     expect(entry.name, 'Oatmeal');
     expect(captured['method'], 'POST');
-    expect(captured['path'], '/api/v1/nutrition');
+    expect(captured['path'], '/api/nutrition');
     expect(captured['idempotency'], isNotEmpty);
   });
 
@@ -103,7 +103,7 @@ void main() {
 
     final created = await repository.add(const BodyMetricInput(weightKg: 69));
     expect(created.weightKg, 69);
-    expect(captured['path'], '/api/v1/body-metrics');
+    expect(captured['path'], '/api/body-metrics');
   });
 
   test('goals repository saves through PUT', () async {
@@ -117,7 +117,7 @@ void main() {
       const FitnessGoals(dailyCalorieTarget: 2200),
     );
     expect(captured['method'], 'PUT');
-    expect(captured['path'], '/api/v1/goals');
+    expect(captured['path'], '/api/goals');
     final body = jsonDecode(captured['body']!) as Map<String, dynamic>;
     expect(body['dailyCalorieTarget'], 2200);
   });

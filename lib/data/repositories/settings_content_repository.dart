@@ -18,7 +18,7 @@ class SettingsContentRepository extends OfflineAwareRepository {
     required String locale,
   }) async {
     final response = await apiClient.getJson(
-      '/api/v1/content/settings',
+      '/api/content/settings',
       queryParameters: {'page': page, 'locale': locale},
     );
     final content = SettingsContentPage.fromJson(response);
@@ -35,7 +35,7 @@ class SettingsContentRepository extends OfflineAwareRepository {
     return readThrough(
       resource: _resource(page, locale),
       fetch: () => apiClient.getJson(
-        '/api/v1/content/settings',
+        '/api/content/settings',
         queryParameters: {'page': page, 'locale': locale},
       ),
       parse: SettingsContentPage.fromJson,

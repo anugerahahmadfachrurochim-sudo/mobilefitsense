@@ -20,7 +20,7 @@ Future<void> showFitSenseLanguagePicker(BuildContext context) async {
               Text(
                 l10n.language,
                 style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
               RadioGroup<Locale>(

@@ -1,4 +1,4 @@
-connectorId: default
+connectorId: example
 generate:
   dartSdk:
     - outputDir: ..\..\lib\dataconnect_generated

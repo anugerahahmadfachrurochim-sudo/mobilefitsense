@@ -82,11 +82,11 @@ List<SettingsContentItem> privacyFallback(bool en) {
       type: 'action',
       title: en ? 'Export data' : 'Ekspor data',
       subtitle: en
-          ? 'Request a copy of stored account data.'
-          : 'Minta salinan data akun yang tersimpan.',
+          ? 'Download a copy of your stored data.'
+          : 'Unduh salinan data yang tersimpan.',
       body: en
-          ? 'Contact support from your account email and never send passwords or tokens.'
-          : 'Hubungi dukungan dari email akun dan jangan pernah mengirim password atau token.',
+          ? 'Profile, activity, health, nutrition, and preference data are bundled into one JSON file you can save or share.'
+          : 'Data profil, aktivitas, kesehatan, nutrisi, dan preferensi digabung jadi satu file JSON yang bisa kamu simpan atau bagikan.',
       order: 50,
     ),
     fallbackItem(

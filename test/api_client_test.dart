@@ -131,7 +131,7 @@ void main() {
       }),
     );
 
-    final failure = await _captureFailure(() => client.getJson('/api/v1/home'));
+    final failure = await _captureFailure(() => client.getJson('/api/home'));
 
     expect(failure.isUnauthorized, isTrue);
     expect(failure.code, 'UNAUTHENTICATED');

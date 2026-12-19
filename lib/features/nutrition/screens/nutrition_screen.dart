@@ -171,7 +171,7 @@ class _TotalsCard extends StatelessWidget {
             Text(
               l10n.todayTotals,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 14),
@@ -232,7 +232,7 @@ class _Total extends StatelessWidget {
             TextSpan(
               text: value,
               style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w900,
+                fontWeight: FontWeight.w600,
               ),
               children: [
                 TextSpan(text: ' $unit', style: theme.textTheme.labelSmall),

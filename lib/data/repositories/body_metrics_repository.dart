@@ -15,7 +15,7 @@ class BodyMetricsRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<List<BodyMetric>> list() async {
-    final response = await apiClient.getJson('/api/v1/body-metrics');
+    final response = await apiClient.getJson('/api/body-metrics');
     await cacheWrite('body_metrics', response);
     return _parse(response);
   }
@@ -23,7 +23,7 @@ class BodyMetricsRepository extends OfflineAwareRepository {
   Future<CachedResult<List<BodyMetric>>> listCached() {
     return readThrough(
       resource: 'body_metrics',
-      fetch: () => apiClient.getJson('/api/v1/body-metrics'),
+      fetch: () => apiClient.getJson('/api/body-metrics'),
       parse: _parse,
     );
   }
@@ -32,7 +32,7 @@ class BodyMetricsRepository extends OfflineAwareRepository {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('body');
     try {
       final response = await apiClient.postJson(
-        '/api/v1/body-metrics',
+        '/api/body-metrics',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
       );
@@ -40,7 +40,7 @@ class BodyMetricsRepository extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'POST',
-        path: '/api/v1/body-metrics',
+        path: '/api/body-metrics',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
         failure: failure,

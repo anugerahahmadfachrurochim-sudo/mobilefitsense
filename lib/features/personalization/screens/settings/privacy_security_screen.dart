@@ -1,12 +1,17 @@
+import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../bindings/app_bindings.dart';
 import '../../../../common/widgets/app_card.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../services/data_export_service.dart';
 import 'settings_content_widgets.dart';
 
 typedef DeleteAccountAction = Future<void> Function();
@@ -29,6 +34,122 @@ class PrivacySecurityScreen extends StatefulWidget {
 
 class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
   bool _deleting = false;
+  bool _exporting = false;
+
+  /// Builds the full data bundle and hands it to the system share sheet as a
+  /// JSON file. Falls back to a copyable dialog when sharing is unavailable.
+  Future<void> _exportData() async {
+    if (_exporting) return;
+    final l10n = AppLocalizations.of(context);
+    final bindings = AppBindingsScope.maybeOf(context);
+    if (bindings == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.settingsExportFailed)));
+      return;
+    }
+
+    setState(() => _exporting = true);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        content: Row(
+          children: [
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            const SizedBox(width: 16),
+            Expanded(child: Text(l10n.settingsExportPreparing)),
+          ],
+        ),
+      ),
+    );
+
+    String? json;
+    try {
+      final service = DataExportService(
+        bindings: bindings,
+        user: widget.user ?? FirebaseAuth.instance.currentUser,
+      );
+      final bundle = await service.collect();
+      json = const JsonEncoder.withIndent('  ').convert(bundle);
+    } catch (_) {
+      json = null;
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    setState(() => _exporting = false);
+    if (json == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.settingsExportFailed)));
+      return;
+    }
+
+    final now = DateTime.now();
+    final name =
+        'fitsense-export-${now.year}${_two(now.month)}${_two(now.day)}'
+        '-${_two(now.hour)}${_two(now.minute)}.json';
+    final box = context.findRenderObject() as RenderBox?;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [
+            XFile.fromData(
+              utf8.encode(json),
+              mimeType: 'application/json',
+              name: name,
+            ),
+          ],
+          fileNameOverrides: [name],
+          subject: l10n.settingsExportSubject,
+          sharePositionOrigin: box == null
+              ? null
+              : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      await _showExportFallback(json);
+    }
+  }
+
+  Future<void> _showExportFallback(String json) {
+    final l10n = AppLocalizations.of(context);
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.settingsExportData),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: SelectableText(json, style: const TextStyle(fontSize: 11)),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              await Clipboard.setData(ClipboardData(text: json));
+              if (!dialogContext.mounted) return;
+              Navigator.pop(dialogContext);
+              messenger.showSnackBar(
+                SnackBar(content: Text(l10n.settingsExportCopied)),
+              );
+            },
+            child: Text(l10n.settingsExportCopy),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _two(int value) => value.toString().padLeft(2, '0');
 
   Future<void> _deleteAccount() async {
     final l10n = AppLocalizations.of(context);
@@ -151,7 +272,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                 _PrivacyActionCard(
                   item: export,
                   icon: Icons.download_outlined,
-                  onTap: () => _showDocument(context, export),
+                  onTap: _exporting ? null : _exportData,
                 ),
                 const SizedBox(height: AppSizes.small),
                 AppCard(
@@ -228,7 +349,7 @@ class _PrivacyActionCard extends StatelessWidget {
 
   final SettingsContentItem item;
   final IconData icon;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

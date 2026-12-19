@@ -22,7 +22,7 @@ Future<void> showFitSenseThemePicker(BuildContext context) async {
               Text(
                 l10n.appearance,
                 style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 6),
               Text(

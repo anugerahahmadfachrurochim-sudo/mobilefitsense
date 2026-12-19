@@ -17,29 +17,17 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -53,11 +41,56 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyAx0xtyI_1kEHCZLLkNyRUH0UTu0TsC8k4',
-    appId: '1:866909440245:android:23730da523aa4e1c2addbc',
-    messagingSenderId: '866909440245',
-    projectId: 'fitsense-f48dc',
-    databaseURL: 'https://fitsense-f48dc-default-rtdb.firebaseio.com',
-    storageBucket: 'fitsense-f48dc.firebasestorage.app',
+    apiKey: 'AIzaSyBYaUuQlwpfhiND-F5S4N2d9keonFn0S6g',
+    appId: '1:618514459263:android:912cad647a031b17892d4a',
+    messagingSenderId: '618514459263',
+    projectId: 'fitsense-f94a6',
+    databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
+    storageBucket: 'fitsense-f94a6.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDfRBOkDhRwPMuIkii6EATbvGZjb37R048',
+    appId: '1:618514459263:web:868b3c21d2d1d091892d4a',
+    messagingSenderId: '618514459263',
+    projectId: 'fitsense-f94a6',
+    authDomain: 'fitsense-f94a6.firebaseapp.com',
+    databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
+    storageBucket: 'fitsense-f94a6.firebasestorage.app',
+    measurementId: 'G-T97BE957L1',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyAAePae8J_6xcNuP9Zt-4IlZJGql5yv_Uk',
+    appId: '1:618514459263:ios:e0c47607a748f6c9892d4a',
+    messagingSenderId: '618514459263',
+    projectId: 'fitsense-f94a6',
+    databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
+    storageBucket: 'fitsense-f94a6.firebasestorage.app',
+    androidClientId: '618514459263-3chfe0gm4mcpl0b31v4u06il31cauooi.apps.googleusercontent.com',
+    iosClientId: '618514459263-5icospahloa921var5g49lqeerhrrpou.apps.googleusercontent.com',
+    iosBundleId: 'com.anugerahahmadfachrurochim.mobile.mobile',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyAAePae8J_6xcNuP9Zt-4IlZJGql5yv_Uk',
+    appId: '1:618514459263:ios:e0c47607a748f6c9892d4a',
+    messagingSenderId: '618514459263',
+    projectId: 'fitsense-f94a6',
+    databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
+    storageBucket: 'fitsense-f94a6.firebasestorage.app',
+    androidClientId: '618514459263-3chfe0gm4mcpl0b31v4u06il31cauooi.apps.googleusercontent.com',
+    iosClientId: '618514459263-5icospahloa921var5g49lqeerhrrpou.apps.googleusercontent.com',
+    iosBundleId: 'com.anugerahahmadfachrurochim.mobile.mobile',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyDfRBOkDhRwPMuIkii6EATbvGZjb37R048',
+    appId: '1:618514459263:web:b432e3a08d2b0f9b892d4a',
+    messagingSenderId: '618514459263',
+    projectId: 'fitsense-f94a6',
+    authDomain: 'fitsense-f94a6.firebaseapp.com',
+    databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
+    storageBucket: 'fitsense-f94a6.firebasestorage.app',
+    measurementId: 'G-TC538FVKM8',
   );
 }

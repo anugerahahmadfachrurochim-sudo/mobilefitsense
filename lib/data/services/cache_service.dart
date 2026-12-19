@@ -77,6 +77,35 @@ class CacheService {
     );
   }
 
+  /// Every cached resource for one user, with its raw server payload.
+  ///
+  /// Used by the data export so nothing stored on the device is left out,
+  /// even resources whose typed models are not JSON-serialisable.
+  Future<Map<String, Map<String, dynamic>>> readAll({
+    required String uid,
+  }) async {
+    final storage = await _storageInstance();
+    final prefix = 'fitsense_cache_${Uri.encodeComponent(uid)}_';
+    final result = <String, Map<String, dynamic>>{};
+    for (final key in storage.getKeys()) {
+      if (!key.startsWith(prefix)) continue;
+      final raw = storage.getString(key);
+      if (raw == null || raw.isEmpty) continue;
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map && decoded['data'] is Map) {
+          result[Uri.decodeComponent(key.substring(prefix.length))] = {
+            'savedAt': decoded['savedAt'],
+            'data': decoded['data'],
+          };
+        }
+      } on FormatException {
+        // Skip corrupted entries; one bad key must not fail the export.
+      }
+    }
+    return result;
+  }
+
   Future<void> remove({required String uid, required String resource}) async {
     final storage = await _storageInstance();
     await storage.remove(_key(uid, resource));

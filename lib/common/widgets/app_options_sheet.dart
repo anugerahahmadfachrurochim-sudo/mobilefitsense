@@ -93,7 +93,7 @@ class _SearchableOptionsSheetState<T>
               child: Text(
                 widget.title,
                 style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(height: 14),

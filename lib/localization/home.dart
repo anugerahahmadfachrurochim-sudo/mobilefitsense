@@ -4,6 +4,10 @@ part of 'app_localizations.dart';
 
 const Map<String, String> homeId = {
   'home.good_morning': 'Selamat pagi,',
+  'home.good_afternoon': 'Selamat siang,',
+  'home.good_evening': 'Selamat sore,',
+  'home.good_night': 'Selamat malam,',
+  'home.workouts_title': 'Latihan',
   'home.today': 'Hari ini',
   'home.snapshot': 'Ringkasan hari ini',
   'home.small_steps': 'Langkah kecil,\nmomentum besar.',
@@ -21,6 +25,10 @@ const Map<String, String> homeId = {
 
 const Map<String, String> homeEn = {
   'home.good_morning': 'Good morning,',
+  'home.good_afternoon': 'Good afternoon,',
+  'home.good_evening': 'Good evening,',
+  'home.good_night': 'Good night,',
+  'home.workouts_title': 'Workouts',
   'home.today': 'Today',
   'home.snapshot': 'Today’s snapshot',
   'home.small_steps': 'Small steps,\nbig momentum.',
@@ -38,6 +46,10 @@ const Map<String, String> homeEn = {
 
 extension HomeText on AppLocalizations {
   String get goodMorning => _text('home.good_morning', homeId, homeEn);
+  String get goodAfternoon => _text('home.good_afternoon', homeId, homeEn);
+  String get goodEvening => _text('home.good_evening', homeId, homeEn);
+  String get goodNight => _text('home.good_night', homeId, homeEn);
+  String get workoutsTitle => _text('home.workouts_title', homeId, homeEn);
   String get today => _text('home.today', homeId, homeEn);
   String get snapshot => _text('home.snapshot', homeId, homeEn);
   String get smallSteps => _text('home.small_steps', homeId, homeEn);

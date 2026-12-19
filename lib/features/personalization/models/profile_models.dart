@@ -4,6 +4,7 @@ typedef ProfileLoader = Future<ProfileDraft> Function();
 
 class ProfileDraft {
   const ProfileDraft({
+    this.email = '',
     this.firstName = '',
     this.middleName = '',
     this.lastName = '',
@@ -15,8 +16,7 @@ class ProfileDraft {
     this.weightKg,
     this.activityLevel = '',
     this.goal = '',
-    this.locale = 'id',
-    this.units = 'metric',
+    this.locale = 'en',
     this.bio = '',
     this.avatarUrl = '',
   });
@@ -33,12 +33,13 @@ class ProfileDraft {
   final String activityLevel;
   final String goal;
   final String locale;
-  final String units;
   final String bio;
   final String avatarUrl;
+  final String email;
 
   factory ProfileDraft.fromJson(Map<String, dynamic> json) {
     return ProfileDraft(
+      email: json['email'] as String? ?? '',
       firstName: json['firstName'] as String? ?? '',
       middleName: json['middleName'] as String? ?? '',
       lastName: json['lastName'] as String? ?? '',
@@ -50,14 +51,14 @@ class ProfileDraft {
       weightKg: (json['weightKg'] as num?)?.toDouble(),
       activityLevel: json['activityLevel'] as String? ?? '',
       goal: json['goal'] as String? ?? '',
-      locale: json['locale'] as String? ?? 'id',
-      units: json['units'] as String? ?? 'metric',
+      locale: json['locale'] as String? ?? 'en',
       bio: json['bio'] as String? ?? '',
       avatarUrl: json['avatarUrl'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() => {
+    'email': email,
     'firstName': firstName,
     'middleName': middleName,
     'lastName': lastName,
@@ -70,7 +71,6 @@ class ProfileDraft {
     'activityLevel': activityLevel,
     'goal': goal,
     'locale': locale,
-    'units': units,
     'bio': bio,
     'avatarUrl': avatarUrl,
   };

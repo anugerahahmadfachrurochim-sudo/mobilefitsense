@@ -7,9 +7,6 @@ const Map<String, String> profileId = {
   'profile.language': 'Bahasa',
   'profile.english': 'English',
   'profile.indonesian': 'Bahasa Indonesia',
-  'profile.units': 'Satuan',
-  'profile.metric': 'Metric',
-  'profile.imperial': 'Imperial',
   'profile.complete_profile': 'Lengkapi profil',
   'profile.tell_us_about_you': 'Ceritakan tentangmu',
   'profile.subtitle':
@@ -60,9 +57,6 @@ const Map<String, String> profileEn = {
   'profile.language': 'Language',
   'profile.english': 'English',
   'profile.indonesian': 'Bahasa Indonesia',
-  'profile.units': 'Units',
-  'profile.metric': 'Metric',
-  'profile.imperial': 'Imperial',
   'profile.complete_profile': 'Complete profile',
   'profile.tell_us_about_you': 'Tell us about you',
   'profile.subtitle':
@@ -114,9 +108,6 @@ extension ProfileText on AppLocalizations {
   String get language => _text('profile.language', profileId, profileEn);
   String get english => _text('profile.english', profileId, profileEn);
   String get indonesian => _text('profile.indonesian', profileId, profileEn);
-  String get units => _text('profile.units', profileId, profileEn);
-  String get metric => _text('profile.metric', profileId, profileEn);
-  String get imperial => _text('profile.imperial', profileId, profileEn);
   String get completeProfile =>
       _text('profile.complete_profile', profileId, profileEn);
   String get tellUsAboutYou =>

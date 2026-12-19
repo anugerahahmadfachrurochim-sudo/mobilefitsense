@@ -33,8 +33,13 @@ const Map<String, String> settingsId = {
   'settings.terms': 'Syarat & ketentuan',
   'settings.terms_body': 'FitSense adalah alat bantu kebugaran dan skrining edukatif. Aplikasi tidak menggantikan tenaga kesehatan profesional. Gunakan sesuai kemampuan Anda dan hentikan aktivitas bila merasa nyeri atau sakit.',
   'settings.export_data': 'Ekspor data',
-  'settings.export_data_subtitle': 'Minta salinan data akun Anda.',
-  'settings.export_data_body': 'Permintaan ekspor akan diproses lewat dukungan. Hubungi support@fitsense.app dari email akun Anda.',
+  'settings.export_data_subtitle': 'Unduh salinan data akunmu sebagai file.',
+  'settings.export_data_body': 'Data profil, aktivitas, kesehatan, nutrisi, dan preferensi diekspor sebagai satu file JSON.',
+  'settings.export_preparing': 'Menyiapkan salinan data…',
+  'settings.export_failed': 'Ekspor gagal. Periksa koneksi lalu coba lagi.',
+  'settings.export_copy': 'Salin JSON',
+  'settings.export_copied': 'JSON disalin ke clipboard.',
+  'settings.export_subject': 'Data FitSense saya',
   'settings.delete_account': 'Hapus akun',
   'settings.delete_account_subtitle':
       'Hapus akun dan data terkait secara permanen.',
@@ -50,6 +55,17 @@ const Map<String, String> settingsId = {
   'settings.about_body': 'FitSense membantu Anda berolahraga, memantau tanda vital, dan memahami data tubuh dengan penjelasan yang jelas.',
   'settings.notification_preference':
       'Preferensi notifikasi disimpan di perangkat ini.',
+  'settings.notifications_empty': 'Belum ada notifikasi',
+  'settings.notifications_empty_message':
+      'Notifikasi baru akan muncul di sini.',
+  'settings.notifications_mark_all_read': 'Tandai semua dibaca',
+  'settings.notifications_detail': 'Detail notifikasi',
+  'settings.notifications_delete': 'Hapus notifikasi',
+  'settings.notifications_open': 'Buka halaman terkait',
+  'settings.notifications_unavailable': 'Halaman tujuan tidak tersedia.',
+  'settings.notifications_read': 'Sudah dibaca',
+  'settings.notifications_unread': 'Belum dibaca',
+  'settings.notifications_deleted': 'Notifikasi dihapus.',
 };
 
 const Map<String, String> settingsEn = {
@@ -83,8 +99,15 @@ const Map<String, String> settingsEn = {
   'settings.terms': 'Terms of service',
   'settings.terms_body': 'FitSense is a fitness and educational screening aid. It does not replace professional healthcare. Use it within your ability and stop exercising if you feel pain or unwell.',
   'settings.export_data': 'Export data',
-  'settings.export_data_subtitle': 'Request a copy of your account data.',
-  'settings.export_data_body': 'Export requests are handled through support. Contact support@fitsense.app from your account email.',
+  'settings.export_data_subtitle':
+      'Download a copy of your account data as a file.',
+  'settings.export_data_body': 'Profile, activity, health, nutrition, and preference data are exported as one JSON file.',
+  'settings.export_preparing': 'Preparing your data…',
+  'settings.export_failed':
+      'Export failed. Check your connection and try again.',
+  'settings.export_copy': 'Copy JSON',
+  'settings.export_copied': 'JSON copied to clipboard.',
+  'settings.export_subject': 'My FitSense data',
   'settings.delete_account': 'Delete account',
   'settings.delete_account_subtitle':
       'Permanently remove your account and related data.',
@@ -101,6 +124,17 @@ const Map<String, String> settingsEn = {
   'settings.about_body': 'FitSense helps you exercise, track vital signs, and understand your body data with clear explanations.',
   'settings.notification_preference':
       'Notification preferences are saved on this device.',
+  'settings.notifications_empty': 'No notifications yet',
+  'settings.notifications_empty_message': 'New notifications will appear here.',
+  'settings.notifications_mark_all_read': 'Mark all as read',
+  'settings.notifications_detail': 'Notification detail',
+  'settings.notifications_delete': 'Delete notification',
+  'settings.notifications_open': 'Open related page',
+  'settings.notifications_unavailable':
+      'The destination page is not available.',
+  'settings.notifications_read': 'Read',
+  'settings.notifications_unread': 'Unread',
+  'settings.notifications_deleted': 'Notification deleted.',
 };
 
 extension SettingsText on AppLocalizations {
@@ -161,6 +195,16 @@ extension SettingsText on AppLocalizations {
       _text('settings.export_data_subtitle', settingsId, settingsEn);
   String get settingsExportDataBody =>
       _text('settings.export_data_body', settingsId, settingsEn);
+  String get settingsExportPreparing =>
+      _text('settings.export_preparing', settingsId, settingsEn);
+  String get settingsExportFailed =>
+      _text('settings.export_failed', settingsId, settingsEn);
+  String get settingsExportCopy =>
+      _text('settings.export_copy', settingsId, settingsEn);
+  String get settingsExportCopied =>
+      _text('settings.export_copied', settingsId, settingsEn);
+  String get settingsExportSubject =>
+      _text('settings.export_subject', settingsId, settingsEn);
   String get settingsDeleteAccount =>
       _text('settings.delete_account', settingsId, settingsEn);
   String get settingsDeleteAccountSubtitle =>
@@ -185,4 +229,24 @@ extension SettingsText on AppLocalizations {
       _text('settings.about_body', settingsId, settingsEn);
   String get settingsNotificationPreference =>
       _text('settings.notification_preference', settingsId, settingsEn);
+  String get notificationsEmpty =>
+      _text('settings.notifications_empty', settingsId, settingsEn);
+  String get notificationsEmptyMessage =>
+      _text('settings.notifications_empty_message', settingsId, settingsEn);
+  String get notificationsMarkAllRead =>
+      _text('settings.notifications_mark_all_read', settingsId, settingsEn);
+  String get notificationsDetail =>
+      _text('settings.notifications_detail', settingsId, settingsEn);
+  String get notificationsDelete =>
+      _text('settings.notifications_delete', settingsId, settingsEn);
+  String get notificationsOpen =>
+      _text('settings.notifications_open', settingsId, settingsEn);
+  String get notificationsUnavailable =>
+      _text('settings.notifications_unavailable', settingsId, settingsEn);
+  String get notificationsRead =>
+      _text('settings.notifications_read', settingsId, settingsEn);
+  String get notificationsUnread =>
+      _text('settings.notifications_unread', settingsId, settingsEn);
+  String get notificationsDeleted =>
+      _text('settings.notifications_deleted', settingsId, settingsEn);
 }

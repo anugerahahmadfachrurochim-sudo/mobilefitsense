@@ -1,13 +1,13 @@
 specVersion: "v1"
-serviceId: "mobile-1"
+serviceId: "fitsense-f94a6-service"
 location: "us-east4"
 schemas:
   - source: "./schema"
     datasource:
       postgresql:
-        database: "fitsense-f48dc-3-database"
+        database: "fitsense-f94a6-database"
         cloudSql:
-          instanceId: "fitsense-f48dc-instance"
+          instanceId: "fitsense-f94a6-instance"
           # schemaValidation: "STRICT"     # STRICT mode makes Postgres schema match Data Connect exactly.
           # schemaValidation: "COMPATIBLE" # COMPATIBLE mode makes Postgres schema compatible with Data Connect.
 connectorDirs: ["./example"]

@@ -1,6 +1,7 @@
 import 'settings_content_account_fallback.dart';
 import 'settings_content_health_fallback.dart';
 import 'settings_content_help_fallback.dart';
+import 'settings_content_licenses_fallback.dart';
 import 'settings_content_notifications_fallback.dart';
 import 'settings_content_privacy_fallback.dart';
 import 'settings_content_profile_fallback.dart';
@@ -21,6 +22,7 @@ class SettingsContentFallback {
       'health' => healthFallback(english),
       'privacy' => privacyFallback(english),
       'help' => helpFallback(english),
+      'licenses' => licensesFallback(english),
       _ => <SettingsContentItem>[],
     };
     return SettingsContentPage(

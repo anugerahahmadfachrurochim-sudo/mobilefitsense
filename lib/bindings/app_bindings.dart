@@ -10,6 +10,7 @@ import '../data/repositories/health_intelligence_repository.dart';
 import '../data/repositories/home_repository.dart';
 import '../data/repositories/insights_repository.dart';
 import '../data/repositories/nutrition_repository.dart';
+import '../data/repositories/notification_repository.dart';
 import '../data/repositories/personalization_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/repository_support.dart';
@@ -163,6 +164,9 @@ class AppBindings {
     syncService: syncService,
     uidProvider: uidProvider,
   );
+
+  NotificationRepository get notificationRepository =>
+      NotificationRepository(apiClient: apiClient);
 
   BodyMetricsRepository get bodyMetricsRepository => BodyMetricsRepository(
     apiClient: apiClient,

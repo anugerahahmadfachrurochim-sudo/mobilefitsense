@@ -1,7 +1,7 @@
 import 'app_text_item.dart';
 import 'app_text_json.dart';
 
-/// The bilingual UI catalog returned by `GET /api/v1/content/text`.
+/// The bilingual UI catalog returned by `GET /api/content/text`.
 class AppTextBundle {
   const AppTextBundle({
     this.version = 'app-text-v1',

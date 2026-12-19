@@ -25,7 +25,7 @@ void main() {
     await sync.enqueue(
       uid: 'user-1',
       operation: 'PUT',
-      path: '/api/v1/users/me',
+      path: '/api/users/me',
       body: const {'displayName': 'Queued'},
       idempotencyKey: 'profile-1',
     );

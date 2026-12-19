@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../bindings/app_bindings.dart';
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/pressable_glass.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../data/repositories/settings_content_repository.dart';
 import '../../../../localization/app_localizations.dart';
@@ -137,64 +138,61 @@ class SettingsContentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final accent = destructive ? colors.error : colors.primary;
-    return AppCard(
+    return PressableGlass(
       padding: EdgeInsets.zero,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, color: accent, size: emphasized ? 28 : 22),
-                    const SizedBox(width: 12),
-                  ],
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: emphasized
-                            ? FontWeight.w800
-                            : FontWeight.w700,
-                        color: destructive ? accent : null,
-                      ),
-                    ),
-                  ),
-                  if (onTap != null)
-                    Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: accent, size: emphasized ? 28 : 22),
+                  const SizedBox(width: 12),
                 ],
-              ),
-              if (item.subtitle != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  item.subtitle!,
-                  style: TextStyle(color: colors.onSurfaceVariant),
-                ),
-              ],
-              if (item.body != null) ...[
-                const SizedBox(height: 12),
-                Text(item.body!, style: const TextStyle(height: 1.45)),
-              ],
-              if (item.points.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                for (var index = 0; index < item.points.length; index++)
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: index == 0 ? 0 : AppSizes.small,
-                    ),
-                    child: _NumberedPoint(
-                      number: index + 1,
-                      point: item.points[index],
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: emphasized
+                          ? FontWeight.w600
+                          : FontWeight.w600,
+                      color: destructive ? accent : null,
                     ),
                   ),
+                ),
+                if (onTap != null)
+                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
               ],
+            ),
+            if (item.subtitle != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                item.subtitle!,
+                style: TextStyle(color: colors.onSurfaceVariant),
+              ),
             ],
-          ),
+            if (item.body != null) ...[
+              const SizedBox(height: 12),
+              Text(item.body!, style: const TextStyle(height: 1.45)),
+            ],
+            if (item.points.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              for (var index = 0; index < item.points.length; index++)
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: index == 0 ? 0 : AppSizes.small,
+                  ),
+                  child: _NumberedPoint(
+                    number: index + 1,
+                    point: item.points[index],
+                  ),
+                ),
+            ],
+          ],
         ),
       ),
     );
@@ -253,7 +251,7 @@ class _NumberedPoint extends StatelessWidget {
             style: TextStyle(
               color: colors.onPrimaryContainer,
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -264,7 +262,7 @@ class _NumberedPoint extends StatelessWidget {
             children: [
               Text(
                 point.title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               if (point.body.isNotEmpty) ...[
                 const SizedBox(height: 2),

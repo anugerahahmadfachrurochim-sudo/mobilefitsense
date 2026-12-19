@@ -12,6 +12,6 @@ void main() {
     expect(find.text('Move smarter. Feel stronger.'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1400));
     await tester.pump();
-    expect(find.textContaining('Fitness yang'), findsOneWidget);
+    expect(find.textContaining('FitSense that'), findsOneWidget);
   });
 }

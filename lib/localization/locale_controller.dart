@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 Locale localeFromLanguageCode(String? code) =>
-    code == 'en' ? const Locale('en') : const Locale('id');
+    code == 'id' ? const Locale('id') : const Locale('en');
 
 class LocaleController extends ChangeNotifier {
-  LocaleController({Locale initialLocale = const Locale('id'), this.persist})
+  LocaleController({Locale initialLocale = const Locale('en'), this.persist})
     : _locale = initialLocale;
 
   Locale _locale;

@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/pressable_glass.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import 'settings_content_widgets.dart';
+import 'licenses_screen.dart';
 
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key, this.contentLoader});
@@ -80,10 +82,10 @@ class HelpAboutScreen extends StatelessWidget {
                 _HelpActionCard(
                   item: licenses,
                   icon: Icons.workspace_premium_outlined,
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: AppLocalizations.of(context).appName,
-                    applicationVersion: _appVersion,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LicensesScreen(),
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSizes.small),
@@ -94,7 +96,8 @@ class HelpAboutScreen extends StatelessWidget {
                     context: context,
                     applicationName: AppLocalizations.of(context).appName,
                     applicationVersion: _appVersion,
-                    applicationLegalese: '© FitSense',
+                    applicationLegalese:
+                        '© 2026 FitSense. All rights reserved.',
                     children: [
                       Text(
                         [
@@ -180,7 +183,7 @@ class _HelpActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return PressableGlass(
       padding: EdgeInsets.zero,
       child: ListTile(
         leading: Icon(icon),

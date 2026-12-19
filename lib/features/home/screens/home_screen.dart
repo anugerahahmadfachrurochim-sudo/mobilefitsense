@@ -11,6 +11,8 @@ import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
 import 'package:mobile/features/personalization/screens/profile_screen.dart';
+import 'package:mobile/features/personalization/screens/edit_profile/edit_profile_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/settings_screen.dart';
 import 'package:mobile/features/progress/screens/progress_screen.dart';
 import 'package:mobile/features/workout/screens/workout_screen.dart';
 import 'package:mobile/features/activity/screens/activity_screen.dart';
@@ -30,8 +32,26 @@ import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
 import 'package:mobile/common/widgets/offline_notice.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
+import 'package:mobile/common/widgets/progress_ring.dart';
+import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
+import 'package:mobile/data/models/account_identity.dart';
+import 'package:mobile/utils/formatters/app_formatters.dart';
+import 'package:mobile/data/repositories/notification_repository.dart';
+import 'package:mobile/features/notifications/models/app_notification.dart';
+import 'package:mobile/features/notifications/screens/notification_detail_screen.dart';
+import 'package:mobile/features/notifications/screens/notifications_screen.dart';
+import 'package:mobile/common/widgets/notification_banner.dart';
 
 typedef HomeLoader = Future<HomeModel> Function();
+
+/// Time-of-day greeting: pagi 04-11, siang 11-15, sore 15-18, malam 18-04.
+String _greetingFor(DateTime time, AppLocalizations l10n) {
+  final hour = time.hour;
+  if (hour >= 4 && hour < 11) return l10n.goodMorning;
+  if (hour >= 11 && hour < 15) return l10n.goodAfternoon;
+  if (hour >= 15 && hour < 18) return l10n.goodEvening;
+  return l10n.goodNight;
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -57,85 +77,147 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   String? _avatarUrl;
   bool _profileLoadStarted = false;
+  List<AppNotification> _notifications = const [];
+  bool _notificationsLoadStarted = false;
+  bool _bannerDismissed = false;
+
+  String? get _resolvedAvatar => (_avatarUrl ?? '').trim().isNotEmpty
+      ? _avatarUrl
+      : AccountIdentity.photoUrl(widget.user);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_profileLoadStarted) return;
-    _profileLoadStarted = true;
+    if (!_profileLoadStarted) {
+      _profileLoadStarted = true;
+      final service = AppBindingsScope.maybeOf(context)?.profileService;
+      if (service != null) {
+        unawaited(
+          service
+              .getProfileCached()
+              .then((result) {
+                if (mounted) setState(() => _avatarUrl = result.data.avatarUrl);
+              })
+              .catchError((_) {}),
+        );
+      }
+    }
+    if (!_notificationsLoadStarted) {
+      _notificationsLoadStarted = true;
+      unawaited(_loadNotifications());
+    }
+  }
+
+  Future<void> _loadNotifications() async {
+    final NotificationRepository? repository = AppBindingsScope.maybeOf(context)
+        ?.notificationRepository;
+    if (repository == null) return;
+    try {
+      final feed = await repository.list(unreadOnly: true);
+      if (mounted) setState(() => _notifications = feed.items);
+    } catch (_) {
+      // The bell simply stays empty when the inbox cannot be reached.
+    }
+  }
+
+  Future<void> _openNotificationDetail(AppNotification notification) async {
+    final repository = AppBindingsScope.maybeOf(context)
+        ?.notificationRepository;
+    if (repository == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationDetailScreen(
+          notification: notification,
+          repository: repository,
+        ),
+      ),
+    );
+    if (mounted) await _loadNotifications();
+  }
+
+  Future<void> _openEditProfile() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EditProfileScreen(user: widget.user),
+      ),
+    );
+    if (!mounted) return;
     final service = AppBindingsScope.maybeOf(context)?.profileService;
     if (service == null) return;
-    unawaited(
-      service
-          .getProfileCached()
-          .then((result) {
-            if (mounted) setState(() => _avatarUrl = result.data.avatarUrl);
-          })
-          .catchError((_) {}),
-    );
+    try {
+      final result = await service.getProfileCached();
+      if (mounted) setState(() => _avatarUrl = result.data.avatarUrl);
+    } catch (_) {
+      // Keep the last known avatar when the profile cannot be refreshed.
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final name = (widget.user.displayName ?? l10n.appName).split(' ').first;
+    final name = (widget.user.displayName ?? l10n.appName).trim();
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 24,
-        title: Text(
-          l10n.appName,
-          style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5),
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: ProfileAvatar(
-              avatarUrl: (_avatarUrl ?? '').trim().isNotEmpty
-                  ? _avatarUrl
-                  : widget.user.photoURL,
-              radius: 18,
-              fallbackIcon: Icons.person_outline,
+      backgroundColor: Colors.transparent,
+      extendBody: true,
+      appBar: _selectedIndex == 0
+          ? AppBar(
+              backgroundColor: Colors.transparent,
+              titleSpacing: 24,
+              title: Text(
+                l10n.appName,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 20),
+                  child: GestureDetector(
+                    onTap: _openEditProfile,
+                    child: ProfileAvatar(
+                      avatarUrl: _resolvedAvatar,
+                      radius: 18,
+                      fallbackIcon: Icons.person_outline,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : null,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            IndexedStack(
+              index: _selectedIndex,
+              children: [
+                _HomeContent(
+                  name: name,
+                  loader: widget.homeLoader,
+                  cachedLoader: widget.cachedHomeLoader,
+                ),
+                const WorkoutScreen(),
+                const ActivityScreen(),
+                const ProgressScreen(),
+                ProfileScreen(
+                  user: widget.user,
+                  onAvatarChanged: (avatar) =>
+                      setState(() => _avatarUrl = avatar),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: Theme.of(context).brightness == Brightness.dark
-                ? const [
-                    Color(0xFF0A1222),
-                    Color(0xFF14233B),
-                    Color(0xFF0A1222),
-                  ]
-                : const [
-                    Color(0xFFFFF3EC),
-                    Color(0xFFF7F7F5),
-                    Color(0xFFFFE9DD),
-                  ],
-          ),
-        ),
-        child: SafeArea(
-          child: IndexedStack(
-            index: _selectedIndex,
-            children: [
-              _HomeContent(
-                name: name,
-                loader: widget.homeLoader,
-                cachedLoader: widget.cachedHomeLoader,
+            if (_notifications.isNotEmpty && !_bannerDismissed)
+              Positioned(
+                top: 8,
+                left: 0,
+                right: 0,
+                child: NotificationBanner(
+                  notification: _notifications.first,
+                  onTap: () => _openNotificationDetail(_notifications.first),
+                  onDismiss: () => setState(() => _bannerDismissed = true),
+                ),
               ),
-              const WorkoutScreen(),
-              const ActivityScreen(),
-              const ProgressScreen(),
-              ProfileScreen(
-                user: widget.user,
-                onAvatarChanged: (avatar) =>
-                    setState(() => _avatarUrl = avatar),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
       bottomNavigationBar: AppBottomNav(
@@ -167,12 +249,12 @@ class _HomeScreenState extends State<HomeScreen> {
             selectedIcon: Icons.person,
             label: l10n.profile,
             iconWidget: ProfileAvatar(
-              avatarUrl: _avatarUrl,
+              avatarUrl: _resolvedAvatar,
               radius: 13,
               fallbackIcon: Icons.person_outline,
             ),
             selectedIconWidget: ProfileAvatar(
-              avatarUrl: _avatarUrl,
+              avatarUrl: _resolvedAvatar,
               radius: 13,
               fallbackIcon: Icons.person,
             ),
@@ -265,10 +347,10 @@ class _HomeContentState extends State<_HomeContent> {
     final l10n = AppLocalizations.of(context);
     if (_loading) {
       return ListView(
-        padding: const EdgeInsets.fromLTRB(24, 14, 24, 32),
+        padding: const EdgeInsets.fromLTRB(24, 14, 24, 120),
         children: [
           Text(
-            l10n.goodMorning,
+            _greetingFor(DateTime.now(), l10n),
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 15,
@@ -278,7 +360,7 @@ class _HomeContentState extends State<_HomeContent> {
           Text(
             '${widget.name} 👋',
             style: Theme.of(context).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1),
+                ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1),
           ),
           const SizedBox(height: 24),
           const FitSenseLoadingSkeleton(height: 190, radius: 28),
@@ -331,10 +413,9 @@ class _HomeLoadedContent extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final consistency = home.consistencyPercent.clamp(0, 100);
-    final insight = home.insights.isEmpty ? null : home.insights.first;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(24, 14, 24, 32),
+      padding: const EdgeInsets.fromLTRB(24, 14, 24, 120),
       children: [
         if (fromCache || pendingWrites > 0) ...[
           FitSenseOfflineNotice(
@@ -345,14 +426,19 @@ class _HomeLoadedContent extends StatelessWidget {
           const SizedBox(height: 16),
         ],
         Text(
-          l10n.goodMorning,
+          _greetingFor(DateTime.now(), l10n),
           style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
         ),
         const SizedBox(height: 4),
         Text(
           '$name 👋',
           style: Theme.of(context).textTheme.headlineMedium
-              ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1),
+              ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          AppFormatters.date(home.date),
+          style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
         ),
         const SizedBox(height: 20),
         const _RoundMenu(),
@@ -415,7 +501,7 @@ class _HomeLoadedContent extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 27,
                         height: 1.08,
-                        fontWeight: FontWeight.w900,
+                        fontWeight: FontWeight.w600,
                         letterSpacing: -1,
                       ),
                     ),
@@ -446,6 +532,14 @@ class _HomeLoadedContent extends StatelessWidget {
         FitSenseSectionHeader(
           title: l10n.yourMetrics,
           actionLabel: l10n.seeAll,
+          onAction: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => StandaloneTabScaffold(
+                title: l10n.yourProgress,
+                child: const ProgressScreen(),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 10),
         Row(
@@ -494,26 +588,108 @@ class _HomeLoadedContent extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 24),
-        InsightCard(
-          title: insight?.title ?? l10n.firstInsight,
-          summary: insight?.summary ?? l10n.completeWorkout,
-          evidence: insight == null
-              ? null
-              : insight.evidence.isEmpty
-              ? insight.disclaimer
-              : insight.evidence.join(' • '),
-          priority: switch (insight?.priority) {
-            'high' => InsightPriority.high,
-            'low' => InsightPriority.low,
-            _ => InsightPriority.normal,
-          },
-          actionLabel: l10n.seeAll,
-          onAction: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
-            );
-          },
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                ProgressRing(
+                  value: consistency / 100,
+                  centerLabel: '$consistency%',
+                  caption: l10n.consistency,
+                  size: 104,
+                  strokeWidth: 10,
+                ),
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.yourProgress,
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 10),
+                      _SummaryLine(
+                        icon: Icons.calendar_today_outlined,
+                        text: '${home.activeDays}/7 ${l10n.activeDays}',
+                      ),
+                      _SummaryLine(
+                        icon: Icons.fitness_center,
+                        text: '${home.completedWorkouts} ${l10n.workouts}',
+                      ),
+                      _SummaryLine(
+                        icon: Icons.favorite_border,
+                        text: home.averageHeartRate == 0
+                            ? l10n.noHealthData
+                            : '${home.averageHeartRate} ${l10n.bpmAverage}',
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => StandaloneTabScaffold(
+                                title: l10n.yourProgress,
+                                child: const ProgressScreen(),
+                              ),
+                            ),
+                          ),
+                          child: Text(l10n.seeAll),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
+        const SizedBox(height: 24),
+        FitSenseSectionHeader(
+          title: l10n.personalInsights,
+          actionLabel: l10n.seeAll,
+          onAction: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (home.insights.isEmpty)
+          InsightCard(
+            title: l10n.firstInsight,
+            summary: l10n.completeWorkout,
+            actionLabel: l10n.seeAll,
+            onAction: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+              );
+            },
+          )
+        else
+          for (final item in home.insights.take(2)) ...[
+            InsightCard(
+              title: item.title,
+              summary: item.summary,
+              evidence: item.evidence.isEmpty
+                  ? item.disclaimer
+                  : item.evidence.join(' • '),
+              priority: switch (item.priority) {
+                'high' => InsightPriority.high,
+                'low' => InsightPriority.low,
+                _ => InsightPriority.normal,
+              },
+              actionLabel: l10n.viewDetail,
+              onAction: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const InsightsScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+          ],
         const SizedBox(height: 16),
         Card(
           child: ListTile(
@@ -543,68 +719,125 @@ class _RoundMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final items = <({IconData icon, String label, WidgetBuilder builder})>[
-      (
-        icon: Icons.monitor_heart_outlined,
-        label: l10n.healthAssessment,
-        builder: (_) => const HealthAssessmentScreen(),
-      ),
-      (
-        icon: Icons.sick_outlined,
-        label: l10n.symptomChecker,
-        builder: (_) => const SymptomCheckerScreen(),
-      ),
-      (
-        icon: Icons.restaurant_outlined,
-        label: l10n.nutrition,
-        builder: (_) => const NutritionScreen(),
-      ),
-      (
-        icon: Icons.accessibility_new,
-        label: l10n.bodyMetrics,
-        builder: (_) => const BodyMetricsScreen(),
-      ),
-      (
-        icon: Icons.flag_outlined,
-        label: l10n.goalsAndTargets,
-        builder: (_) => const GoalsScreen(),
-      ),
-    ];
+    final items =
+        <({IconData icon, String label, WidgetBuilder builder, Color color})>[
+          (
+            icon: Icons.monitor_heart_outlined,
+            label: l10n.healthAssessment,
+            builder: (_) => const HealthAssessmentScreen(),
+            color: const Color(0xFFE5484D),
+          ),
+          (
+            icon: Icons.sick_outlined,
+            label: l10n.symptomChecker,
+            builder: (_) => const SymptomCheckerScreen(),
+            color: const Color(0xFFF97316),
+          ),
+          (
+            icon: Icons.restaurant_outlined,
+            label: l10n.nutrition,
+            builder: (_) => const NutritionScreen(),
+            color: const Color(0xFF16A34A),
+          ),
+          (
+            icon: Icons.accessibility_new,
+            label: l10n.bodyMetrics,
+            builder: (_) => const BodyMetricsScreen(),
+            color: const Color(0xFF2563EB),
+          ),
+          (
+            icon: Icons.flag_outlined,
+            label: l10n.goalsAndTargets,
+            builder: (_) => const GoalsScreen(),
+            color: const Color(0xFF7C3AED),
+          ),
+          (
+            icon: Icons.directions_run_outlined,
+            label: l10n.activity,
+            builder: (_) => StandaloneTabScaffold(
+              title: l10n.activity,
+              child: const ActivityScreen(),
+            ),
+            color: const Color(0xFF0D9488),
+          ),
+          (
+            icon: Icons.fitness_center_outlined,
+            label: l10n.workouts,
+            builder: (_) => StandaloneTabScaffold(
+              title: l10n.workouts,
+              child: const WorkoutScreen(),
+            ),
+            color: const Color(0xFF4F46E5),
+          ),
+          (
+            icon: Icons.insights_outlined,
+            label: l10n.yourProgress,
+            builder: (_) => StandaloneTabScaffold(
+              title: l10n.yourProgress,
+              child: const ProgressScreen(),
+            ),
+            color: const Color(0xFFCA8A04),
+          ),
+          (
+            icon: Icons.auto_awesome_outlined,
+            label: l10n.personalInsights,
+            builder: (_) => const InsightsScreen(),
+            color: const Color(0xFF0891B2),
+          ),
+          (
+            icon: Icons.favorite_border,
+            label: l10n.healthMenu,
+            builder: (_) => const HealthSummaryScreen(),
+            color: const Color(0xFFDB2777),
+          ),
+          (
+            icon: Icons.notifications_outlined,
+            label: l10n.notifications,
+            builder: (_) => const NotificationsScreen(),
+            color: const Color(0xFFEA580C),
+          ),
+          (
+            icon: Icons.settings_outlined,
+            label: l10n.settings,
+            builder: (_) => const SettingsScreen(),
+            color: const Color(0xFF475569),
+          ),
+        ];
     return SizedBox(
-      height: 86,
+      height: 106,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 16),
+        separatorBuilder: (context, index) => const SizedBox(width: 14),
         itemBuilder: (context, index) {
           final item = items[index];
           return SizedBox(
-            width: 62,
+            width: 70,
             child: Column(
               children: [
                 Material(
-                  color: colors.primary.withValues(alpha: .12),
+                  color: item.color.withValues(alpha: .14),
                   shape: const CircleBorder(),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: item.builder)),
                     child: SizedBox(
-                      width: 54,
-                      height: 54,
-                      child: Icon(item.icon, color: colors.primary),
+                      width: 58,
+                      height: 58,
+                      child: Icon(item.icon, color: item.color, size: 26),
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   item.label,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 10,
+                    height: 1.15,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -612,6 +845,35 @@ class _RoundMenu extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _SummaryLine extends StatelessWidget {
+  const _SummaryLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: colors.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+            ),
+          ),
+        ],
       ),
     );
   }

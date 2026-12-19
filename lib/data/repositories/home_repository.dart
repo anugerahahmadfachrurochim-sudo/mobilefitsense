@@ -14,7 +14,7 @@ class HomeRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<HomeModel> getHome() async {
-    final response = await apiClient.getJson('/api/v1/home');
+    final response = await apiClient.getJson('/api/home');
     await cacheWrite('home', response);
     return HomeModel.fromJson(response);
   }
@@ -22,7 +22,7 @@ class HomeRepository extends OfflineAwareRepository {
   Future<CachedResult<HomeModel>> getHomeCached() {
     return readThrough(
       resource: 'home',
-      fetch: () => apiClient.getJson('/api/v1/home'),
+      fetch: () => apiClient.getJson('/api/home'),
       parse: HomeModel.fromJson,
     );
   }

@@ -62,7 +62,7 @@ void main() {
       apiClient: ApiClient(
         baseUrl: 'https://example.test',
         client: MockClient((request) async {
-          expect(request.url.path, '/api/v1/content/settings');
+          expect(request.url.path, '/api/content/settings');
           expect(request.url.queryParameters['page'], 'privacy');
           expect(request.url.queryParameters['locale'], 'id');
           return http.Response(

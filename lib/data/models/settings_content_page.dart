@@ -33,7 +33,7 @@ class SettingsContentPage {
 
     return SettingsContentPage(
       page: page,
-      locale: readContentString(json['locale'], fallback: 'id'),
+      locale: readContentString(json['locale'], fallback: 'en'),
       fallback: json['fallback'] == true,
       version: readContentString(json['version'], fallback: 'settings-v1'),
       items: items,

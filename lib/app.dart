@@ -8,6 +8,7 @@ import 'features/authentication/screens/splash_screen.dart';
 import 'localization/app_localizations.dart';
 import 'localization/app_text_store.dart';
 import 'localization/locale_controller.dart';
+import 'router/app_router.dart';
 import 'utils/theme/app_theme.dart';
 import 'utils/theme/theme_controller.dart';
 
@@ -15,7 +16,7 @@ class FitSenseApp extends StatefulWidget {
   const FitSenseApp({
     super.key,
     this.initialThemeMode = FitSenseThemeMode.system,
-    this.initialLocale = const Locale('id'),
+    this.initialLocale = const Locale('en'),
     this.preferences,
     this.bindings,
   });
@@ -112,12 +113,92 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
                 ...GlobalMaterialLocalizations.delegates,
               ],
               supportedLocales: AppLocalizations.supportedLocales,
+              onGenerateRoute: AppRouter.onGenerateRoute,
+              builder: (context, child) =>
+                  _AppBackground(child: child ?? const SizedBox.shrink()),
               home: const SplashScreen(),
             );
             final bindings = widget.bindings;
             if (bindings == null) return app;
             return AppBindingsScope(bindings: bindings, child: app);
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// App-wide gradient backdrop so every page is glassy: scaffolds and app
+/// bars are transparent and their translucent cards float above it.
+class _AppBackground extends StatelessWidget {
+  const _AppBackground({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isDark
+              ? const [Color(0xFF0A1222), Color(0xFF14233B), Color(0xFF0A1222)]
+              : const [Color(0xFFFFF3EC), Color(0xFFF7F7F5), Color(0xFFFFE9DD)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -140,
+            left: -90,
+            child: _Glow(
+              size: 440,
+              color: isDark ? const Color(0xFF1E3A5F) : const Color(0xFFFFD3B8),
+            ),
+          ),
+          Positioned(
+            top: 300,
+            right: -160,
+            child: _Glow(
+              size: 420,
+              color: isDark ? const Color(0xFF2A3F1F) : const Color(0xFFE7F9BE),
+            ),
+          ),
+          Positioned(
+            bottom: -180,
+            left: -80,
+            child: _Glow(
+              size: 480,
+              color: isDark ? const Color(0xFF3A2418) : const Color(0xFFFFDCC2),
+            ),
+          ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Soft radial colour spot that gives the frosted surfaces something to blur.
+class _Glow extends StatelessWidget {
+  const _Glow({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.75), color.withValues(alpha: 0)],
+          ),
         ),
       ),
     );

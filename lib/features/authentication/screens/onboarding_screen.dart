@@ -99,13 +99,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
 
     try {
-      final credential = await authService.signInWithGoogle();
+      final account = await authService.signInWithGoogleAccount();
+      final credential = account.credential;
       final user = credential.user;
       if (user == null) {
         throw FirebaseAuthException(
           code: 'missing-user',
           message: l10n.googleAccountUnavailable,
         );
+      }
+      // Best effort: keep Firebase's own user record in sync with Google so
+      // the profile and bottom navigation have a photo even before the
+      // backend profile is saved.
+      try {
+        if (account.displayName != null && account.displayName!.isNotEmpty) {
+          await user.updateDisplayName(account.displayName);
+        }
+        if (account.photoUrl != null && account.photoUrl!.isNotEmpty) {
+          await user.updatePhotoURL(account.photoUrl);
+        }
+      } catch (_) {
+        // The account chooser fields are passed to the next screen anyway.
       }
 
       final hasProfile = await profileService.hasProfile(user.uid);
@@ -117,6 +131,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ? CompleteProfileScreen(
                   user: user,
                   profileService: profileService,
+                  accountEmail: account.email,
+                  accountDisplayName: account.displayName,
+                  accountPhotoUrl: account.photoUrl,
+                  accountGender: account.gender,
+                  accountBirthDate: account.birthDate,
                 )
               : HomeScreen(user: user),
         ),
@@ -127,10 +146,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       setState(() {
         _errorMessage = error.message ?? l10n.loginFailed;
       });
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Google sign-in failed: ${error.runtimeType}: $error');
       if (!mounted) return;
       setState(() {
-        _errorMessage = l10n.loginNetworkFailed;
+        _errorMessage = l10n.loginFailed;
       });
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -187,7 +207,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   children: [
                     Text(
                       '${index + 1}.',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -198,7 +218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             Text(
                               point.title,
                               style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           if (point.body.isNotEmpty) Text(point.body),
@@ -222,11 +242,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   List<InlineSpan> _legalSpans(AppLocalizations l10n) {
-    const linkColor = Color(0xFF0D1930);
+    const linkColor = Colors.white;
     final linkStyle = const TextStyle(
       color: linkColor,
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
       decoration: TextDecoration.underline,
+      decorationColor: linkColor,
     );
     return [
       TextSpan(text: l10n.onboardingLegalPrefix),
@@ -249,145 +270,153 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxHeight < 700;
-            final heroSize = compact ? 150.0 : 210.0;
-            return SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/photos/onboarding_bg.jpg',
+            fit: BoxFit.cover,
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(color: Color(0x400D1930)),
+          ),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xB30D1930),
+                  Color(0x000D1930),
+                  Color(0x330D1930),
+                  Color(0xF20D1930),
+                ],
+                stops: [0, 0.3, 0.55, 1],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxHeight < 700;
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SizedBox(height: compact ? 4 : 24),
-                          Center(
-                            child: Container(
-                              width: heroSize,
-                              height: heroSize,
-                              padding: EdgeInsets.all(compact ? 10 : 14),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFE3D6),
-                                borderRadius: BorderRadius.circular(
-                                  compact ? 50 : 70,
+                          const SizedBox.shrink(),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(height: compact ? 24 : 48),
+                              Text(
+                                l10n.onboardingTitle,
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: compact ? 32 : 38,
+                                  height: 1.05,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -1.5,
                                 ),
                               ),
-                              child: Image.asset(
-                                'assets/logo/logo.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(height: compact ? 24 : 48),
-                          Text(
-                            l10n.onboardingTitle,
-                            style: TextStyle(
-                              color: const Color(0xFF0D1930),
-                              fontSize: compact ? 32 : 38,
-                              height: 1.05,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -1.5,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.onboardingSubtitle,
-                            style: TextStyle(
-                              color: const Color(0xFF6B7890),
-                              fontSize: compact ? 14 : 16,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(height: compact ? 20 : 32),
-                          if (_errorMessage != null)
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(14),
-                              margin: const EdgeInsets.only(bottom: 16),
-                              decoration: BoxDecoration(
-                                color: Colors.red.shade50,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Text(
-                                _errorMessage!,
-                                style: TextStyle(color: Colors.red.shade800),
-                              ),
-                            ),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 56,
-                            child: FilledButton.icon(
-                              onPressed: _isLoading
-                                  ? null
-                                  : _continueWithGoogle,
-                              icon: _isLoading
-                                  ? const SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Image.asset(
-                                      'assets/icons/images/google/google.png',
-                                      width: 22,
-                                      height: 22,
-                                    ),
-                              label: Text(
-                                _isLoading
-                                    ? l10n.connecting
-                                    : l10n.continueWithGoogle,
-                              ),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: FitSenseTheme.orange,
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          Center(
-                            child: Text.rich(
-                              TextSpan(
-                                style: const TextStyle(
-                                  color: Color(0xFF6B7890),
-                                  fontSize: 12,
+                              const SizedBox(height: 16),
+                              Text(
+                                l10n.onboardingSubtitle,
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: compact ? 14 : 16,
                                   height: 1.5,
                                 ),
-                                children: _legalSpans(l10n),
                               ),
-                              textAlign: TextAlign.center,
-                            ),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(height: compact ? 20 : 32),
+                              if (_errorMessage != null)
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(14),
+                                  margin: const EdgeInsets.only(bottom: 16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.red.shade50,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Text(
+                                    _errorMessage!,
+                                    style: TextStyle(
+                                      color: Colors.red.shade800,
+                                    ),
+                                  ),
+                                ),
+                              SizedBox(
+                                width: double.infinity,
+                                height: 56,
+                                child: FilledButton.icon(
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _continueWithGoogle,
+                                  icon: _isLoading
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          'assets/icons/images/google/google.png',
+                                          width: 22,
+                                          height: 22,
+                                        ),
+                                  label: Text(
+                                    _isLoading
+                                        ? l10n.connecting
+                                        : l10n.continueWithGoogle,
+                                  ),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: FitSenseTheme.orange,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Center(
+                                child: Text.rich(
+                                  TextSpan(
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      height: 1.5,
+                                    ),
+                                    children: _legalSpans(l10n),
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
-          },
-        ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

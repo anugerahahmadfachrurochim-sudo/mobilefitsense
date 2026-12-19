@@ -13,7 +13,7 @@ import '../services/sync_service.dart';
 
 /// Profile boundary used by the onboarding and edit-profile screens.
 ///
-/// Reads stay on the canonical `/api/v1/users/me` endpoint. Writes go through
+/// Reads stay on the canonical `/api/users/me` endpoint. Writes go through
 /// [PersonalizationRepository] so they inherit offline queueing and cache
 /// refreshes instead of issuing a bare HTTP call.
 class ProfileService {
@@ -56,7 +56,7 @@ class ProfileService {
 
   Future<bool> hasProfile(String uid) async {
     try {
-      await _api.getJson('/api/v1/users/me');
+      await _api.getJson('/api/users/me');
       return true;
     } on ApiFailure catch (failure) {
       if (failure.statusCode == 404) return false;
@@ -76,6 +76,7 @@ class ProfileService {
 
   Future<WriteResult> saveProfile({
     required User user,
+    String email = '',
     required String firstName,
     required String middleName,
     required String lastName,
@@ -88,7 +89,6 @@ class ProfileService {
     required String activityLevel,
     required String goal,
     required String locale,
-    required String units,
     required String bio,
     String avatarUrl = '',
   }) {
@@ -97,6 +97,7 @@ class ProfileService {
     assert(user.uid.isNotEmpty, 'A signed-in user is required.');
     return _repository.saveProfile(
       ProfileDraft(
+        email: email,
         firstName: firstName,
         middleName: middleName,
         lastName: lastName,
@@ -109,7 +110,6 @@ class ProfileService {
         activityLevel: activityLevel,
         goal: goal,
         locale: locale,
-        units: units,
         bio: bio,
         avatarUrl: avatarUrl,
       ),

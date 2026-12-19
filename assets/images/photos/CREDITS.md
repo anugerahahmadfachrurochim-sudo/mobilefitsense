@@ -13,6 +13,7 @@ required). No image was taken from Google Images.
 | `daily_challenge.jpg` | https://www.pexels.com/photo/a-couple-exercising-together-6388981/ | Pexels contributor |
 | `home_workout.jpg` | https://www.pexels.com/photo/man-in-black-active-wear-exercising-at-home-8846573/ | MART PRODUCTION |
 | `home_hero.jpg` | https://www.pexels.com/photo/fit-woman-lifting-dumbbell-in-gym-interior-34103469/ | Mynor Castañeda |
+| `onboarding_bg.jpg` | https://www.pexels.com/photo/woman-exercising-with-dumbbells-24244667/ | Krishna Agrawal |
 
 ## Derived fallback images
 

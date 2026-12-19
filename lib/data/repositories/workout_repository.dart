@@ -15,7 +15,7 @@ class WorkoutRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<WorkoutOverview> getOverview() async {
-    final response = await apiClient.getJson('/api/v1/workouts/overview');
+    final response = await apiClient.getJson('/api/workouts/overview');
     await cacheWrite('workout_overview', response);
     return WorkoutOverview.fromJson(response);
   }
@@ -23,7 +23,7 @@ class WorkoutRepository extends OfflineAwareRepository {
   Future<CachedResult<WorkoutOverview>> getOverviewCached() {
     return readThrough(
       resource: 'workout_overview',
-      fetch: () => apiClient.getJson('/api/v1/workouts/overview'),
+      fetch: () => apiClient.getJson('/api/workouts/overview'),
       parse: WorkoutOverview.fromJson,
     );
   }
@@ -32,7 +32,7 @@ class WorkoutRepository extends OfflineAwareRepository {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('workout');
     try {
       await apiClient.postJson(
-        '/api/v1/workouts/sessions',
+        '/api/workouts/sessions',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
       );
@@ -40,7 +40,7 @@ class WorkoutRepository extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'POST',
-        path: '/api/v1/workouts/sessions',
+        path: '/api/workouts/sessions',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
         failure: failure,

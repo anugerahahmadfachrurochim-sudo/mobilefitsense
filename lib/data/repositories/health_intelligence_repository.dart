@@ -15,7 +15,7 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
   final ApiClient apiClient;
 
   Future<HealthAssessment> getAssessment() async {
-    final response = await apiClient.getJson('/api/v1/health/assessment');
+    final response = await apiClient.getJson('/api/health/assessment');
     await cacheWrite('health_assessment', response);
     return HealthAssessment.fromJson(response);
   }
@@ -23,7 +23,7 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
   Future<CachedResult<HealthAssessment>> getAssessmentCached() {
     return readThrough(
       resource: 'health_assessment',
-      fetch: () => apiClient.getJson('/api/v1/health/assessment'),
+      fetch: () => apiClient.getJson('/api/health/assessment'),
       parse: HealthAssessment.fromJson,
     );
   }
@@ -32,7 +32,7 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
   /// confidence, data quality, provenance, limitations and safety flags.
   Future<HealthScreeningResult> getScreening() async {
     final response = await apiClient.getJson(
-      '/api/v1/intelligence/health/screening',
+      '/api/intelligence/health/screening',
     );
     await cacheWrite('health_screening', response);
     return HealthScreeningResult.fromJson(response);
@@ -55,7 +55,7 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
       body['observedAt'] = observedAt.toUtc().toIso8601String();
     }
     final response = await apiClient.postJson(
-      '/api/v1/intelligence/activity/predict',
+      '/api/intelligence/activity/predict',
       body: body,
       idempotencyKey: OfflineAwareRepository.newIdempotencyKey(
         'activity_prediction',
@@ -64,8 +64,24 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
     return IntelligenceResult.fromJson(response);
   }
 
+  /// Sends one observation to Spring Boot, which forwards it to the Python ML
+  /// service and returns the bilingual intelligence envelope.
+  Future<IntelligenceResult> analyzeObservation({
+    required Map<String, dynamic> observation,
+    required String locale,
+  }) async {
+    final response = await apiClient.postJson(
+      '/api/intelligence/analyze',
+      body: {'observation': observation, 'locale': locale},
+      idempotencyKey: OfflineAwareRepository.newIdempotencyKey(
+        'intelligence_analyze',
+      ),
+    );
+    return IntelligenceResult.fromJson(response);
+  }
+
   Future<List<SymptomItem>> getSymptomCatalog() async {
-    final response = await apiClient.getJson('/api/v1/health/symptoms/catalog');
+    final response = await apiClient.getJson('/api/health/symptoms/catalog');
     await cacheWrite('symptom_catalog', response);
     final items = response['items'];
     if (items is! List) return const [];
@@ -77,7 +93,7 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
 
   Future<SymptomCheckResult> checkSymptoms(SymptomCheckInput input) async {
     final response = await apiClient.postJson(
-      '/api/v1/health/symptoms/check',
+      '/api/health/symptoms/check',
       body: input.toJson(),
       idempotencyKey: OfflineAwareRepository.newIdempotencyKey('symptom'),
     );
@@ -85,7 +101,7 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
   }
 
   Future<List<SymptomCheckResult>> getHistory() async {
-    final response = await apiClient.getJson('/api/v1/health/symptoms/history');
+    final response = await apiClient.getJson('/api/health/symptoms/history');
     final items = response['items'];
     if (items is! List) return const [];
     return items

@@ -5,7 +5,8 @@ import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
 import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
-import '../widgets/intelligence_metadata_card.dart';
+
+import 'package:mobile/common/widgets/intelligence_metadata_card.dart';
 
 class HealthAssessmentScreen extends StatefulWidget {
   const HealthAssessmentScreen({super.key, this.loader});
@@ -108,7 +109,7 @@ class _AssessmentView extends StatelessWidget {
                   radius: 32,
                   child: Text(
                     assessment.bmi.toStringAsFixed(1),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -119,7 +120,7 @@ class _AssessmentView extends StatelessWidget {
                       Text(
                         '${l10n.bmiLabel} · ${_bmiLabel(assessment.bmiCategory, l10n)}',
                         style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -183,7 +184,7 @@ class _AssessmentView extends StatelessWidget {
         Text(
           l10n.riskPrediction,
           style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -192,7 +193,7 @@ class _AssessmentView extends StatelessWidget {
         Text(
           l10n.organSystems,
           style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -232,7 +233,7 @@ class _AssessmentView extends StatelessWidget {
         Text(
           l10n.recommendations,
           style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -333,7 +334,7 @@ class _VitalTile extends StatelessWidget {
               ),
         trailing: Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -369,7 +370,7 @@ class _RiskCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     name,
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
                 Text(

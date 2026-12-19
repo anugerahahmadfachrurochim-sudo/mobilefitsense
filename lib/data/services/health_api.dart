@@ -44,7 +44,7 @@ class HealthApi extends OfflineAwareRepository {
   final ApiClient _api;
 
   Future<HealthSummaryModel> getSummary() async {
-    final body = await _api.getJson('/api/v1/health/summary');
+    final body = await _api.getJson('/api/health/summary');
     await cacheWrite('health_summary', body);
     return HealthSummaryModel.fromJson(body);
   }
@@ -52,13 +52,13 @@ class HealthApi extends OfflineAwareRepository {
   Future<CachedResult<HealthSummaryModel>> getSummaryCached() {
     return readThrough(
       resource: 'health_summary',
-      fetch: () => _api.getJson('/api/v1/health/summary'),
+      fetch: () => _api.getJson('/api/health/summary'),
       parse: HealthSummaryModel.fromJson,
     );
   }
 
   Future<List<HealthAlertModel>> getAlerts() async {
-    final items = await _api.getJsonList('/api/v1/health/alerts');
+    final items = await _api.getJsonList('/api/health/alerts');
     return items
         .whereType<Map<String, dynamic>>()
         .map(HealthAlertModel.fromJson)
@@ -88,7 +88,7 @@ class HealthApi extends OfflineAwareRepository {
         idempotencyKey ?? OfflineAwareRepository.newIdempotencyKey('health');
     try {
       final response = await _api.postJson(
-        '/api/v1/health/measurements',
+        '/api/health/measurements',
         idempotencyKey: key,
         body: body,
       );
@@ -96,7 +96,7 @@ class HealthApi extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'POST',
-        path: '/api/v1/health/measurements',
+        path: '/api/health/measurements',
         body: body,
         idempotencyKey: key,
         failure: failure,

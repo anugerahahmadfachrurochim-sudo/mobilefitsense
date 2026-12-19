@@ -20,7 +20,6 @@ module.exports = {
   ignorePatterns: [
     "/lib/**/*", // Ignore built files.
     "/generated/**/*", // Ignore generated files.
-    "/venv/**/*", // Ignore Python virtualenv (unrelated JS bundles).
   ],
   plugins: [
     "@typescript-eslint",

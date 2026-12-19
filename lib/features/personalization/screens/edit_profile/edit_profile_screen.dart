@@ -10,6 +10,7 @@ import 'package:mobile/common/widgets/app_options_sheet.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/common/widgets/app_snackbar.dart';
 import 'package:mobile/common/widgets/app_text_field.dart';
+import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
@@ -35,6 +36,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _firstName;
   late final TextEditingController _middleName;
   late final TextEditingController _lastName;
+  late final TextEditingController _email;
   late final TextEditingController _username;
   late final TextEditingController _birthPlace;
   late final TextEditingController _height;
@@ -89,6 +91,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _applyProfile(ProfileDraft profile) {
+    if (profile.email.isNotEmpty) _email.text = profile.email;
     _firstName.text = profile.firstName.isEmpty
         ? _firstName.text
         : profile.firstName;
@@ -110,7 +113,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _goal = _emptyToNull(profile.goal);
       _avatarUrl = profile.avatarUrl.isNotEmpty
           ? profile.avatarUrl
-          : (widget.user?.photoURL ?? _avatarUrl);
+          : (AccountIdentity.photoUrl(widget.user) ?? _avatarUrl);
     });
   }
 
@@ -130,18 +133,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final name = widget.user?.displayName?.trim().split(RegExp(r'\s+')) ?? [];
+    final name = AccountIdentity.displayName(widget.user)
+        .trim()
+        .split(RegExp(r'\s+'));
     _firstName = TextEditingController(text: name.isEmpty ? '' : name.first);
     _middleName = TextEditingController();
     _lastName = TextEditingController(
       text: name.length > 1 ? name.sublist(1).join(' ') : '',
     );
     _username = TextEditingController(
-      text: (widget.user?.email ?? '')
+      text: AccountIdentity.email(widget.user)
           .split('@')
           .first
           .replaceAll(RegExp(r'[^a-zA-Z0-9._]'), ''),
     );
+    _email = TextEditingController(text: AccountIdentity.email(widget.user));
     _birthPlace = TextEditingController();
     _height = TextEditingController();
     _weight = TextEditingController();
@@ -154,6 +160,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _firstName,
       _middleName,
       _lastName,
+      _email,
       _username,
       _birthPlace,
       _height,
@@ -195,7 +202,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: AppSizes.medium),
             TextFormField(
-              initialValue: (widget.user ?? _currentUserOrNull())?.email ?? '',
+              controller: _email,
               readOnly: true,
               decoration: InputDecoration(
                 labelText: l10n.email,
@@ -399,6 +406,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final result = await (_resolvedService ?? ProfileService()).saveProfile(
         user: user,
+        email: _email.text.trim(),
         firstName: _firstName.text.trim(),
         middleName: _middleName.text.trim(),
         lastName: _lastName.text.trim(),
@@ -411,7 +419,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         activityLevel: _activityLevel ?? 'moderate',
         goal: _goal ?? 'maintain',
         locale: Localizations.localeOf(context).languageCode,
-        units: 'metric',
         bio: _bio.text.trim(),
         avatarUrl: _avatarUrl,
       );

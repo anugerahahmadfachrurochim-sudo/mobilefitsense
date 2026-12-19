@@ -39,3 +39,7 @@ dataconnect-backup-wrong/
 # Duplikat unduhan konfigurasi Firebase
 android/app/google-services (1).json
 android/app/google-services .json
+
+# Local secrets and backups
+android/app/client_secret_*.json
+android/app/google-services.json.bak*

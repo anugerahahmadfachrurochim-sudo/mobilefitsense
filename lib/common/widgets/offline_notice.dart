@@ -49,7 +49,7 @@ class FitSenseOfflineNotice extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: scheme.onSecondaryContainer,
                       ),
                     ),

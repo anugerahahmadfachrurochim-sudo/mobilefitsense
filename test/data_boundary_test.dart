@@ -22,7 +22,7 @@ void main() {
       apiClient: ApiClient(
         baseUrl: 'https://example.test',
         client: MockClient((request) async {
-          expect(request.url.path, '/api/v1/home');
+          expect(request.url.path, '/api/home');
           return http.Response(
             jsonEncode({
               'date': '2026-12-11T10:00:00Z',
@@ -94,7 +94,7 @@ void main() {
       await queue.enqueue(
         uid: 'uid-a',
         operation: 'activity.create',
-        path: '/api/v1/activity',
+        path: '/api/activity',
         body: {'title': 'Walk'},
         idempotencyKey: 'operation-1',
       );
@@ -131,7 +131,7 @@ void main() {
       id: 'queue-1',
       uid: 'uid-a',
       operation: 'workout.session.create',
-      path: '/api/v1/workouts/sessions',
+      path: '/api/workouts/sessions',
       body: {'planId': 'plan-1'},
       idempotencyKey: 'operation-2',
       attempts: 2,
@@ -154,7 +154,7 @@ void main() {
         baseUrl: 'https://example.test',
         client: MockClient((request) async {
           expect(request.method, 'PUT');
-          expect(request.url.path, '/api/v1/users/me');
+          expect(request.url.path, '/api/users/me');
           sentBody = jsonDecode(request.body) as Map<String, dynamic>;
           return http.Response(jsonEncode({'uid': 'uid-a'}), 200);
         }),

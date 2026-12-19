@@ -11,5 +11,5 @@ abstract final class AppStyles {
 
   static TextStyle sectionTitle(BuildContext context) =>
       Theme.of(context).textTheme.titleLarge!
-          .copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.2);
+          .copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2);
 }

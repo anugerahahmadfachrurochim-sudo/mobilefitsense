@@ -28,11 +28,11 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final base = isDark ? const Color(0xFF121F35) : Colors.white;
-    final topOpacity = isDark ? 0.55 : 0.62;
-    final bottomOpacity = isDark ? 0.35 : 0.38;
+    final topOpacity = isDark ? 0.4 : 0.42;
+    final bottomOpacity = isDark ? 0.2 : 0.18;
     final border = isDark
         ? Colors.white.withValues(alpha: 0.14)
-        : Colors.white.withValues(alpha: 0.75);
+        : Colors.white.withValues(alpha: 0.85);
 
     final content = ClipRRect(
       borderRadius: BorderRadius.circular(radius),

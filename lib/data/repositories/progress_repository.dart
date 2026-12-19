@@ -29,7 +29,7 @@ class ProgressRepository extends OfflineAwareRepository {
 
   Future<Map<String, dynamic>> _fetch(int weeks) {
     return apiClient.getJson(
-      '/api/v1/progress/overview',
+      '/api/progress/overview',
       queryParameters: {'weeks': weeks.toString()},
     );
   }

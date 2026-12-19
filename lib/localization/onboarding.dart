@@ -3,7 +3,7 @@ part of 'app_localizations.dart';
 // Onboarding text.
 
 const Map<String, String> onboardingId = {
-  'onboarding.onboarding_title': 'Fitness yang memahami dirimu.',
+  'onboarding.onboarding_title': 'FitSense yang memahami dirimu.',
   'onboarding.onboarding_subtitle':
       'Bangun kebiasaan yang terasa personal, terukur, dan berkelanjutan.',
   'onboarding.continue_with_google': 'Lanjut dengan Google',
@@ -13,7 +13,7 @@ const Map<String, String> onboardingId = {
 };
 
 const Map<String, String> onboardingEn = {
-  'onboarding.onboarding_title': 'Fitness that understands you.',
+  'onboarding.onboarding_title': 'FitSense that understands you.',
   'onboarding.onboarding_subtitle':
       'Build habits that feel personal, measurable, and sustainable.',
   'onboarding.continue_with_google': 'Continue with Google',

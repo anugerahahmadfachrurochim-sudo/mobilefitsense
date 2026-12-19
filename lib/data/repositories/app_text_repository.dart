@@ -12,7 +12,7 @@ class AppTextRepository {
 
   Future<AppTextBundle> fetch({String? page}) async {
     final response = await apiClient.getJson(
-      '/api/v1/content/text',
+      '/api/content/text',
       queryParameters: page == null ? null : {'page': page},
     );
     return AppTextBundle.fromJson(response);

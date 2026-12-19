@@ -4,7 +4,7 @@ import 'package:mobile/config/app_config.dart';
 void main() {
   group('AppConfig', () {
     test('defaults to the Android emulator host', () {
-      expect(AppConfig.apiBaseUrl, 'http://10.0.2.2:8080');
+      expect(AppConfig.apiBaseUrl, 'http://10.0.2.2:8081');
     });
 
     test('exposes a positive request timeout', () {

@@ -48,7 +48,7 @@ void main() {
       final store = AppTextStore(
         repository: AppTextRepository(
           apiClient: clientFor((request) async {
-            expect(request.url.path, '/api/v1/content/text');
+            expect(request.url.path, '/api/content/text');
             return http.Response(jsonEncode(bundle), 200);
           }),
         ),

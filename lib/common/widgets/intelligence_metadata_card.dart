@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/models/intelligence_result.dart';
 import '../../../localization/app_localizations.dart';
-import '../intelligence_labels.dart';
+import '../../features/health_intelligence/intelligence_labels.dart';
 
 /// Shared metadata panel for every intelligence result: status, data quality,
 /// confidence, provenance, safety flags, and bounded limitations.

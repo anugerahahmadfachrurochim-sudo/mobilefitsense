@@ -35,7 +35,7 @@ class ActivityRepository extends OfflineAwareRepository {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('activity');
     try {
       final response = await apiClient.postJson(
-        '/api/v1/activity',
+        '/api/activity',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
       );
@@ -43,7 +43,7 @@ class ActivityRepository extends OfflineAwareRepository {
     } on ApiFailure catch (failure) {
       final queued = await enqueueOfflineWrite(
         method: 'POST',
-        path: '/api/v1/activity',
+        path: '/api/activity',
         body: input.toJson(),
         idempotencyKey: idempotencyKey,
         failure: failure,
@@ -57,7 +57,7 @@ class ActivityRepository extends OfflineAwareRepository {
 
   Future<Map<String, dynamic>> _fetchOverview({DateTime? from, DateTime? to}) {
     return apiClient.getJson(
-      '/api/v1/activity/overview',
+      '/api/activity/overview',
       queryParameters: {
         if (from != null) 'from': from.toUtc().toIso8601String(),
         if (to != null) 'to': to.toUtc().toIso8601String(),

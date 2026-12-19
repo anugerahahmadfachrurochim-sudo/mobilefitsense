@@ -37,29 +37,35 @@ class FitSenseTheme {
       useMaterial3: true,
       fontFamily: 'Instrument Sans',
       colorScheme: scheme,
+      // No ink splash or press highlight anywhere: taps are feedback-free
+      // (buttons stay visually stable while pressed).
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       textTheme:
           TextTheme(
             headlineLarge: const TextStyle(
               fontSize: 26,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.4,
             ),
             headlineMedium: const TextStyle(
               fontSize: 23,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
               letterSpacing: -0.3,
             ),
             headlineSmall: const TextStyle(
               fontSize: 21,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
             titleLarge: const TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
             titleMedium: const TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
             titleSmall: const TextStyle(
               fontSize: 14,
@@ -75,22 +81,23 @@ class FitSenseTheme {
             bodyColor: isDark ? Colors.white : ink,
             displayColor: isDark ? Colors.white : ink,
           ),
-      scaffoldBackgroundColor: isDark ? darkSurface : surface,
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
-        backgroundColor: isDark ? darkSurface : surface,
+        backgroundColor: Colors.transparent,
         foregroundColor: isDark ? Colors.white : ink,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w800,
+          fontSize: 23,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
           color: isDark ? Colors.white : ink,
         ),
       ),
       cardTheme: CardThemeData(
         color: isDark
-            ? darkCard.withValues(alpha: 0.65)
-            : Colors.white.withValues(alpha: 0.72),
+            ? darkCard.withValues(alpha: 0.42)
+            : Colors.white.withValues(alpha: 0.38),
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -106,22 +113,32 @@ class FitSenseTheme {
         style: FilledButton.styleFrom(
           backgroundColor: orange,
           foregroundColor: Colors.white,
+          overlayColor: Colors.transparent,
           minimumSize: const Size(48, 52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: isDark ? Colors.white : ink,
+          overlayColor: Colors.transparent,
           minimumSize: const Size(48, 52),
           side: BorderSide(color: scheme.outline),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(overlayColor: Colors.transparent),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
         ),
       ),
       chipTheme: ChipThemeData(

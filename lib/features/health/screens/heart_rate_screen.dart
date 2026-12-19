@@ -35,7 +35,7 @@ class HeartRateScreen extends StatelessWidget {
                   Text(
                     bpmLabel(summary.restingHeartRate),
                     style: Theme.of(context).textTheme.displaySmall
-                        ?.copyWith(fontWeight: FontWeight.w900),
+                        ?.copyWith(fontWeight: FontWeight.w600),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),

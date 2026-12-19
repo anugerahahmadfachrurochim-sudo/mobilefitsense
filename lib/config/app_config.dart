@@ -8,7 +8,7 @@ class AppConfig {
   /// Base URL of the FitSense backend (no trailing slash).
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8080',
+    defaultValue: 'http://10.0.2.2:8081',
   );
 
   /// Default timeout for a single HTTP request.

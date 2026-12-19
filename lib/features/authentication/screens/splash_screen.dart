@@ -39,7 +39,7 @@ class _SplashScreenState extends State<SplashScreen> {
               style: const TextStyle(
                 color: Color(0xFFB8F44A),
                 fontSize: 34,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -1,
               ),
             ),
@@ -60,14 +60,6 @@ class _PulseLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 94,
-      height: 94,
-      decoration: BoxDecoration(
-        color: const Color(0xFFB8F44A),
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: const Icon(Icons.favorite, color: Color(0xFF0D1930), size: 48),
-    );
+    return Image.asset('assets/logo/logo.png', width: 112, height: 112);
   }
 }

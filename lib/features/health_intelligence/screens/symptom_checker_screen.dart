@@ -100,7 +100,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
               Text(
                 l10n.selectSymptoms,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -144,7 +144,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
               const SizedBox(height: 16),
               Text(
                 l10n.severity,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -222,7 +222,7 @@ class _ResultView extends StatelessWidget {
               Expanded(
                 child: Text(
                   result.urgencyLabel,
-                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: color, fontWeight: FontWeight.w600),
                 ),
               ),
             ],
@@ -232,7 +232,7 @@ class _ResultView extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             l10n.redFlags,
-            style: const TextStyle(fontWeight: FontWeight.w800),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           for (final flag in result.redFlags)
             Text('• $flag', style: TextStyle(color: theme.colorScheme.error)),
@@ -241,7 +241,7 @@ class _ResultView extends StatelessWidget {
         Text(
           l10n.possibleConditions,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -257,7 +257,7 @@ class _ResultView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           condition.name,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Text(
@@ -288,7 +288,7 @@ class _ResultView extends StatelessWidget {
         Text(
           l10n.affectedBodySystems,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
@@ -303,7 +303,7 @@ class _ResultView extends StatelessWidget {
         Text(
           l10n.recommendations,
           style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w600,
           ),
         ),
         for (final recommendation in result.recommendations)

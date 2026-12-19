@@ -1,80 +1,50 @@
 {
   "project_info": {
-    "project_number": "866909440245",
-    "firebase_url": "https://fitsense-f48dc-default-rtdb.firebaseio.com",
-    "project_id": "fitsense-f48dc",
-    "storage_bucket": "fitsense-f48dc.firebasestorage.app"
+    "project_number": "618514459263",
+    "firebase_url": "https://fitsense-f94a6-default-rtdb.firebaseio.com",
+    "project_id": "fitsense-f94a6",
+    "storage_bucket": "fitsense-f94a6.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:866909440245:android:e78358713d33946f2addbc",
-        "android_client_info": {
-          "package_name": "com.anugerahahmadfachrurochim.mobile"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "866909440245-id2tbc4stgc3c29g0anfigcbldnre0c5.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.anugerahahmadfachrurochim.mobile",
-            "certificate_hash": "2789bc97636dc350eb7f10b878c0abfed38ff606"
-          }
-        },
-        {
-          "client_id": "866909440245-phhf8jrcghpp3obkn065i9s3gkf7hcte.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAx0xtyI_1kEHCZLLkNyRUH0UTu0TsC8k4"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "866909440245-he2ejbtk7dt8g7g3bpt32lmdp8ueaota.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:866909440245:android:23730da523aa4e1c2addbc",
+        "mobilesdk_app_id": "1:618514459263:android:912cad647a031b17892d4a",
         "android_client_info": {
           "package_name": "com.anugerahahmadfachrurochim.mobile.mobile"
         }
       },
       "oauth_client": [
         {
-          "client_id": "866909440245-7pjqsrjf0fgppaeik3hto1r6qlhac3n7.apps.googleusercontent.com",
+          "client_id": "618514459263-3chfe0gm4mcpl0b31v4u06il31cauooi.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.anugerahahmadfachrurochim.mobile.mobile",
-            "certificate_hash": "2789bc97636dc350eb7f10b878c0abfed38ff606"
+            "certificate_hash": "148618cf2519014aba02c8dc414610432ea76820"
           }
         },
         {
-          "client_id": "866909440245-phhf8jrcghpp3obkn065i9s3gkf7hcte.apps.googleusercontent.com",
+          "client_id": "618514459263-comvmb0bavip7v0vav3ig9imn0mnaqh0.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyAx0xtyI_1kEHCZLLkNyRUH0UTu0TsC8k4"
+          "current_key": "AIzaSyBYaUuQlwpfhiND-F5S4N2d9keonFn0S6g"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "866909440245-he2ejbtk7dt8g7g3bpt32lmdp8ueaota.apps.googleusercontent.com",
+              "client_id": "618514459263-comvmb0bavip7v0vav3ig9imn0mnaqh0.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "618514459263-5icospahloa921var5g49lqeerhrrpou.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.anugerahahmadfachrurochim.mobile.mobile"
+              }
             }
           ]
         }

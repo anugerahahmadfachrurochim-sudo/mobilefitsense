@@ -26,12 +26,12 @@ void main() {
     expect(mode, FitSenseThemeMode.system);
   });
 
-  test('saved locale is restored and defaults to Indonesian', () async {
-    SharedPreferences.setMockInitialValues({'fitsense_locale': 'en'});
-    expect(await PreferencesService().loadLocale(), const Locale('en'));
+  test('saved locale is restored and defaults to English', () async {
+    SharedPreferences.setMockInitialValues({'fitsense_locale': 'id'});
+    expect(await PreferencesService().loadLocale(), const Locale('id'));
 
     SharedPreferences.setMockInitialValues({});
-    expect(await PreferencesService().loadLocale(), const Locale('id'));
+    expect(await PreferencesService().loadLocale(), const Locale('en'));
   });
 
   test('saving theme and locale writes to preferences', () async {
@@ -63,7 +63,7 @@ void main() {
       persist: (locale) => persisted = locale,
     );
 
-    controller.setLocale(const Locale('en'));
-    expect(persisted, const Locale('en'));
+    controller.setLocale(const Locale('id'));
+    expect(persisted, const Locale('id'));
   });
 }

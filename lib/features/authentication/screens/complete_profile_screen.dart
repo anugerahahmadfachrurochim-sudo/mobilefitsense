@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/common/widgets/app_options_sheet.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
+import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
 
@@ -12,10 +13,20 @@ class CompleteProfileScreen extends StatefulWidget {
     super.key,
     required this.user,
     required this.profileService,
+    this.accountEmail,
+    this.accountDisplayName,
+    this.accountPhotoUrl,
+    this.accountGender,
+    this.accountBirthDate,
   });
 
   final User user;
   final ProfileService profileService;
+  final String? accountEmail;
+  final String? accountDisplayName;
+  final String? accountPhotoUrl;
+  final String? accountGender;
+  final DateTime? accountBirthDate;
 
   @override
   State<CompleteProfileScreen> createState() => _CompleteProfileScreenState();
@@ -34,8 +45,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   String _gender = 'other';
   String _activityLevel = 'moderate';
   String _goal = 'maintain';
-  String _locale = 'id';
-  String _units = 'metric';
   String _avatarUrl = '';
   DateTime? _birthDate;
   bool _isSaving = false;
@@ -44,16 +53,25 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final names = (widget.user.displayName ?? '').trim().split(RegExp(r'\s+'));
+    final names =
+        (widget.accountDisplayName ?? AccountIdentity.displayName(widget.user))
+            .trim()
+            .split(RegExp(r'\s+'));
     _firstName.text = names.isEmpty ? '' : names.first;
     _lastName.text = names.length > 1 ? names.last : '';
     _middleName.text = names.length > 2
         ? names.sublist(1, names.length - 1).join(' ')
         : '';
-    _avatarUrl = widget.user.photoURL ?? '';
-    final emailName = (widget.user.email ?? '').split('@').first;
+    _avatarUrl =
+        widget.accountPhotoUrl ?? AccountIdentity.photoUrl(widget.user) ?? '';
+    final emailName = _accountEmail.split('@').first;
     _username.text = emailName.replaceAll(RegExp(r'[^a-zA-Z0-9._]'), '');
+    _gender = widget.accountGender ?? 'other';
+    _birthDate = widget.accountBirthDate;
   }
+
+  String get _accountEmail =>
+      widget.accountEmail ?? AccountIdentity.email(widget.user);
 
   @override
   void dispose() {
@@ -108,6 +126,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     try {
       await widget.profileService.saveProfile(
         user: widget.user,
+        email: _accountEmail,
         firstName: _firstName.text,
         middleName: _middleName.text,
         lastName: _lastName.text,
@@ -119,8 +138,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         weightKG: double.parse(_weight.text),
         activityLevel: _activityLevel,
         goal: _goal,
-        locale: _locale,
-        units: _units,
+        locale: Localizations.localeOf(context).languageCode,
         bio: _bio.text,
         avatarUrl: _avatarUrl,
       );
@@ -165,7 +183,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                 style: TextStyle(
                   color: Color(0xFF0D1930),
                   fontSize: 30,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
@@ -199,7 +217,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               ),
               const SizedBox(height: 12),
               TextFormField(
-                initialValue: widget.user.email ?? '',
+                initialValue: _accountEmail,
                 readOnly: true,
                 decoration: InputDecoration(
                   labelText: l10n.email,
@@ -288,20 +306,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
               ),
               const SizedBox(height: 12),
               _field(_bio, l10n.bioOptional, maxLines: 3),
-              const SizedBox(height: 18),
-              _segmented(
-                label: l10n.language,
-                values: {'id': l10n.indonesian, 'en': l10n.english},
-                selected: _locale,
-                onChanged: (value) => setState(() => _locale = value),
-              ),
-              const SizedBox(height: 14),
-              _segmented(
-                label: l10n.units,
-                values: {'metric': l10n.metric, 'imperial': l10n.imperial},
-                selected: _units,
-                onChanged: (value) => setState(() => _units = value),
-              ),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -383,33 +387,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           )
           .toList(growable: false),
       onChanged: onChanged,
-    );
-  }
-
-  Widget _segmented({
-    required String label,
-    required Map<String, String> values,
-    required String selected,
-    required ValueChanged<String> onChanged,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(color: Colors.grey.shade700)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: values.entries
-              .map(
-                (entry) => ChoiceChip(
-                  label: Text(entry.value),
-                  selected: selected == entry.key,
-                  onSelected: (_) => onChanged(entry.key),
-                ),
-              )
-              .toList(),
-        ),
-      ],
     );
   }
 }

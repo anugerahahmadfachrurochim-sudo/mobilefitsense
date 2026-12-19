@@ -154,7 +154,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
       children: [
         Text(
           l10n.chooseSport,
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -177,7 +177,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
             children: [
               Text(
                 l10n.startActivity,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               for (final item in [
@@ -297,7 +297,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                                 '${index + 1} km',
                                 style: const TextStyle(
                                   fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -329,7 +329,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                 _label(session.kind, l10n),
                 style: const TextStyle(
                   fontSize: 18,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -339,7 +339,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
         const SizedBox(height: 6),
         Text(
           _duration(session.elapsed),
-          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w600),
         ),
         Expanded(
           child: ListView(
@@ -377,7 +377,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                             '${_intensityLabel(prediction.intensity, l10n)} · '
                             '${l10n.mlScore} '
                             '${prediction.performanceScore.round()}',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           Text(
                             '${_recommendationLabel(prediction.recommendation, l10n)} '
@@ -491,7 +491,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 2),
             Text(
