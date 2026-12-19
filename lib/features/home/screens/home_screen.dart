@@ -24,9 +24,11 @@ import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/common/widgets/error_state.dart';
+import 'package:mobile/common/widgets/app_card.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/common/widgets/app_bottom_nav.dart';
 import 'package:mobile/common/widgets/fit_sense_section_header.dart';
+import 'package:mobile/common/widgets/glass_search_field.dart';
 import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
@@ -285,6 +287,7 @@ class _HomeContentState extends State<_HomeContent> {
   int _pendingWrites = 0;
   bool _started = false;
   CachedAsyncLoader<HomeModel>? _resolvedCachedLoader;
+  String _searchQuery = '';
 
   @override
   void didChangeDependencies() {
@@ -388,6 +391,8 @@ class _HomeContentState extends State<_HomeContent> {
         fromCache: _fromCache,
         savedAt: _savedAt,
         pendingWrites: _pendingWrites,
+        searchQuery: _searchQuery,
+        onSearchChanged: (value) => setState(() => _searchQuery = value),
       ),
     );
   }
@@ -400,6 +405,8 @@ class _HomeLoadedContent extends StatelessWidget {
     this.fromCache = false,
     this.savedAt,
     this.pendingWrites = 0,
+    required this.searchQuery,
+    required this.onSearchChanged,
   });
 
   final String name;
@@ -407,6 +414,8 @@ class _HomeLoadedContent extends StatelessWidget {
   final bool fromCache;
   final DateTime? savedAt;
   final int pendingWrites;
+  final String searchQuery;
+  final ValueChanged<String> onSearchChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -440,203 +449,91 @@ class _HomeLoadedContent extends StatelessWidget {
           AppFormatters.date(home.date),
           style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
         ),
+        const SizedBox(height: 16),
+        GlassSearchField(hint: l10n.searchHint, onChanged: onSearchChanged),
         const SizedBox(height: 20),
-        const _RoundMenu(),
-        const SizedBox(height: 20),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [FitSenseTheme.orange, Color(0xFFFF9A5C)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: AppPhoto(
-                  'assets/images/photos/home_hero.jpg',
-                  radius: 0,
-                  fit: BoxFit.cover,
-                ),
+        if (searchQuery.trim().isEmpty) ...[
+          const _RoundMenu(),
+          const SizedBox(height: 20),
+          Container(
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [FitSenseTheme.orange, Color(0xFFFF9A5C)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: [
-                        FitSenseTheme.orange.withValues(alpha: .94),
-                        FitSenseTheme.orange.withValues(alpha: .35),
-                      ],
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AppPhoto(
+                    'assets/images/photos/home_hero.jpg',
+                    radius: 0,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [
+                          FitSenseTheme.orange.withValues(alpha: .94),
+                          FitSenseTheme.orange.withValues(alpha: .35),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.snapshot,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: .9),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      l10n.smallSteps,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 27,
-                        height: 1.08,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -1,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: LinearProgressIndicator(
-                        value: consistency / 100,
-                        minHeight: 9,
-                        backgroundColor: Colors.white24,
-                        valueColor: const AlwaysStoppedAnimation(Colors.white),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      l10n.activityGoal(consistency),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: .9),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 28),
-        FitSenseSectionHeader(
-          title: l10n.yourMetrics,
-          actionLabel: l10n.seeAll,
-          onAction: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => StandaloneTabScaffold(
-                title: l10n.yourProgress,
-                child: const ProgressScreen(),
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: MetricStatCard(
-                icon: Icons.local_fire_department_outlined,
-                value: home.caloriesBurned.toStringAsFixed(0),
-                label: l10n.kcalBurned,
-                tint: Color(0xFFFFE8D2),
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: MetricStatCard(
-                icon: Icons.favorite_border,
-                value: home.averageHeartRate == 0
-                    ? '--'
-                    : '${home.averageHeartRate}',
-                label: l10n.bpmAverage,
-                tint: Color(0xFFFFE0E7),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricStatCard(
-                icon: Icons.directions_run_outlined,
-                value: '${home.activeMinutes}',
-                label: l10n.activeMinutes,
-                tint: Color(0xFFE2F4FF),
-              ),
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: MetricStatCard(
-                icon: Icons.flag_outlined,
-                value: '${home.completedWorkouts}',
-                label: l10n.workouts,
-                tint: Color(0xFFE9FBC4),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                ProgressRing(
-                  value: consistency / 100,
-                  centerLabel: '$consistency%',
-                  caption: l10n.consistency,
-                  size: 104,
-                  strokeWidth: 10,
-                ),
-                const SizedBox(width: 18),
-                Expanded(
+                Padding(
+                  padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l10n.yourProgress,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 10),
-                      _SummaryLine(
-                        icon: Icons.calendar_today_outlined,
-                        text: '${home.activeDays}/7 ${l10n.activeDays}',
-                      ),
-                      _SummaryLine(
-                        icon: Icons.fitness_center,
-                        text: '${home.completedWorkouts} ${l10n.workouts}',
-                      ),
-                      _SummaryLine(
-                        icon: Icons.favorite_border,
-                        text: home.averageHeartRate == 0
-                            ? l10n.noHealthData
-                            : '${home.averageHeartRate} ${l10n.bpmAverage}',
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => StandaloneTabScaffold(
-                                title: l10n.yourProgress,
-                                child: const ProgressScreen(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.snapshot,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: .9),
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
-                          child: Text(l10n.seeAll),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        l10n.smallSteps,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 27,
+                          height: 1.08,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -1,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: LinearProgressIndicator(
+                          value: consistency / 100,
+                          minHeight: 9,
+                          backgroundColor: Colors.white24,
+                          valueColor: const AlwaysStoppedAnimation(
+                            Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        l10n.activityGoal(consistency),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: .9),
                         ),
                       ),
                     ],
@@ -645,41 +542,138 @@ class _HomeLoadedContent extends StatelessWidget {
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 24),
-        FitSenseSectionHeader(
-          title: l10n.personalInsights,
-          actionLabel: l10n.seeAll,
-          onAction: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
-          ),
-        ),
-        const SizedBox(height: 10),
-        if (home.insights.isEmpty)
-          InsightCard(
-            title: l10n.firstInsight,
-            summary: l10n.completeWorkout,
+          const SizedBox(height: 28),
+          FitSenseSectionHeader(
+            title: l10n.yourMetrics,
             actionLabel: l10n.seeAll,
-            onAction: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
-              );
-            },
-          )
-        else
-          for (final item in home.insights.take(2)) ...[
+            onAction: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => StandaloneTabScaffold(
+                  title: l10n.yourProgress,
+                  child: const ProgressScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: MetricStatCard(
+                  icon: Icons.local_fire_department_outlined,
+                  value: home.caloriesBurned.toStringAsFixed(0),
+                  label: l10n.kcalBurned,
+                  tint: Color(0xFFFFE8D2),
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: MetricStatCard(
+                  icon: Icons.favorite_border,
+                  value: home.averageHeartRate == 0
+                      ? '--'
+                      : '${home.averageHeartRate}',
+                  label: l10n.bpmAverage,
+                  tint: Color(0xFFFFE0E7),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: MetricStatCard(
+                  icon: Icons.directions_run_outlined,
+                  value: '${home.activeMinutes}',
+                  label: l10n.activeMinutes,
+                  tint: Color(0xFFE2F4FF),
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: MetricStatCard(
+                  icon: Icons.flag_outlined,
+                  value: '${home.completedWorkouts}',
+                  label: l10n.workouts,
+                  tint: Color(0xFFE9FBC4),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  ProgressRing(
+                    value: consistency / 100,
+                    centerLabel: '$consistency%',
+                    caption: l10n.consistency,
+                    size: 104,
+                    strokeWidth: 10,
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.yourProgress,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 10),
+                        _SummaryLine(
+                          icon: Icons.calendar_today_outlined,
+                          text: '${home.activeDays}/7 ${l10n.activeDays}',
+                        ),
+                        _SummaryLine(
+                          icon: Icons.fitness_center,
+                          text: '${home.completedWorkouts} ${l10n.workouts}',
+                        ),
+                        _SummaryLine(
+                          icon: Icons.favorite_border,
+                          text: home.averageHeartRate == 0
+                              ? l10n.noHealthData
+                              : '${home.averageHeartRate} ${l10n.bpmAverage}',
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => StandaloneTabScaffold(
+                                  title: l10n.yourProgress,
+                                  child: const ProgressScreen(),
+                                ),
+                              ),
+                            ),
+                            child: Text(l10n.seeAll),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          FitSenseSectionHeader(
+            title: l10n.personalInsights,
+            actionLabel: l10n.seeAll,
+            onAction: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (home.insights.isEmpty)
             InsightCard(
-              title: item.title,
-              summary: item.summary,
-              evidence: item.evidence.isEmpty
-                  ? item.disclaimer
-                  : item.evidence.join(' • '),
-              priority: switch (item.priority) {
-                'high' => InsightPriority.high,
-                'low' => InsightPriority.low,
-                _ => InsightPriority.normal,
-              },
-              actionLabel: l10n.viewDetail,
+              title: l10n.firstInsight,
+              summary: l10n.completeWorkout,
+              actionLabel: l10n.seeAll,
               onAction: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -687,30 +681,142 @@ class _HomeLoadedContent extends StatelessWidget {
                   ),
                 );
               },
-            ),
-            const SizedBox(height: 12),
-          ],
-        const SizedBox(height: 16),
-        Card(
-          child: ListTile(
-            leading: Icon(Icons.favorite_border, color: scheme.error),
-            title: Text(l10n.healthAndHeart),
-            subtitle: Text(
-              home.averageHeartRate == 0
-                  ? l10n.noHealthData
-                  : '${home.averageHeartRate} bpm ${l10n.bpmAverage}',
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const HealthSummaryScreen(),
+            )
+          else
+            for (final item in home.insights.take(2)) ...[
+              InsightCard(
+                title: item.title,
+                summary: item.summary,
+                evidence: item.evidence.isEmpty
+                    ? item.disclaimer
+                    : item.evidence.join(' • '),
+                priority: switch (item.priority) {
+                  'high' => InsightPriority.high,
+                  'low' => InsightPriority.low,
+                  _ => InsightPriority.normal,
+                },
+                actionLabel: l10n.viewDetail,
+                onAction: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const InsightsScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.favorite_border, color: scheme.error),
+              title: Text(l10n.healthAndHeart),
+              subtitle: Text(
+                home.averageHeartRate == 0
+                    ? l10n.noHealthData
+                    : '${home.averageHeartRate} bpm ${l10n.bpmAverage}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const HealthSummaryScreen(),
+                ),
               ),
             ),
           ),
-        ),
+        ] else
+          _HomeSearchResults(query: searchQuery, home: home),
       ],
     );
   }
+}
+
+List<({IconData icon, String label, WidgetBuilder builder, Color color})>
+_menuItems(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return [
+    (
+      icon: Icons.monitor_heart_outlined,
+      label: l10n.healthAssessment,
+      builder: (_) => const HealthAssessmentScreen(),
+      color: const Color(0xFFE5484D),
+    ),
+    (
+      icon: Icons.sick_outlined,
+      label: l10n.symptomChecker,
+      builder: (_) => const SymptomCheckerScreen(),
+      color: const Color(0xFFF97316),
+    ),
+    (
+      icon: Icons.restaurant_outlined,
+      label: l10n.nutrition,
+      builder: (_) => const NutritionScreen(),
+      color: const Color(0xFF16A34A),
+    ),
+    (
+      icon: Icons.accessibility_new,
+      label: l10n.bodyMetrics,
+      builder: (_) => const BodyMetricsScreen(),
+      color: const Color(0xFF2563EB),
+    ),
+    (
+      icon: Icons.flag_outlined,
+      label: l10n.goalsAndTargets,
+      builder: (_) => const GoalsScreen(),
+      color: const Color(0xFF7C3AED),
+    ),
+    (
+      icon: Icons.directions_run_outlined,
+      label: l10n.activity,
+      builder: (_) => StandaloneTabScaffold(
+        title: l10n.activity,
+        child: const ActivityScreen(),
+      ),
+      color: const Color(0xFF0D9488),
+    ),
+    (
+      icon: Icons.fitness_center_outlined,
+      label: l10n.workouts,
+      builder: (_) => StandaloneTabScaffold(
+        title: l10n.workouts,
+        child: const WorkoutScreen(),
+      ),
+      color: const Color(0xFF4F46E5),
+    ),
+    (
+      icon: Icons.insights_outlined,
+      label: l10n.yourProgress,
+      builder: (_) => StandaloneTabScaffold(
+        title: l10n.yourProgress,
+        child: const ProgressScreen(),
+      ),
+      color: const Color(0xFFCA8A04),
+    ),
+    (
+      icon: Icons.auto_awesome_outlined,
+      label: l10n.personalInsights,
+      builder: (_) => const InsightsScreen(),
+      color: const Color(0xFF0891B2),
+    ),
+    (
+      icon: Icons.favorite_border,
+      label: l10n.healthMenu,
+      builder: (_) => const HealthSummaryScreen(),
+      color: const Color(0xFFDB2777),
+    ),
+    (
+      icon: Icons.notifications_outlined,
+      label: l10n.notifications,
+      builder: (_) => const NotificationsScreen(),
+      color: const Color(0xFFEA580C),
+    ),
+    (
+      icon: Icons.settings_outlined,
+      label: l10n.settings,
+      builder: (_) => const SettingsScreen(),
+      color: const Color(0xFF475569),
+    ),
+  ];
 }
 
 class _RoundMenu extends StatelessWidget {
@@ -718,91 +824,7 @@ class _RoundMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final items =
-        <({IconData icon, String label, WidgetBuilder builder, Color color})>[
-          (
-            icon: Icons.monitor_heart_outlined,
-            label: l10n.healthAssessment,
-            builder: (_) => const HealthAssessmentScreen(),
-            color: const Color(0xFFE5484D),
-          ),
-          (
-            icon: Icons.sick_outlined,
-            label: l10n.symptomChecker,
-            builder: (_) => const SymptomCheckerScreen(),
-            color: const Color(0xFFF97316),
-          ),
-          (
-            icon: Icons.restaurant_outlined,
-            label: l10n.nutrition,
-            builder: (_) => const NutritionScreen(),
-            color: const Color(0xFF16A34A),
-          ),
-          (
-            icon: Icons.accessibility_new,
-            label: l10n.bodyMetrics,
-            builder: (_) => const BodyMetricsScreen(),
-            color: const Color(0xFF2563EB),
-          ),
-          (
-            icon: Icons.flag_outlined,
-            label: l10n.goalsAndTargets,
-            builder: (_) => const GoalsScreen(),
-            color: const Color(0xFF7C3AED),
-          ),
-          (
-            icon: Icons.directions_run_outlined,
-            label: l10n.activity,
-            builder: (_) => StandaloneTabScaffold(
-              title: l10n.activity,
-              child: const ActivityScreen(),
-            ),
-            color: const Color(0xFF0D9488),
-          ),
-          (
-            icon: Icons.fitness_center_outlined,
-            label: l10n.workouts,
-            builder: (_) => StandaloneTabScaffold(
-              title: l10n.workouts,
-              child: const WorkoutScreen(),
-            ),
-            color: const Color(0xFF4F46E5),
-          ),
-          (
-            icon: Icons.insights_outlined,
-            label: l10n.yourProgress,
-            builder: (_) => StandaloneTabScaffold(
-              title: l10n.yourProgress,
-              child: const ProgressScreen(),
-            ),
-            color: const Color(0xFFCA8A04),
-          ),
-          (
-            icon: Icons.auto_awesome_outlined,
-            label: l10n.personalInsights,
-            builder: (_) => const InsightsScreen(),
-            color: const Color(0xFF0891B2),
-          ),
-          (
-            icon: Icons.favorite_border,
-            label: l10n.healthMenu,
-            builder: (_) => const HealthSummaryScreen(),
-            color: const Color(0xFFDB2777),
-          ),
-          (
-            icon: Icons.notifications_outlined,
-            label: l10n.notifications,
-            builder: (_) => const NotificationsScreen(),
-            color: const Color(0xFFEA580C),
-          ),
-          (
-            icon: Icons.settings_outlined,
-            label: l10n.settings,
-            builder: (_) => const SettingsScreen(),
-            color: const Color(0xFF475569),
-          ),
-        ];
+    final items = _menuItems(context);
     return SizedBox(
       height: 106,
       child: ListView.separated(
@@ -875,6 +897,101 @@ class _SummaryLine extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Live results for the home search: app features (menu destinations) and
+/// personal insights, both filtered by the typed query.
+class _HomeSearchResults extends StatelessWidget {
+  const _HomeSearchResults({required this.query, required this.home});
+
+  final String query;
+  final HomeModel home;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final needle = query.trim().toLowerCase();
+    final menu = [
+      for (final item in _menuItems(context))
+        if (item.label.toLowerCase().contains(needle)) item,
+    ];
+    final insights = [
+      for (final insight in home.insights)
+        if (insight.title.toLowerCase().contains(needle) ||
+            insight.summary.toLowerCase().contains(needle))
+          insight,
+    ];
+    if (menu.isEmpty && insights.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Text(
+          l10n.searchNoResults(query.trim()),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (menu.isNotEmpty) ...[
+          FitSenseSectionHeader(title: l10n.searchFeatures),
+          const SizedBox(height: 10),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var index = 0; index < menu.length; index++) ...[
+                  if (index > 0) const Divider(height: 1),
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: menu[index].color.withValues(alpha: .14),
+                      child: Icon(
+                        menu[index].icon,
+                        color: menu[index].color,
+                        size: 20,
+                      ),
+                    ),
+                    title: Text(menu[index].label),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: menu[index].builder),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        if (insights.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          FitSenseSectionHeader(title: l10n.personalInsights),
+          const SizedBox(height: 10),
+          for (final insight in insights) ...[
+            InsightCard(
+              title: insight.title,
+              summary: insight.summary,
+              evidence: insight.evidence.isEmpty
+                  ? insight.disclaimer
+                  : insight.evidence.join(' • '),
+              priority: switch (insight.priority) {
+                'high' => InsightPriority.high,
+                'low' => InsightPriority.low,
+                _ => InsightPriority.normal,
+              },
+              actionLabel: l10n.viewDetail,
+              onAction: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ],
     );
   }
 }

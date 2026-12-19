@@ -1,7 +1,9 @@
 enum ActivityKind {
   walking,
+  outdoorWalking,
   jogging,
   running,
+  outdoorRunning,
   cycling,
   fitness,
   gym,
@@ -15,6 +17,8 @@ enum ActivityKind {
   /// Wire value shared with the backend and the ML observation schema.
   String get apiValue => switch (this) {
     ActivityKind.homeWorkout => 'home_workout',
+    ActivityKind.outdoorWalking => 'outdoor_walking',
+    ActivityKind.outdoorRunning => 'outdoor_running',
     _ => name,
   };
 }
@@ -202,10 +206,10 @@ class LiveActivitySession {
 
   double get caloriesPerMinute => switch (kind) {
     ActivityKind.cycling => 9,
-    ActivityKind.running => 12,
+    ActivityKind.running || ActivityKind.outdoorRunning => 12,
     ActivityKind.jogging => 10,
     ActivityKind.workout => 10,
-    ActivityKind.walking => 5,
+    ActivityKind.walking || ActivityKind.outdoorWalking => 5,
     ActivityKind.fitness => 8,
     ActivityKind.gym => 8,
     ActivityKind.homeWorkout => 9,
@@ -241,8 +245,10 @@ class LiveActivitySession {
 
 ActivityKind _activityKind(String? value) => switch (value) {
   'walking' => ActivityKind.walking,
+  'outdoor_walking' || 'outdoorWalking' => ActivityKind.outdoorWalking,
   'jogging' => ActivityKind.jogging,
   'running' => ActivityKind.running,
+  'outdoor_running' || 'outdoorRunning' => ActivityKind.outdoorRunning,
   'cycling' => ActivityKind.cycling,
   'fitness' => ActivityKind.fitness,
   'gym' => ActivityKind.gym,

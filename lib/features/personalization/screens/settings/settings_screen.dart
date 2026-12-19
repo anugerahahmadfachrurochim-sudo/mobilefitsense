@@ -13,6 +13,7 @@ import '../edit_profile/edit_profile_screen.dart';
 import 'account_settings_screen.dart';
 import 'help_about_screen.dart';
 import 'health_data_settings_screen.dart';
+import 'licenses_screen.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_security_screen.dart';
 import 'settings_content_widgets.dart';
@@ -199,11 +200,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onTap: () => _open(context, PrivacySecurityScreen(user: user)),
               ),
             ]),
-            _tile(
-              icon: Icons.workspace_premium_outlined,
-              title: l10n.settingsLicenses,
-              subtitle: l10n.settingsVersion,
-              onTap: () => _open(context, const HelpAboutScreen()),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: _tile(
+                icon: Icons.workspace_premium_outlined,
+                title: l10n.settingsLicenses,
+                subtitle: l10n.settingsVersion,
+                onTap: () => _open(context, const LicensesScreen()),
+              ),
             ),
             const SizedBox(height: AppSizes.medium),
             AppCard(

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/glass_search_field.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -13,6 +14,11 @@ import 'settings_content_widgets.dart';
 /// catalog (`/api/content/settings?page=licenses`) in the active language,
 /// with a bundled EN/ID fallback while offline. The license texts themselves
 /// come from [LicenseRegistry].
+///
+/// Many packages share the exact same license document (standard BSD/Apache
+/// boilerplate), so entries are grouped by unique license text instead of by
+/// package: every card is genuinely different, and each card lists the
+/// packages that use it. A search field filters by package name or text.
 class LicensesScreen extends StatefulWidget {
   const LicensesScreen({super.key, this.contentLoader});
 
@@ -25,11 +31,13 @@ class LicensesScreen extends StatefulWidget {
 }
 
 class _LicensesScreenState extends State<LicensesScreen> {
-  late final Future<List<({String package, List<String> blocks})>> _licenses =
+  String _query = '';
+
+  late final Future<List<({String text, List<String> packages})>> _licenses =
       _load();
 
-  Future<List<({String package, List<String> blocks})>> _load() async {
-    final grouped = <String, List<String>>{};
+  Future<List<({String text, List<String> packages})>> _load() async {
+    final byText = <String, Set<String>>{};
     await for (final entry in LicenseRegistry.licenses) {
       final blocks = <String>[];
       for (final paragraph in entry.paragraphs) {
@@ -40,13 +48,30 @@ class _LicensesScreenState extends State<LicensesScreen> {
           blocks.add('$indent${paragraph.text}'.trimRight());
         }
       }
-      final text = blocks.join('\n\n');
-      for (final package in entry.packages) {
-        grouped.putIfAbsent(package, () => []).add(text);
-      }
+      final text = blocks.join('\n\n').trim();
+      if (text.isEmpty) continue;
+      byText.putIfAbsent(text, () => <String>{}).addAll(entry.packages);
     }
-    final names = grouped.keys.toList()..sort();
-    return [for (final name in names) (package: name, blocks: grouped[name]!)];
+    final grouped = [
+      for (final entry in byText.entries)
+        (text: entry.key, packages: entry.value.toList()..sort()),
+    ];
+    grouped.sort((a, b) {
+      final byCount = b.packages.length.compareTo(a.packages.length);
+      if (byCount != 0) return byCount;
+      return (a.packages.firstOrNull ?? '').compareTo(
+        b.packages.firstOrNull ?? '',
+      );
+    });
+    return grouped;
+  }
+
+  String _title(String text) {
+    final line = text
+        .split('\n')
+        .map((value) => value.trim())
+        .firstWhere((value) => value.isNotEmpty, orElse: () => 'License');
+    return line.length > 80 ? '${line.substring(0, 80)}…' : line;
   }
 
   @override
@@ -72,10 +97,21 @@ class _LicensesScreenState extends State<LicensesScreen> {
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
-              final licenses = snapshot.data!;
+              final all = snapshot.data!;
+              final query = _query;
+              final visible = query.isEmpty
+                  ? all
+                  : [
+                      for (final license in all)
+                        if (license.text.toLowerCase().contains(query) ||
+                            license.packages.any(
+                              (name) => name.toLowerCase().contains(query),
+                            ))
+                          license,
+                    ];
               return ListView.separated(
                 padding: AppSizes.pagePadding,
-                itemCount: licenses.length + 1,
+                itemCount: visible.length + 2,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   if (index == 0) {
@@ -86,10 +122,30 @@ class _LicensesScreenState extends State<LicensesScreen> {
                       copyright: copyright.body ?? '',
                     );
                   }
-                  final license = licenses[index - 1];
+                  if (index == 1) {
+                    return GlassSearchField(
+                      hint: l10n.isIndonesian
+                          ? 'Cari paket atau lisensi…'
+                          : 'Search packages or licenses…',
+                      onChanged: (value) =>
+                          setState(() => _query = value.trim().toLowerCase()),
+                    );
+                  }
+                  if (visible.isEmpty) {
+                    return Text(
+                      l10n.isIndonesian
+                          ? 'Tidak ada lisensi yang cocok.'
+                          : 'No matching licenses.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    );
+                  }
+                  final license = visible[index - 2];
                   return _LicenseCard(
-                    package: license.package,
-                    blocks: license.blocks,
+                    title: _title(license.text),
+                    packages: license.packages,
+                    text: license.text,
                   );
                 },
               );
@@ -153,26 +209,33 @@ class _CopyrightCard extends StatelessWidget {
 }
 
 class _LicenseCard extends StatelessWidget {
-  const _LicenseCard({required this.package, required this.blocks});
+  const _LicenseCard({
+    required this.title,
+    required this.packages,
+    required this.text,
+  });
 
-  final String package;
-  final List<String> blocks;
+  final String title;
+  final List<String> packages;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
-    final count = blocks.length;
+    final count = packages.length;
     final unit = l10n.isIndonesian
-        ? 'lisensi'
-        : (count == 1 ? 'license' : 'licenses');
+        ? 'paket'
+        : (count == 1 ? 'package' : 'packages');
     return AppCard(
       padding: EdgeInsets.zero,
       child: ExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 18),
         childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         title: Text(
-          package,
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
@@ -180,21 +243,46 @@ class _LicenseCard extends StatelessWidget {
           style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
         ),
         children: [
-          for (final block in blocks)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: SelectableText(
-                  block,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.45,
-                    color: scheme.onSurfaceVariant,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final package in packages)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      package,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.primary,
+                      ),
+                    ),
                   ),
-                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SelectableText(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.45,
+                color: scheme.onSurfaceVariant,
               ),
             ),
+          ),
         ],
       ),
     );

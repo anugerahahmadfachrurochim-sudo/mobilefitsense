@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
 import '../../../common/widgets/glass_card.dart';
+import '../../../data/repositories/repository_support.dart';
 import '../../../localization/app_localizations.dart';
 import '../controllers/live_activity_controller.dart';
 import '../models/activity_models.dart';
@@ -22,15 +23,18 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   final _mapController = MapController();
   ActivityKind _kind = ActivityKind.running;
   int _lastFittedPoints = 0;
+  bool _saving = false;
 
   static const _kinds = [
     ActivityKind.walking,
+    ActivityKind.outdoorWalking,
     ActivityKind.jogging,
     ActivityKind.running,
+    ActivityKind.outdoorRunning,
     ActivityKind.cycling,
     ActivityKind.fitness,
     ActivityKind.gym,
-    ActivityKind.homeWorkout,
+    ActivityKind.workout,
   ];
 
   @override
@@ -52,23 +56,28 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
 
   String _label(ActivityKind kind, AppLocalizations l10n) => switch (kind) {
     ActivityKind.walking => l10n.walking,
+    ActivityKind.outdoorWalking => l10n.outdoorWalking,
     ActivityKind.jogging => l10n.jogging,
     ActivityKind.running => l10n.running,
+    ActivityKind.outdoorRunning => l10n.outdoorRunning,
     ActivityKind.cycling => l10n.cycling,
     ActivityKind.fitness => l10n.fitness,
     ActivityKind.gym => l10n.gym,
     ActivityKind.homeWorkout => l10n.homeWorkout,
+    ActivityKind.workout => l10n.homeWorkout,
     _ => l10n.activity,
   };
 
   IconData _kindIcon(ActivityKind kind) => switch (kind) {
-    ActivityKind.walking => Icons.directions_walk,
+    ActivityKind.walking ||
+    ActivityKind.outdoorWalking => Icons.directions_walk,
     ActivityKind.jogging => Icons.directions_run,
-    ActivityKind.running => Icons.speed,
+    ActivityKind.running || ActivityKind.outdoorRunning => Icons.speed,
     ActivityKind.cycling => Icons.pedal_bike,
     ActivityKind.fitness => Icons.favorite,
     ActivityKind.gym => Icons.fitness_center,
     ActivityKind.homeWorkout => Icons.sports_gymnastics,
+    ActivityKind.workout => Icons.sports_gymnastics,
     _ => Icons.fitness_center,
   };
 
@@ -93,25 +102,50 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
       };
 
   Future<void> _finish() async {
+    if (_saving) return;
     final input = _tracker.stop();
     if (input == null) return;
+    await _save(input);
+  }
+
+  Future<void> _save(ActivityLogInput input) async {
     final l10n = AppLocalizations.of(context);
     final repository = AppBindingsScope.maybeOf(context)?.activityRepository;
     var saved = true;
+    var queued = false;
     if (repository != null) {
+      setState(() => _saving = true);
       try {
         await repository.logActivity(input);
+      } on QueuedWriteException {
+        // Stored on the device and synced later: still a successful save.
+        queued = true;
       } catch (_) {
         saved = false;
+      } finally {
+        if (mounted) setState(() => _saving = false);
       }
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    if (saved) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(queued ? l10n.changesQueued : l10n.activitySaved),
+        ),
+      );
+      Navigator.of(context).pop(true);
+      return;
+    }
+    messenger.showSnackBar(
       SnackBar(
-        content: Text(saved ? l10n.activitySaved : l10n.activitySaveFailed),
+        content: Text(l10n.activitySaveFailed),
+        action: SnackBarAction(
+          label: l10n.retry,
+          onPressed: () => _save(input),
+        ),
       ),
     );
-    if (saved) Navigator.of(context).pop();
   }
 
   void _fitRoute(List<LatLng> points) {
@@ -412,8 +446,14 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: FilledButton.icon(
-                onPressed: _finish,
-                icon: const Icon(Icons.stop),
+                onPressed: _saving ? null : _finish,
+                icon: _saving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.stop),
                 label: Text(l10n.finish),
               ),
             ),

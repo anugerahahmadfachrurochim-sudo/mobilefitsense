@@ -12,6 +12,7 @@ export 'widgets/app_text_field.dart';
 export 'widgets/empty_state.dart';
 export 'widgets/error_state.dart';
 export 'widgets/fit_sense_section_header.dart';
+export 'widgets/glass_search_field.dart';
 export 'widgets/health_alert_card.dart';
 export 'widgets/insight_card.dart';
 export 'widgets/loading_skeleton.dart';

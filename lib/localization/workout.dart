@@ -19,6 +19,8 @@ const Map<String, String> workoutId = {
   'workout.exercise_sets_seconds': '{sets} set • {seconds} detik',
   'workout.mark_complete': 'Tandai selesai',
   'workout.completed_exercise': 'Selesai',
+  'workout.session_saved': 'Latihan tersimpan.',
+  'workout.session_save_failed': 'Gagal menyimpan latihan.',
 };
 
 const Map<String, String> workoutEn = {
@@ -38,6 +40,8 @@ const Map<String, String> workoutEn = {
   'workout.exercise_sets_seconds': '{sets} sets • {seconds} sec',
   'workout.mark_complete': 'Mark complete',
   'workout.completed_exercise': 'Completed',
+  'workout.session_saved': 'Workout saved.',
+  'workout.session_save_failed': 'Failed to save workout.',
 };
 
 extension WorkoutText on AppLocalizations {
@@ -71,4 +75,8 @@ extension WorkoutText on AppLocalizations {
       _text('workout.mark_complete', workoutId, workoutEn);
   String get completedExercise =>
       _text('workout.completed_exercise', workoutId, workoutEn);
+  String get workoutSaved =>
+      _text('workout.session_saved', workoutId, workoutEn);
+  String get workoutSaveFailed =>
+      _text('workout.session_save_failed', workoutId, workoutEn);
 }

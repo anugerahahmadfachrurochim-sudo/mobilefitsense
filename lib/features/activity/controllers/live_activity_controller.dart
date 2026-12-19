@@ -170,7 +170,10 @@ class LiveActivityController extends ChangeNotifier {
       kind: current.kind,
       title: current.kind.name,
       startedAt: current.startedAt,
-      durationMinutes: current.elapsed.inMinutes,
+      durationMinutes: ((current.elapsed.inSeconds + 59) ~/ 60).clamp(
+        1,
+        24 * 60,
+      ),
       calories: current.calories,
       distanceMeters: current.distanceMeters,
       elevationGainMeters: current.elevationGainMeters,

@@ -8,6 +8,9 @@ const Map<String, String> homeId = {
   'home.good_evening': 'Selamat sore,',
   'home.good_night': 'Selamat malam,',
   'home.workouts_title': 'Latihan',
+  'home.search_hint': 'Cari fitur atau insight…',
+  'home.search_features': 'Fitur',
+  'home.search_no_results': 'Tidak ada hasil untuk "{query}".',
   'home.today': 'Hari ini',
   'home.snapshot': 'Ringkasan hari ini',
   'home.small_steps': 'Langkah kecil,\nmomentum besar.',
@@ -29,6 +32,9 @@ const Map<String, String> homeEn = {
   'home.good_evening': 'Good evening,',
   'home.good_night': 'Good night,',
   'home.workouts_title': 'Workouts',
+  'home.search_hint': 'Search features or insights…',
+  'home.search_features': 'Features',
+  'home.search_no_results': 'No results for "{query}".',
   'home.today': 'Today',
   'home.snapshot': 'Today’s snapshot',
   'home.small_steps': 'Small steps,\nbig momentum.',
@@ -50,6 +56,12 @@ extension HomeText on AppLocalizations {
   String get goodEvening => _text('home.good_evening', homeId, homeEn);
   String get goodNight => _text('home.good_night', homeId, homeEn);
   String get workoutsTitle => _text('home.workouts_title', homeId, homeEn);
+  String get searchHint => _text('home.search_hint', homeId, homeEn);
+  String get searchFeatures => _text('home.search_features', homeId, homeEn);
+  String searchNoResults(String query) => _format(
+    _text('home.search_no_results', homeId, homeEn),
+    {'query': query},
+  );
   String get today => _text('home.today', homeId, homeEn);
   String get snapshot => _text('home.snapshot', homeId, homeEn);
   String get smallSteps => _text('home.small_steps', homeId, homeEn);

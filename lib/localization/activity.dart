@@ -6,9 +6,13 @@ const Map<String, String> activityId = {
   'activity.title': 'Aktivitas',
   'activity.choose_sport': 'Pilih olahraga',
   'activity.jogging': 'Joging',
+  'activity.outdoor_walking': 'Jalan luar ruang',
+  'activity.outdoor_running': 'Lari luar ruang',
   'activity.fitness': 'Fitness',
   'activity.gym': 'Gym',
-  'activity.home_workout': 'Workout di rumah',
+  'activity.home_workout': 'Latihan',
+  'activity.duration_invalid': 'Durasi harus 1–1440 menit.',
+  'activity.calories_invalid': 'Masukkan jumlah kalori yang valid.',
   'activity.start_sport': 'Mulai olahraga',
   'activity.start_activity': 'Mulai aktivitas',
   'activity.live_gps_feature': 'GPS live dan pelacakan rute',
@@ -67,9 +71,13 @@ const Map<String, String> activityEn = {
   'activity.title': 'Activity',
   'activity.choose_sport': 'Choose a sport',
   'activity.jogging': 'Jogging',
+  'activity.outdoor_walking': 'Outdoor walk',
+  'activity.outdoor_running': 'Outdoor run',
   'activity.fitness': 'Fitness',
   'activity.gym': 'Gym',
-  'activity.home_workout': 'Home workout',
+  'activity.home_workout': 'Workout',
+  'activity.duration_invalid': 'Duration must be 1–1440 minutes.',
+  'activity.calories_invalid': 'Enter a valid calorie amount.',
   'activity.start_sport': 'Start sport',
   'activity.start_activity': 'Start activity',
   'activity.live_gps_feature': 'Live GPS and route tracking',
@@ -129,10 +137,18 @@ extension ActivityText on AppLocalizations {
   String get chooseSport =>
       _text('activity.choose_sport', activityId, activityEn);
   String get jogging => _text('activity.jogging', activityId, activityEn);
+  String get outdoorWalking =>
+      _text('activity.outdoor_walking', activityId, activityEn);
+  String get outdoorRunning =>
+      _text('activity.outdoor_running', activityId, activityEn);
   String get fitness => _text('activity.fitness', activityId, activityEn);
   String get gym => _text('activity.gym', activityId, activityEn);
   String get homeWorkout =>
       _text('activity.home_workout', activityId, activityEn);
+  String get durationInvalid =>
+      _text('activity.duration_invalid', activityId, activityEn);
+  String get caloriesInvalid =>
+      _text('activity.calories_invalid', activityId, activityEn);
   String get startSport =>
       _text('activity.start_sport', activityId, activityEn);
   String get startActivity =>
