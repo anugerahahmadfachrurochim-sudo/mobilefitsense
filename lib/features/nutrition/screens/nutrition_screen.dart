@@ -188,7 +188,7 @@ class _TotalsCard extends StatelessWidget {
                 _Total(
                   label: l10n.calories,
                   value: '${totals.calories.round()}',
-                  unit: 'kcal',
+                  unit: l10n.kcalUnit,
                 ),
                 _Total(
                   label: l10n.proteinGrams,

@@ -103,7 +103,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     ];
     final calories = prediction.calories;
     if (calories != null) {
-      parts.add('${l10n.calories}: ${calories.round()} kcal');
+      parts.add('${l10n.calories}: ${calories.round()} ${l10n.kcalUnit}');
     }
     final recommendation = prediction.recommendation;
     if (recommendation != null && recommendation.isNotEmpty) {
@@ -499,7 +499,10 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                   _metric(l10n.averageSpeed, session.speedLabel),
                   _metric(l10n.maxSpeed, session.maxSpeedLabel),
                   _metric(l10n.elevation, session.elevationGainLabel),
-                  _metric(l10n.calories, '${session.calories.round()} kcal'),
+                  _metric(
+                    l10n.calories,
+                    '${session.calories.round()} ${l10n.kcalUnit}',
+                  ),
                 ],
               ),
               const SizedBox(height: 12),

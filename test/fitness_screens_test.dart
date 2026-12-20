@@ -169,7 +169,7 @@ void main() {
 
     expect(find.text('Aktivitas'), findsOneWidget);
     expect(find.text('Jalan kaki'), findsOneWidget);
-    expect(find.text('164 kcal'), findsWidgets);
+    expect(find.text('164 kalori'), findsWidgets);
     expect(find.text('24'), findsOneWidget);
 
     await tester.tap(find.text('Jalan kaki'));
@@ -178,7 +178,7 @@ void main() {
     expect(find.text('Detail aktivitas'), findsOneWidget);
     expect(find.text('walk-1'), findsOneWidget);
     expect(find.text('24 menit'), findsOneWidget);
-    expect(find.text('164 kcal'), findsOneWidget);
+    expect(find.text('164 kalori'), findsOneWidget);
   });
 
   testWidgets('activity screen offers the empty state when nothing is logged', (

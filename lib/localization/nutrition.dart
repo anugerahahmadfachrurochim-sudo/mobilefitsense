@@ -6,7 +6,7 @@ const Map<String, String> nutritionId = {
   'nutrition.title': 'Nutrisi & kalori',
   'nutrition.log_meal': 'Catat makanan',
   'nutrition.meal_name': 'Nama makanan',
-  'nutrition.calories_kcal': 'Kalori (kcal)',
+  'nutrition.calories_kcal': 'Kalori',
   'nutrition.meal_type': 'Waktu makan',
   'nutrition.breakfast': 'Sarapan',
   'nutrition.lunch': 'Makan siang',
@@ -22,14 +22,14 @@ const Map<String, String> nutritionId = {
   'nutrition.meal_saved': 'Makanan dicatat.',
   'nutrition.name_required': 'Nama wajib diisi',
   'nutrition.activity_calories_unit': 'Kalori',
-  'nutrition.kcal_unit': 'kcal',
+  'nutrition.kcal_unit': 'kalori',
 };
 
 const Map<String, String> nutritionEn = {
   'nutrition.title': 'Nutrition & calories',
   'nutrition.log_meal': 'Log meal',
   'nutrition.meal_name': 'Food name',
-  'nutrition.calories_kcal': 'Calories (kcal)',
+  'nutrition.calories_kcal': 'Calories',
   'nutrition.meal_type': 'Meal type',
   'nutrition.breakfast': 'Breakfast',
   'nutrition.lunch': 'Lunch',
@@ -45,7 +45,7 @@ const Map<String, String> nutritionEn = {
   'nutrition.meal_saved': 'Meal logged.',
   'nutrition.name_required': 'Name is required',
   'nutrition.activity_calories_unit': 'Calories',
-  'nutrition.kcal_unit': 'kcal',
+  'nutrition.kcal_unit': 'calories',
 };
 
 extension NutritionText on AppLocalizations {

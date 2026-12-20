@@ -231,7 +231,7 @@ class _ActivityScreenState extends State<ActivityScreen>
             subtitle:
                 '${AppFormatters.date(record.startedAt)} • '
                 '${record.durationMinutes} ${l10n.minutes}',
-            value: '${record.calories.toStringAsFixed(0)} kcal',
+            value: '${record.calories.toStringAsFixed(0)} ${l10n.caloriesUnit}',
             icon: activityKindIcon(record.kind),
             onTap: () => _openDetails(record),
           ),
@@ -278,5 +278,4 @@ class _ActivityScreenState extends State<ActivityScreen>
     }
     await _load();
   }
-
 }

@@ -41,7 +41,7 @@ const Map<String, String> homeEn = {
   'home.activity_goal': '{percent}% of your daily activity goal',
   'home.your_metrics': 'Your metrics',
   'home.see_all': 'See all',
-  'home.kcal_burned': 'kcal burned',
+  'home.kcal_burned': 'calories burned',
   'home.bpm_average': 'bpm average',
   'home.active_minutes': 'active minutes',
   'home.workouts': 'workouts',

@@ -6,6 +6,8 @@ const Map<String, String> activityId = {
   'activity.title': 'Aktivitas',
   'activity.choose_sport': 'Pilih olahraga',
   'activity.jogging': 'Joging',
+  'activity.kcal_unit': 'kalori',
+  'activity.bpm_unit': 'denyut per menit',
   'activity.delete': 'Hapus',
   'activity.delete_confirm':
       'Hapus aktivitas ini? Tindakan ini tidak bisa dibatalkan.',
@@ -80,6 +82,8 @@ const Map<String, String> activityEn = {
   'activity.title': 'Activity',
   'activity.choose_sport': 'Choose a sport',
   'activity.jogging': 'Jogging',
+  'activity.kcal_unit': 'calories',
+  'activity.bpm_unit': 'beats per minute',
   'activity.delete': 'Delete',
   'activity.delete_confirm': 'Delete this activity? This cannot be undone.',
   'activity.deleted': 'Activity deleted.',
@@ -154,6 +158,9 @@ extension ActivityText on AppLocalizations {
   String get chooseSport =>
       _text('activity.choose_sport', activityId, activityEn);
   String get jogging => _text('activity.jogging', activityId, activityEn);
+  String get caloriesUnit =>
+      _text('activity.kcal_unit', activityId, activityEn);
+  String get bpmUnit => _text('activity.bpm_unit', activityId, activityEn);
   String get deleteLabel => _text('activity.delete', activityId, activityEn);
   String get deleteConfirm =>
       _text('activity.delete_confirm', activityId, activityEn);

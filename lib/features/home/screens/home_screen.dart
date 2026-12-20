@@ -169,7 +169,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = (widget.user.displayName ?? l10n.appName).trim();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      extendBody: true,
       body: SafeArea(
         child: Stack(
           children: [

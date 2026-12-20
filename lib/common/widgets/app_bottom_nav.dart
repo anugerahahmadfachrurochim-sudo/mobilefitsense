@@ -47,31 +47,24 @@ class AppBottomNav extends StatelessWidget {
       alpha: 0.45,
     );
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-            child: Container(
-              height: 56,
-              decoration: BoxDecoration(
-                color: (isDark ? FitSenseTheme.darkCard : Colors.white)
-                    .withValues(alpha: isDark ? 0.22 : 0.14),
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: isDark ? 0.16 : 0.45),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: Container(
+          decoration: BoxDecoration(
+            color: (isDark ? FitSenseTheme.darkCard : Colors.white).withValues(
+              alpha: isDark ? 0.55 : 0.6,
+            ),
+            border: Border(
+              top: BorderSide(
+                color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.5),
               ),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 56,
               child: Row(
                 children: [
                   for (var index = 0; index < items.length; index++)

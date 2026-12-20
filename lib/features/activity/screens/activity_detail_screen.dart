@@ -90,14 +90,14 @@ class ActivityDetailScreen extends StatelessWidget {
                 _DetailRow(
                   icon: Icons.local_fire_department_outlined,
                   label: l10n.caloriesBurned,
-                  value: _caloriesLabel(),
+                  value: _caloriesLabel(l10n),
                 ),
                 if (record.averageHeartRate != null) ...[
                   const Divider(height: 1),
                   _DetailRow(
                     icon: Icons.favorite_outline,
                     label: l10n.heartRate,
-                    value: '${record.averageHeartRate} bpm',
+                    value: '${record.averageHeartRate} ${l10n.bpmUnit}',
                   ),
                 ],
                 const Divider(height: 1),
@@ -120,12 +120,12 @@ class ActivityDetailScreen extends StatelessWidget {
     );
   }
 
-  String _caloriesLabel() {
+  String _caloriesLabel(AppLocalizations l10n) {
     final value = record.calories;
     final text = value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toStringAsFixed(1);
-    return '$text kcal';
+    return '$text ${l10n.caloriesUnit}';
   }
 
   static String _sourceLabel(String source, AppLocalizations l10n) =>
@@ -139,7 +139,6 @@ class ActivityDetailScreen extends StatelessWidget {
         'body_metrics' => l10n.sourceBodyMetrics,
         _ => source.isEmpty ? l10n.sourceActivity : source,
       };
-
 }
 
 class _DetailRow extends StatelessWidget {
