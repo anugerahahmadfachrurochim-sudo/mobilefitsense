@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_map/flutter_map.dart';
+import 'package:health/health.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
 import '../../../common/widgets/glass_card.dart';
+import '../../../data/models/intelligence_result.dart';
 import '../../../data/repositories/repository_support.dart';
+import '../../../data/services/platform_health_service.dart';
 import '../../../localization/app_localizations.dart';
+import '../../health_intelligence/intelligence_labels.dart';
 import '../controllers/live_activity_controller.dart';
 import '../models/activity_models.dart';
-import '../services/activity_ml_service.dart';
 
 class LiveActivityScreen extends StatefulWidget {
   const LiveActivityScreen({super.key});
@@ -19,11 +24,13 @@ class LiveActivityScreen extends StatefulWidget {
 
 class _LiveActivityScreenState extends State<LiveActivityScreen> {
   final _tracker = LiveActivityController();
-  final _ml = const ActivityMlService();
   final _mapController = MapController();
   ActivityKind _kind = ActivityKind.running;
   int _lastFittedPoints = 0;
   bool _saving = false;
+  IntelligenceResult? _prediction;
+  bool _predicting = false;
+  DateTime _lastPredictionAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   static const _kinds = [
     ActivityKind.walking,
@@ -44,7 +51,98 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   }
 
   void _refresh() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    setState(() {});
+    _maybePredict();
+  }
+
+  /// Sends the live session to the backend ML service at most every 10 s.
+  /// Failures keep the last successful prediction and retry on a later tick.
+  Future<void> _maybePredict() async {
+    final session = _tracker.session;
+    if (session == null || _predicting) return;
+    final now = DateTime.now();
+    if (now.difference(_lastPredictionAt) < const Duration(seconds: 10)) {
+      return;
+    }
+    final repository = AppBindingsScope.maybeOf(
+      context,
+    )?.healthIntelligenceRepository;
+    if (repository == null) return;
+    _lastPredictionAt = now;
+    _predicting = true;
+    try {
+      final result = await repository.analyzeObservation(
+        observation: _observation(session),
+        locale: Localizations.localeOf(context).languageCode,
+      );
+      if (mounted) setState(() => _prediction = result);
+    } catch (_) {
+      // Keep the last successful prediction; the next tick retries.
+    } finally {
+      _predicting = false;
+    }
+  }
+
+  Map<String, dynamic> _observation(LiveActivitySession session) {
+    return {
+      'activity_kind': session.kind.apiValue,
+      'duration_minutes': session.elapsed.inMinutes,
+      'distance_km': double.parse(session.distanceKilometers.toStringAsFixed(2)),
+      'calories': double.parse(session.calories.toStringAsFixed(1)),
+      'source': 'gps',
+      'observed_at': DateTime.now().toUtc().toIso8601String(),
+    };
+  }
+
+  Map<String, dynamic>? get _modelPredictions {
+    final predictions = _prediction?.models['predictions'];
+    return predictions is Map<String, dynamic> ? predictions : null;
+  }
+
+  double? get _predictedCalories {
+    final calories = _modelPredictions?['calories'];
+    final value = calories is Map ? calories['value'] : null;
+    return value is num ? value.toDouble() : null;
+  }
+
+  String _intelligenceHeadline(AppLocalizations l10n) {
+    final prediction = _prediction;
+    if (prediction == null) return l10n.intelligenceInsufficientData;
+    final modelIntensity = _modelPredictions?['intensity'];
+    final label = modelIntensity is Map ? modelIntensity['label'] as String? : null;
+    if (label != null) {
+      return '${l10n.mlIntensity}: ${_intensityLabel(label, l10n)}';
+    }
+    final fitness = prediction.result['fitness'];
+    final intensity = fitness is Map ? fitness['intensity'] as String? : null;
+    if (intensity != null) {
+      return '${l10n.mlIntensity}: ${_intensityLabel(intensity, l10n)}';
+    }
+    return l10n.intelligenceInsufficientData;
+  }
+
+  String _intelligenceDetail(AppLocalizations l10n) {
+    final prediction = _prediction;
+    if (prediction == null) return l10n.intelligenceInsufficientData;
+    final parts = <String>[
+      '${l10n.intelligenceConfidence} ${(prediction.confidence * 100).round()}%',
+      '${l10n.intelligenceDataQuality} '
+          '${intelligenceQualityLabel(l10n, prediction.dataQuality)}',
+    ];
+    final calories = _modelPredictions?['calories'];
+    final value = calories is Map ? calories['value'] : null;
+    if (value is num) {
+      parts.add('${l10n.calories}: ${value.round()} kcal');
+    }
+    final recommendations = prediction.models['recommendations'];
+    if (recommendations is List && recommendations.isNotEmpty) {
+      final first = recommendations.first;
+      if (first is Map && first['text'] is String) {
+        parts.add(first['text'] as String);
+      }
+    }
+    return parts.join(' · ');
   }
 
   @override
@@ -90,22 +188,32 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
 
   String _intensityLabel(String intensity, AppLocalizations l10n) =>
       switch (intensity) {
-        'high' => l10n.intensityHigh,
+        'high' || 'vigorous' => l10n.intensityHigh,
         'moderate' => l10n.intensityModerate,
-        _ => l10n.intensityLight,
-      };
-
-  String _recommendationLabel(String key, AppLocalizations l10n) =>
-      switch (key) {
-        'recommendation_hydrate_recover' => l10n.recommendationHydrateRecover,
-        _ => l10n.recommendationIncreaseGradually,
+        'light' || 'low' => l10n.intensityLight,
+        _ => l10n.intelligenceInsufficientData,
       };
 
   Future<void> _finish() async {
     if (_saving) return;
-    final input = _tracker.stop();
-    if (input == null) return;
-    await _save(input);
+    final stopped = _tracker.stop();
+    if (stopped == null) return;
+    final predicted = _predictedCalories;
+    await _save(
+      predicted == null
+          ? stopped
+          : ActivityLogInput(
+              kind: stopped.kind,
+              title: stopped.title,
+              startedAt: stopped.startedAt,
+              durationMinutes: stopped.durationMinutes,
+              calories: predicted,
+              averageHeartRate: stopped.averageHeartRate,
+              distanceMeters: stopped.distanceMeters,
+              elevationGainMeters: stopped.elevationGainMeters,
+              route: stopped.route,
+            ),
+    );
   }
 
   Future<void> _save(ActivityLogInput input) async {
@@ -134,6 +242,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           content: Text(queued ? l10n.changesQueued : l10n.activitySaved),
         ),
       );
+      unawaited(_writeToPlatformHealth(input));
       Navigator.of(context).pop(true);
       return;
     }
@@ -147,6 +256,42 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
       ),
     );
   }
+
+  /// Best effort: mirror the finished activity into Health Connect / HealthKit
+  /// so it appears in the OS health app and on synced smartwatches.
+  Future<void> _writeToPlatformHealth(ActivityLogInput input) async {
+    try {
+      await PlatformHealthService().writeWorkout(
+        activityType: _healthWorkoutType(input.kind),
+        start: input.startedAt,
+        end: DateTime.now(),
+        title: input.title,
+        calories: input.calories,
+        distanceMeters: input.distanceMeters,
+      );
+    } catch (_) {
+      // Missing permissions or an unsupported type must never block saving.
+    }
+  }
+
+  static HealthWorkoutActivityType _healthWorkoutType(ActivityKind kind) =>
+      switch (kind) {
+        ActivityKind.walking ||
+        ActivityKind.outdoorWalking => HealthWorkoutActivityType.WALKING,
+        ActivityKind.jogging ||
+        ActivityKind.running ||
+        ActivityKind.outdoorRunning => HealthWorkoutActivityType.RUNNING,
+        ActivityKind.cycling => HealthWorkoutActivityType.BIKING,
+        ActivityKind.swimming => HealthWorkoutActivityType.SWIMMING_POOL,
+        ActivityKind.yoga => HealthWorkoutActivityType.YOGA,
+        ActivityKind.fitness ||
+        ActivityKind.gym ||
+        ActivityKind.strength ||
+        ActivityKind.homeWorkout ||
+        ActivityKind.workout =>
+          HealthWorkoutActivityType.FUNCTIONAL_STRENGTH_TRAINING,
+        ActivityKind.other => HealthWorkoutActivityType.OTHER,
+      };
 
   void _fitRoute(List<LatLng> points) {
     if (points.length < 2) return;
@@ -246,7 +391,6 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   }
 
   Widget _trackingView(LiveActivitySession session, AppLocalizations l10n) {
-    final prediction = _ml.predict(session: session);
     final points = session.route
         .map((point) => LatLng(point['latitude']!, point['longitude']!))
         .toList(growable: false);
@@ -407,16 +551,13 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${l10n.mlIntensity}: '
-                            '${_intensityLabel(prediction.intensity, l10n)} · '
-                            '${l10n.mlScore} '
-                            '${prediction.performanceScore.round()}',
+                            _intelligenceHeadline(l10n),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           Text(
-                            '${_recommendationLabel(prediction.recommendation, l10n)} '
-                            '${l10n.mlConfidence} '
-                            '${(prediction.confidence * 100).round()}%',
+                            _intelligenceDetail(l10n),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 11,
                               color: Theme.of(context)
@@ -427,6 +568,12 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                         ],
                       ),
                     ),
+                    if (_predicting)
+                      const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
                   ],
                 ),
               ),

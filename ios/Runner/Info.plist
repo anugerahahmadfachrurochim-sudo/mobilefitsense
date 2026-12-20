@@ -6,6 +6,10 @@
 	<string>FitSense menggunakan GPS untuk merekam rute olahraga Anda.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>FitSense menggunakan GPS di latar belakang agar aktivitas tetap terekam.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>FitSense membaca data kesehatan dari Apple Health (langkah, denyut jantung, tidur, kalori) termasuk dari smartwatch Anda untuk ringkasan dan rekomendasi.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>FitSense menyimpan aktivitas dan pengukuran Anda ke Apple Health agar tersinkron dengan smartwatch dan aplikasi kesehatan lainnya.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

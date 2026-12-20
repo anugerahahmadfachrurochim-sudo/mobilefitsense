@@ -4,6 +4,19 @@ part of 'app_localizations.dart';
 
 const Map<String, String> healthId = {
   'health.summary': 'Ringkasan kesehatan',
+  'health.sync_title': 'Sinkronisasi kesehatan',
+  'health.sync_subtitle': 'Baca langkah, denyut jantung, tidur, dan kalori dari Health Connect atau Apple Health, lalu kirim ke FitSense.',
+  'health.sync_source_note': 'Smartwatch (Galaxy Watch, Apple Watch, Garmin, dan lainnya) menyinkronkan data ke aplikasi kesehatan bawaan OS; FitSense membaca dari sana.',
+  'health.sync_connect': 'Hubungkan',
+  'health.sync_refresh': 'Muat ulang data',
+  'health.sync_connected': 'Terhubung ke aplikasi kesehatan perangkat.',
+  'health.sync_unavailable': 'Health Connect tidak tersedia di perangkat ini.',
+  'health.sync_failed': 'Gagal membaca data kesehatan.',
+  'health.sync_steps': 'Langkah',
+  'health.sync_send': 'Kirim ke FitSense',
+  'health.sync_sent': 'Data kesehatan terkirim ke FitSense.',
+  'health.sync_send_failed': 'Gagal mengirim data ke FitSense.',
+  'health.sync_empty': 'Belum ada data kesehatan hari ini.',
   'health.resting_heart_rate': 'Denyut nadi istirahat',
   'health.last_measured': 'Terakhir diukur',
   'health.source': 'Sumber data',
@@ -49,6 +62,19 @@ const Map<String, String> healthId = {
 
 const Map<String, String> healthEn = {
   'health.summary': 'Health summary',
+  'health.sync_title': 'Health sync',
+  'health.sync_subtitle': 'Read steps, heart rate, sleep, and calories from Health Connect or Apple Health, then send them to FitSense.',
+  'health.sync_source_note': 'Smartwatches (Galaxy Watch, Apple Watch, Garmin, and others) sync into the OS health app; FitSense reads from there.',
+  'health.sync_connect': 'Connect',
+  'health.sync_refresh': 'Refresh data',
+  'health.sync_connected': 'Connected to the device health app.',
+  'health.sync_unavailable': 'Health Connect is not available on this device.',
+  'health.sync_failed': 'Failed to read health data.',
+  'health.sync_steps': 'Steps',
+  'health.sync_send': 'Send to FitSense',
+  'health.sync_sent': 'Health data sent to FitSense.',
+  'health.sync_send_failed': 'Failed to send data to FitSense.',
+  'health.sync_empty': 'No health data today.',
   'health.resting_heart_rate': 'Resting heart rate',
   'health.last_measured': 'Last measured',
   'health.source': 'Data source',
@@ -159,4 +185,25 @@ extension HealthText on AppLocalizations {
       _text('health.source_body_metrics', healthId, healthEn);
   String get sourceActivity =>
       _text('health.source_activity', healthId, healthEn);
+  String get healthSync => _text('health.sync_title', healthId, healthEn);
+  String get healthSyncSubtitle =>
+      _text('health.sync_subtitle', healthId, healthEn);
+  String get healthSyncSourceNote =>
+      _text('health.sync_source_note', healthId, healthEn);
+  String get healthSyncConnect =>
+      _text('health.sync_connect', healthId, healthEn);
+  String get healthSyncRefresh =>
+      _text('health.sync_refresh', healthId, healthEn);
+  String get healthSyncConnected =>
+      _text('health.sync_connected', healthId, healthEn);
+  String get healthSyncUnavailable =>
+      _text('health.sync_unavailable', healthId, healthEn);
+  String get healthSyncFailed =>
+      _text('health.sync_failed', healthId, healthEn);
+  String get healthSyncSteps => _text('health.sync_steps', healthId, healthEn);
+  String get healthSyncSend => _text('health.sync_send', healthId, healthEn);
+  String get healthSyncSent => _text('health.sync_sent', healthId, healthEn);
+  String get healthSyncSendFailed =>
+      _text('health.sync_send_failed', healthId, healthEn);
+  String get healthSyncEmpty => _text('health.sync_empty', healthId, healthEn);
 }

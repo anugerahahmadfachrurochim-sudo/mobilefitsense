@@ -197,38 +197,39 @@ class _AssessmentView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Card(
-          child: Column(
-            children: [
-              for (final system in assessment.systems)
-                ExpansionTile(
-                  leading: Icon(_systemIcon(system.system)),
-                  title: Text(system.organ),
-                  subtitle: Text(
-                    '${system.system} · ${_statusLabel(system.status, l10n)}',
-                  ),
-                  childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final signal in system.signals)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text('• $signal'),
-                      ),
-                    if (system.advice.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        system.advice,
-                        style: TextStyle(
-                          color: theme.colorScheme.onSurfaceVariant,
+        if (assessment.systems.isNotEmpty)
+          Card(
+            child: Column(
+              children: [
+                for (final system in assessment.systems)
+                  ExpansionTile(
+                    leading: Icon(_systemIcon(system.system)),
+                    title: Text(system.organ),
+                    subtitle: Text(
+                      '${system.system} · ${_statusLabel(system.status, l10n)}',
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final signal in system.signals)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text('• $signal'),
                         ),
-                      ),
+                      if (system.advice.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          system.advice,
+                          style: TextStyle(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-            ],
+                  ),
+              ],
+            ),
           ),
-        ),
         const SizedBox(height: 20),
         Text(
           l10n.recommendations,

@@ -232,8 +232,17 @@ class AppBindings {
     ]);
   }
 
-  static AppBindings production({RemoteConfigService? remoteConfigService}) =>
-      AppBindings(remoteConfigService: remoteConfigService);
+  static AppBindings? _production;
+
+  /// Shared composition root for code that cannot read [AppBindingsScope]
+  /// from a build context. Keeping one instance means every caller uses the
+  /// same authenticated [ApiClient] (including its active locale), cache, and
+  /// offline sync queue instead of silently building parallel ones.
+  static AppBindings production({RemoteConfigService? remoteConfigService}) {
+    return _production ??= AppBindings(
+      remoteConfigService: remoteConfigService,
+    );
+  }
 
   static String? _firebaseUid() {
     try {

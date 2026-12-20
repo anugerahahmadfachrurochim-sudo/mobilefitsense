@@ -104,43 +104,55 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              for (final entry in grouped.entries)
-                Card(
-                  child: ExpansionTile(
-                    title: Text(entry.key),
-                    subtitle: Text(l10n.symptomsCount(entry.value.length)),
-                    childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                    children: [
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
+              Card(
+                child: Column(
+                  children: [
+                    for (final entry in grouped.entries) ...[
+                      if (entry.key != grouped.keys.first)
+                        const Divider(height: 1),
+                      ExpansionTile(
+                        title: Text(entry.key),
+                        subtitle: Text(l10n.symptomsCount(entry.value.length)),
+                        childrenPadding: const EdgeInsets.fromLTRB(
+                          12,
+                          0,
+                          12,
+                          12,
+                        ),
                         children: [
-                          for (final symptom in entry.value)
-                            FilterChip(
-                              label: Text(symptom.label),
-                              selected: _selected.contains(symptom.id),
-                              avatar: symptom.redFlag
-                                  ? Icon(
-                                      Icons.warning_amber,
-                                      size: 18,
-                                      color: theme.colorScheme.error,
-                                    )
-                                  : null,
-                              onSelected: (selected) {
-                                setState(() {
-                                  if (selected) {
-                                    _selected.add(symptom.id);
-                                  } else {
-                                    _selected.remove(symptom.id);
-                                  }
-                                });
-                              },
-                            ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              for (final symptom in entry.value)
+                                FilterChip(
+                                  label: Text(symptom.label),
+                                  selected: _selected.contains(symptom.id),
+                                  avatar: symptom.redFlag
+                                      ? Icon(
+                                          Icons.warning_amber,
+                                          size: 18,
+                                          color: theme.colorScheme.error,
+                                        )
+                                      : null,
+                                  onSelected: (selected) {
+                                    setState(() {
+                                      if (selected) {
+                                        _selected.add(symptom.id);
+                                      } else {
+                                        _selected.remove(symptom.id);
+                                      }
+                                    });
+                                  },
+                                ),
+                            ],
+                          ),
                         ],
                       ),
                     ],
-                  ),
+                  ],
                 ),
+              ),
               const SizedBox(height: 16),
               Text(
                 l10n.severity,

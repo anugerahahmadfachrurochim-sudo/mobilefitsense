@@ -9,6 +9,7 @@ const Map<String, String> progressId = {
   'progress.completed': 'Selesai',
   'progress.calories': 'Kalori',
   'progress.active_days': 'Hari aktif',
+  'progress.goal': 'target',
   'progress.weekly_activity': 'Aktivitas mingguan',
   'progress.keep_going':
       'Pertahankan ritmemu. Konsistensi mengalahkan intensitas sesaat.',
@@ -21,6 +22,7 @@ const Map<String, String> progressEn = {
   'progress.completed': 'Completed',
   'progress.calories': 'Calories',
   'progress.active_days': 'Active days',
+  'progress.goal': 'goal',
   'progress.weekly_activity': 'Weekly activity',
   'progress.keep_going':
       'Keep your rhythm. Consistency beats occasional intensity.',
@@ -36,6 +38,7 @@ extension ProgressText on AppLocalizations {
   String get calories => _text('progress.calories', progressId, progressEn);
   String get activeDays =>
       _text('progress.active_days', progressId, progressEn);
+  String get goal => _text('progress.goal', progressId, progressEn);
   String get weeklyActivity =>
       _text('progress.weekly_activity', progressId, progressEn);
   String get keepGoing => _text('progress.keep_going', progressId, progressEn);

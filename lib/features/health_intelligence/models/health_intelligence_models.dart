@@ -179,39 +179,90 @@ class HealthAssessment {
   final String disclaimer;
 
   factory HealthAssessment.fromJson(Map<String, dynamic> json) {
-    final ideal = json['idealWeight'];
+    // The ML service reports {idealWeightKg: {min, max}}; the legacy backend
+    // used {idealWeight: {minKg, maxKg}}. Accept both.
+    final ideal = json['idealWeightKg'] ?? json['idealWeight'];
     final idealMap = ideal is Map<String, dynamic>
         ? ideal
         : const <String, dynamic>{};
+    final flags = json['vitalFlags'] is Map<String, dynamic>
+        ? json['vitalFlags'] as Map<String, dynamic>
+        : const <String, dynamic>{};
     return HealthAssessment(
-      bmi: (json['bmi'] as num?)?.toDouble() ?? 0,
+      bmi: _number(json['bmi']),
       bmiCategory: json['bmiCategory'] as String? ?? 'unknown',
-      idealMinKg: (idealMap['minKg'] as num?)?.toDouble() ?? 0,
-      idealMaxKg: (idealMap['maxKg'] as num?)?.toDouble() ?? 0,
-      heartRate: HeartRateSummary.fromJson(json['heartRate']),
-      bloodPressure: VitalBand.fromJson(
+      idealMinKg: _number(idealMap['minKg'] ?? idealMap['min']),
+      idealMaxKg: _number(idealMap['maxKg'] ?? idealMap['max']),
+      heartRate: json['heartRate'] is Map
+          ? HeartRateSummary.fromJson(json['heartRate'])
+          : HeartRateSummary(
+              status: flags['heartRate'] == true ? 'attention' : 'unknown',
+            ),
+      bloodPressure: _flaggedBand(
         json['bloodPressure'],
+        flags['bloodPressure'],
         valueKey: 'systolic',
         secondaryKey: 'diastolic',
       ),
-      bloodGlucose: VitalBand.fromJson(
+      bloodGlucose: _flaggedBand(
         json['bloodGlucose'],
+        flags['glucose'],
         valueKey: 'valueMgDl',
       ),
-      oxygenSaturation: VitalBand.fromJson(
+      oxygenSaturation: _flaggedBand(
         json['oxygenSaturation'],
+        flags['oxygen'],
         valueKey: 'percent',
       ),
-      bodyTemperature: VitalBand.fromJson(
+      bodyTemperature: _flaggedBand(
         json['bodyTemperature'],
+        flags['temperature'],
         valueKey: 'celsius',
       ),
       risks: _objects(json['risks'], RiskScore.fromJson),
-      systems: _objects(json['systems'], OrganSystemStatus.fromJson),
+      systems: json['systems'] is List
+          ? _objects(json['systems'], OrganSystemStatus.fromJson)
+          : _organSystems(json['organSystems']),
       recommendations: _strings(json['recommendations']),
       modelVersion: json['modelVersion'] as String? ?? 'health-rules-v1',
       disclaimer: json['disclaimer'] as String? ?? '',
     );
+  }
+
+  static VitalBand _flaggedBand(
+    Object? source,
+    Object? flag, {
+    required String valueKey,
+    String? secondaryKey,
+  }) {
+    if (source is Map<String, dynamic>) {
+      return VitalBand.fromJson(
+        source,
+        valueKey: valueKey,
+        secondaryKey: secondaryKey,
+      );
+    }
+    return VitalBand(category: flag == true ? 'attention' : 'unknown');
+  }
+
+  static List<OrganSystemStatus> _organSystems(Object? value) {
+    if (value is! Map<String, dynamic>) return const [];
+    return [
+      for (final entry in value.entries)
+        if (entry.value is Map<String, dynamic>)
+          OrganSystemStatus(
+            system: entry.key,
+            organ: entry.key,
+            status:
+                (entry.value as Map<String, dynamic>)['status'] as String? ??
+                'unknown',
+            signals: _strings(
+              (entry.value as Map<String, dynamic>)['evidence'],
+            ),
+            advice:
+                (entry.value as Map<String, dynamic>)['note'] as String? ?? '',
+          ),
+    ];
   }
 }
 
@@ -224,7 +275,10 @@ class HealthScreeningResult {
   factory HealthScreeningResult.fromJson(Map<String, dynamic> json) {
     final intelligence = IntelligenceResult.fromJson(json);
     HealthAssessment? assessment;
-    if (intelligence.result.isNotEmpty) {
+    final health = intelligence.result['health'];
+    if (health is Map<String, dynamic>) {
+      assessment = HealthAssessment.fromJson(health);
+    } else if (intelligence.result.isNotEmpty) {
       try {
         assessment = HealthAssessment.fromJson(intelligence.result);
       } catch (_) {
@@ -374,6 +428,8 @@ class SymptomCheckInput {
     'durationDays': durationDays,
   };
 }
+
+double _number(Object? value) => value is num ? value.toDouble() : 0;
 
 List<String> _strings(Object? value) {
   if (value is! List) return const [];

@@ -22,7 +22,7 @@ flowchart TD
     O --> P[LiveActivityController]
     P --> Q[Geolocator GPS stream]
     O --> R[FlutterMap + OpenStreetMap]
-    O --> S[ActivityMlService]
+    O --> S[Backend ML via HealthIntelligenceRepository]
 
     I --> T[ActivityRepository]
     J --> U[HealthRepository]
@@ -52,7 +52,7 @@ flowchart TD
 3. Valid points extend the route polyline and the distance in meters.
 4. Distance is shown in meters below 1 km and kilometers above it.
 5. Pace, average/max speed, elevation, splits, and calories update live.
-6. The on-device ML card shows intensity, performance score, confidence, and
-   a bilingual recommendation.
+6. The ML card shows the intensity, confidence, data quality, and calorie
+   estimate returned by the backend ML service (refreshed at most every 10 s).
 7. Finishing the session writes it through `ActivityRepository`, which falls
    back to the offline queue when the API is unavailable.

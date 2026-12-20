@@ -159,13 +159,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _InfoRow(
                   icon: Icons.email_outlined,
                   label: l10n.email,
-                  value: account?.email ?? '—',
-                ),
-                const Divider(height: 24),
-                _InfoRow(
-                  icon: Icons.badge_outlined,
-                  label: l10n.googleAccount,
-                  value: account?.displayName ?? l10n.appName,
+                  value: account?.email ?? _profile?.email ?? '—',
                 ),
               ],
             ),

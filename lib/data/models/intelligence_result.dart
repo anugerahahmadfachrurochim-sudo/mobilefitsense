@@ -12,6 +12,7 @@ class IntelligenceResult {
     required this.explanationKeys,
     required this.limitationKeys,
     required this.safetyFlagKeys,
+    this.models = const {},
   });
 
   final Map<String, dynamic> result;
@@ -27,12 +28,17 @@ class IntelligenceResult {
   final List<String> limitationKeys;
   final List<String> safetyFlagKeys;
 
+  /// Trained-model section (`modelVersion`, `predictions`, `recommendations`)
+  /// when the ML service served one; empty for rules-only responses.
+  final Map<String, dynamic> models;
+
   factory IntelligenceResult.fromJson(Map<String, dynamic> json) {
     final rawResult = json['result'];
     final rawSources = json['sources'];
     final rawExplanations = json['explanationKeys'];
     final rawLimitations = json['limitationKeys'];
     final rawSafety = json['safetyFlagKeys'];
+    final rawModels = json['models'];
     return IntelligenceResult(
       result: rawResult is Map
           ? Map<String, dynamic>.from(rawResult)
@@ -54,6 +60,9 @@ class IntelligenceResult {
       explanationKeys: _strings(rawExplanations),
       limitationKeys: _strings(rawLimitations),
       safetyFlagKeys: _strings(rawSafety),
+      models: rawModels is Map
+          ? Map<String, dynamic>.from(rawModels)
+          : const <String, dynamic>{},
     );
   }
 

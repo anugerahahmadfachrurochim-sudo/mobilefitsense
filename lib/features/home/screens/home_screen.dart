@@ -23,6 +23,7 @@ import 'package:mobile/features/health_intelligence/screens/symptom_checker_scre
 import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/health/screens/health_summary_screen.dart';
+import 'package:mobile/features/health/screens/health_sync_screen.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/app_card.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
@@ -801,6 +802,12 @@ _menuItems(BuildContext context) {
       label: l10n.healthMenu,
       builder: (_) => const HealthSummaryScreen(),
       color: const Color(0xFFDB2777),
+    ),
+    (
+      icon: Icons.watch_outlined,
+      label: l10n.healthSync,
+      builder: (_) => const HealthSyncScreen(),
+      color: const Color(0xFF0EA5E9),
     ),
     (
       icon: Icons.settings_outlined,

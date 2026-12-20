@@ -8,6 +8,7 @@ const Map<String, String> workoutId = {
   'workout.warmup': 'Pemanasan',
   'workout.strength': 'Kekuatan',
   'workout.minutes': 'menit',
+  'workout.planned': 'Direncanakan',
   'workout.start_workout': 'Mulai latihan',
   'workout.exercises': 'Gerakan',
   'workout.view_plan': 'Lihat rencana',
@@ -21,6 +22,7 @@ const Map<String, String> workoutId = {
   'workout.completed_exercise': 'Selesai',
   'workout.session_saved': 'Latihan tersimpan.',
   'workout.session_save_failed': 'Gagal menyimpan latihan.',
+  'workout.no_exercises': 'Belum ada gerakan untuk rencana ini.',
 };
 
 const Map<String, String> workoutEn = {
@@ -29,6 +31,7 @@ const Map<String, String> workoutEn = {
   'workout.warmup': 'Warm-up',
   'workout.strength': 'Strength',
   'workout.minutes': 'min',
+  'workout.planned': 'Planned',
   'workout.start_workout': 'Start workout',
   'workout.exercises': 'Exercises',
   'workout.view_plan': 'View plan',
@@ -42,6 +45,7 @@ const Map<String, String> workoutEn = {
   'workout.completed_exercise': 'Completed',
   'workout.session_saved': 'Workout saved.',
   'workout.session_save_failed': 'Failed to save workout.',
+  'workout.no_exercises': 'No exercises in this plan yet.',
 };
 
 extension WorkoutText on AppLocalizations {
@@ -51,6 +55,7 @@ extension WorkoutText on AppLocalizations {
   String get warmup => _text('workout.warmup', workoutId, workoutEn);
   String get strength => _text('workout.strength', workoutId, workoutEn);
   String get minutes => _text('workout.minutes', workoutId, workoutEn);
+  String get planned => _text('workout.planned', workoutId, workoutEn);
   String get startWorkout =>
       _text('workout.start_workout', workoutId, workoutEn);
   String get exercises => _text('workout.exercises', workoutId, workoutEn);
@@ -79,4 +84,6 @@ extension WorkoutText on AppLocalizations {
       _text('workout.session_saved', workoutId, workoutEn);
   String get workoutSaveFailed =>
       _text('workout.session_save_failed', workoutId, workoutEn);
+  String get noExercises =>
+      _text('workout.no_exercises', workoutId, workoutEn);
 }

@@ -1,14 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/data/models/cached_result.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 
-/// Workout checklist that actually records the finished session through the
+/// Workout checklist for one plan. Records the finished session through the
 /// workout repository (queued offline when the network is down).
 class WorkoutDetailScreen extends StatefulWidget {
-  const WorkoutDetailScreen({super.key, this.saver});
+  const WorkoutDetailScreen({super.key, required this.plan, this.saver});
+
+  /// Plan loaded from the backend. The screen never invents a plan.
+  final WorkoutPlanModel plan;
 
   /// Optional save hook for tests; production resolves the repository from
   /// [AppBindingsScope].
@@ -23,21 +27,16 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   final _startedAt = DateTime.now();
   bool _saving = false;
 
-  Future<void> _markComplete() async {
+  Future<void> _markComplete(List<String> exerciseNames) async {
     if (_saving) return;
     final l10n = AppLocalizations.of(context);
-    final exercises = [
-      l10n.bodyweightSquat,
-      l10n.dumbbellPress,
-      l10n.mountainClimbers,
-    ];
     final input = WorkoutSessionInput(
-      planId: 'plan-beginner-full-body',
+      planId: widget.plan.id,
       startedAt: _startedAt,
       completedAt: DateTime.now(),
       notes:
           'Completed: '
-          '${[for (final index in _completed.toList()..sort()) exercises[index]].join(', ')}',
+          '${[for (final index in _completed.toList()..sort()) exerciseNames[index]].join(', ')}',
     );
     final saver = widget.saver;
     final repository = saver == null
@@ -79,11 +78,30 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final plan = widget.plan;
     final exercises = [
-      (name: l10n.bodyweightSquat, detail: l10n.exerciseSetsReps(3, 12)),
-      (name: l10n.dumbbellPress, detail: l10n.exerciseSetsReps(3, 10)),
-      (name: l10n.mountainClimbers, detail: l10n.exerciseSetsSeconds(3, 30)),
+      for (final exercise in plan.exercises)
+        (
+          name: exercise.name,
+          detail: exercise.durationSeconds != null
+              ? l10n.exerciseSetsSeconds(
+                  exercise.sets,
+                  exercise.durationSeconds!,
+                )
+              : l10n.exerciseSetsReps(exercise.sets, exercise.repetitions),
+        ),
     ];
+    if (exercises.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.workoutDetail)),
+        body: FitSenseEmptyState(
+          icon: Icons.fitness_center_outlined,
+          title: plan.title,
+          message: l10n.noExercises,
+        ),
+      );
+    }
+    final names = [for (final exercise in exercises) exercise.name];
     final allDone = _completed.length == exercises.length;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.workoutDetail)),
@@ -91,16 +109,26 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [
           Text(
-            l10n.fullBodyStrength,
+            plan.title,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 8),
           Text(
-            '32 ${l10n.minutes} • ${exercises.length} ${l10n.exercises}',
+            '${plan.durationMinutes} ${l10n.minutes} • ${exercises.length} ${l10n.exercises}',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
+          if (plan.description.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              plan.description,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+          ],
           const SizedBox(height: 22),
           LinearProgressIndicator(
             value: _completed.length / exercises.length,
@@ -132,7 +160,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
           ),
           const SizedBox(height: 10),
           FilledButton.icon(
-            onPressed: allDone && !_saving ? _markComplete : null,
+            onPressed: allDone && !_saving ? () => _markComplete(names) : null,
             icon: _saving
                 ? const SizedBox(
                     width: 18,

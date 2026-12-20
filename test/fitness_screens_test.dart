@@ -10,6 +10,39 @@ import 'package:mobile/features/workout/models/workout_models.dart';
 import 'package:mobile/data/models/cached_result.dart';
 import 'package:mobile/features/activity/screens/log_activity_screen.dart';
 import 'package:mobile/features/workout/screens/workout_screen.dart';
+import 'package:mobile/features/progress/models/progress_models.dart';
+import 'package:mobile/features/insights/models/insight_models.dart';
+
+WorkoutPlanModel planFixture() => const WorkoutPlanModel(
+  id: 'plan-1',
+  title: 'Full Body Strength',
+  description: 'Kekuatan seluruh tubuh.',
+  durationMinutes: 32,
+  exercises: [
+    ExerciseModel(
+      id: 'e1',
+      name: 'Bodyweight Squat',
+      instructions: '',
+      sets: 3,
+      repetitions: 12,
+    ),
+    ExerciseModel(
+      id: 'e2',
+      name: 'Dumbbell Press',
+      instructions: '',
+      sets: 3,
+      repetitions: 10,
+    ),
+    ExerciseModel(
+      id: 'e3',
+      name: 'Mountain Climbers',
+      instructions: '',
+      sets: 3,
+      repetitions: 0,
+      durationSeconds: 30,
+    ),
+  ],
+);
 
 void main() {
   Widget app(Widget child) {
@@ -27,27 +60,84 @@ void main() {
   testWidgets('workout screen shows the next session and exercises', (
     tester,
   ) async {
-    await tester.pumpWidget(app(const WorkoutScreen()));
+    await tester.pumpWidget(
+      app(
+        WorkoutScreen(
+          loader: () async => WorkoutOverview(
+            completed: 3,
+            planned: 4,
+            plans: [
+              WorkoutPlanModel(
+                id: 'plan-1',
+                title: 'Full Body Strength',
+                description: 'Kekuatan seluruh tubuh.',
+                durationMinutes: 32,
+                isFeatured: true,
+                exercises: [
+                  ExerciseModel(
+                    id: 'e1',
+                    name: 'Bodyweight Squat',
+                    instructions: '',
+                    sets: 3,
+                    repetitions: 12,
+                    restSeconds: 30,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    expect(find.text('Latihan berikutnya'), findsOneWidget);
     expect(find.text('Full Body Strength'), findsOneWidget);
-    expect(find.text('Bodyweight Squat'), findsOneWidget);
+    expect(find.text('32 menit'), findsOneWidget);
+    expect(find.text('1 Gerakan'), findsOneWidget);
+    expect(find.text('Direncanakan'), findsOneWidget);
   });
 
   testWidgets('progress screen shows weekly progress summary', (tester) async {
-    await tester.pumpWidget(app(const ProgressScreen()));
+    await tester.pumpWidget(
+      app(
+        ProgressScreen(
+          loader: () async => ProgressOverview(
+            consistencyPercent: 78,
+            completedWorkouts: 3,
+            caloriesBurned: 640,
+            activeDays: 4,
+            days: [
+              ProgressDay(
+                date: DateTime(2026, 12, 14),
+                activeMinutes: 20,
+                caloriesBurned: 120,
+                goalPercent: 45,
+              ),
+              ProgressDay(
+                date: DateTime(2026, 12, 15),
+                activeMinutes: 30,
+                caloriesBurned: 180,
+                goalPercent: 72,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('Ringkasan progres'), findsOneWidget);
+    expect(find.text('78%'), findsWidgets);
     await tester.scrollUntilVisible(
       find.text('Minggu ini'),
       280,
-      scrollable: find.byType(Scrollable),
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Minggu ini'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Konsistensi'),
       300,
-      scrollable: find.byType(Scrollable),
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Konsistensi'), findsOneWidget);
   });
@@ -98,15 +188,39 @@ void main() {
   testWidgets('insights screen shows evidence-based insight cards', (
     tester,
   ) async {
-    await tester.pumpWidget(app(const InsightsScreen()));
+    await tester.pumpWidget(
+      app(
+        InsightsScreen(
+          loader: () async => InsightFeedModel(
+            items: [
+              InsightItem(
+                id: 'i1',
+                title: 'Recovery check-in',
+                summary: 'Istirahat cukup untuk pemulihan.',
+                evidence: const ['4 hari aktif', 'tidur 7 jam'],
+                recommendedActions: const ['Tidur 8 jam'],
+              ),
+              InsightItem(
+                id: 'i2',
+                title: 'Konsistensi',
+                summary: 'Pertahankan ritme mingguan.',
+                evidence: const [],
+                recommendedActions: const [],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('Insight personal'), findsOneWidget);
     expect(find.text('Recovery check-in'), findsOneWidget);
-    expect(find.text('Lihat detail'), findsNWidgets(2));
+    expect(find.text('Lihat detail'), findsOneWidget);
   });
 
   testWidgets('workout detail screen shows exercise checklist', (tester) async {
-    await tester.pumpWidget(app(const WorkoutDetailScreen()));
+    await tester.pumpWidget(app(WorkoutDetailScreen(plan: planFixture())));
 
     expect(find.text('Full Body Strength'), findsOneWidget);
     expect(find.text('Bodyweight Squat'), findsOneWidget);
@@ -120,6 +234,7 @@ void main() {
     await tester.pumpWidget(
       app(
         WorkoutDetailScreen(
+          plan: planFixture(),
           saver: (input) async {
             captured = input;
             return const WriteResult.online();

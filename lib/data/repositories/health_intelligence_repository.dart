@@ -17,25 +17,37 @@ class HealthIntelligenceRepository extends OfflineAwareRepository {
   Future<HealthAssessment> getAssessment() async {
     final response = await apiClient.getJson('/api/health/assessment');
     await cacheWrite('health_assessment', response);
-    return HealthAssessment.fromJson(response);
+    return _parseAssessment(response);
   }
 
   Future<CachedResult<HealthAssessment>> getAssessmentCached() {
     return readThrough(
       resource: 'health_assessment',
       fetch: () => apiClient.getJson('/api/health/assessment'),
-      parse: HealthAssessment.fromJson,
+      parse: _parseAssessment,
     );
+  }
+
+  /// The assessment endpoint returns the ML intelligence envelope; the
+  /// assessment itself lives under `result.health`.
+  static HealthAssessment _parseAssessment(Map<String, dynamic> json) {
+    final assessment = HealthScreeningResult.fromJson(json).assessment;
+    if (assessment == null) {
+      throw const FormatException('Missing health assessment');
+    }
+    return assessment;
   }
 
   /// Full intelligence envelope: deterministic assessment plus status,
   /// confidence, data quality, provenance, limitations and safety flags.
+  /// Falls back to the last cached envelope when backend/ML is unreachable.
   Future<HealthScreeningResult> getScreening() async {
-    final response = await apiClient.getJson(
-      '/api/intelligence/health/screening',
+    final result = await readThrough(
+      resource: 'health_screening',
+      fetch: () => apiClient.getJson('/api/intelligence/health/screening'),
+      parse: HealthScreeningResult.fromJson,
     );
-    await cacheWrite('health_screening', response);
-    return HealthScreeningResult.fromJson(response);
+    return result.data;
   }
 
   Future<IntelligenceResult> predictActivity({

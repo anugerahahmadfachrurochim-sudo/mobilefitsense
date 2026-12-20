@@ -167,34 +167,67 @@ class _AddBodyMetricDialogState extends State<_AddBodyMetricDialog> {
     return AlertDialog(
       title: Text(l10n.logBodyMetric),
       content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _weight,
-              onChanged: (_) => setState(() {}),
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.weightKg),
-            ),
-            TextField(
-              controller: _fat,
-              onChanged: (_) => setState(() {}),
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.bodyFatPercent),
-            ),
-            TextField(
-              controller: _muscle,
-              onChanged: (_) => setState(() {}),
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.muscleMassKg),
-            ),
-            TextField(
-              controller: _waist,
-              onChanged: (_) => setState(() {}),
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.waistCm),
-            ),
-          ],
+        child: Builder(
+          builder: (context) {
+            final colors = Theme.of(context).colorScheme;
+            final fields = [
+              TextField(
+                controller: _weight,
+                onChanged: (_) => setState(() {}),
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: l10n.weightKg),
+              ),
+              TextField(
+                controller: _fat,
+                onChanged: (_) => setState(() {}),
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: l10n.bodyFatPercent),
+              ),
+              TextField(
+                controller: _muscle,
+                onChanged: (_) => setState(() {}),
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: l10n.muscleMassKg),
+              ),
+              TextField(
+                controller: _waist,
+                onChanged: (_) => setState(() {}),
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: l10n.waistCm),
+              ),
+            ];
+            return Theme(
+              // One shared surface: borderless fields split by thin dividers.
+              data: Theme.of(context).copyWith(
+                inputDecorationTheme: const InputDecorationTheme(
+                  filled: false,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                ),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: .45),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: colors.outline),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var index = 0; index < fields.length; index++) ...[
+                      if (index > 0) const Divider(height: 1),
+                      fields[index],
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
       actions: [
