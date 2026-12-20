@@ -4,6 +4,7 @@ import '../../../common/widgets/empty_state.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/body_metrics_controller.dart';
 import '../models/body_metric_models.dart';
 
@@ -16,13 +17,20 @@ class BodyMetricsScreen extends StatefulWidget {
   State<BodyMetricsScreen> createState() => _BodyMetricsScreenState();
 }
 
-class _BodyMetricsScreenState extends State<BodyMetricsScreen> {
+class _BodyMetricsScreenState extends State<BodyMetricsScreen>
+    with ReloadOnLocaleChange<BodyMetricsScreen> {
   late final BodyMetricsController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = BodyMetricsController(loader: widget.loader)..load();
+    _controller = BodyMetricsController(loader: widget.loader);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReloadForLocale(context)) _controller.load();
   }
 
   @override

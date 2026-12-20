@@ -39,6 +39,7 @@ import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
+import 'package:mobile/utils/locale/reload_on_locale.dart';
 import 'package:mobile/data/repositories/notification_repository.dart';
 import 'package:mobile/features/notifications/models/app_notification.dart';
 import 'package:mobile/features/notifications/screens/notification_detail_screen.dart';
@@ -272,14 +273,14 @@ class _HomeContent extends StatefulWidget {
   State<_HomeContent> createState() => _HomeContentState();
 }
 
-class _HomeContentState extends State<_HomeContent> {
+class _HomeContentState extends State<_HomeContent>
+    with ReloadOnLocaleChange<_HomeContent> {
   HomeModel? _home;
   bool _loading = true;
   bool _error = false;
   bool _fromCache = false;
   DateTime? _savedAt;
   int _pendingWrites = 0;
-  bool _started = false;
   CachedAsyncLoader<HomeModel>? _resolvedCachedLoader;
   String _searchQuery = '';
 
@@ -291,10 +292,8 @@ class _HomeContentState extends State<_HomeContent> {
         (widget.loader == null
             ? AppBindingsScope.maybeOf(context)?.homeRepository.getHomeCached
             : null);
-    if (!_started) {
-      _started = true;
-      _load();
-    }
+    if (!shouldReloadForLocale(context)) return;
+    _load();
   }
 
   Future<void> _load() async {

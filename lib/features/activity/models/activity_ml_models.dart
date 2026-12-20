@@ -51,7 +51,8 @@ class ActivityMlPrediction {
       intelligence: intelligence,
       calories: _value(models['calories']),
       performanceScore: _value(models['fitness']),
-      intensity: _label(models['intensity']) ??
+      intensity:
+          _label(models['intensity']) ??
           (rules is Map ? rules['intensity'] as String? : null),
       recommendation: _firstRecommendation(
         intelligence.models['recommendations'],

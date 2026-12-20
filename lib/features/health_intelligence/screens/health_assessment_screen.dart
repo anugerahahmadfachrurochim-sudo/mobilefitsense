@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
 
@@ -17,13 +18,20 @@ class HealthAssessmentScreen extends StatefulWidget {
   State<HealthAssessmentScreen> createState() => _HealthAssessmentScreenState();
 }
 
-class _HealthAssessmentScreenState extends State<HealthAssessmentScreen> {
+class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
+    with ReloadOnLocaleChange<HealthAssessmentScreen> {
   late final HealthScreeningController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = HealthScreeningController(loader: widget.loader)..load();
+    _controller = HealthScreeningController(loader: widget.loader);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReloadForLocale(context)) _controller.load();
   }
 
   @override

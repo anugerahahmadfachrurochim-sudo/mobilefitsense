@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/features/activity/activity_labels.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
@@ -31,7 +32,7 @@ class ActivityDetailScreen extends StatelessWidget {
                     radius: 26,
                     backgroundColor: theme.colorScheme.secondaryContainer,
                     child: Icon(
-                      _iconFor(record.kind),
+                      activityKindIcon(record.kind),
                       color: theme.colorScheme.primary,
                     ),
                   ),
@@ -41,9 +42,7 @@ class ActivityDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          record.title.isEmpty
-                              ? _kindLabel(record.kind, l10n)
-                              : record.title,
+                          activityKindLabel(record.kind, l10n),
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -64,36 +63,57 @@ class ActivityDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _DetailRow(
-            icon: Icons.category_outlined,
-            label: l10n.activityType,
-            value: _kindLabel(record.kind, l10n),
-          ),
-          _DetailRow(
-            icon: Icons.timer_outlined,
-            label: l10n.duration,
-            value: '${record.durationMinutes} ${l10n.minutes}',
-          ),
-          _DetailRow(
-            icon: Icons.local_fire_department_outlined,
-            label: l10n.caloriesBurned,
-            value: _caloriesLabel(),
-          ),
-          if (record.averageHeartRate != null)
-            _DetailRow(
-              icon: Icons.favorite_outline,
-              label: l10n.heartRate,
-              value: '${record.averageHeartRate} bpm',
+          Card(
+            child: Column(
+              children: [
+                _DetailRow(
+                  icon: Icons.category_outlined,
+                  label: l10n.activityType,
+                  value: activityKindLabel(record.kind, l10n),
+                ),
+                if (record.title.isNotEmpty &&
+                    record.title != activityKindLabel(record.kind, l10n)) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.badge_outlined,
+                    label: l10n.recordedTitle,
+                    value: record.title,
+                  ),
+                ],
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.timer_outlined,
+                  label: l10n.duration,
+                  value: '${record.durationMinutes} ${l10n.minutes}',
+                ),
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.local_fire_department_outlined,
+                  label: l10n.caloriesBurned,
+                  value: _caloriesLabel(),
+                ),
+                if (record.averageHeartRate != null) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.favorite_outline,
+                    label: l10n.heartRate,
+                    value: '${record.averageHeartRate} bpm',
+                  ),
+                ],
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.cloud_outlined,
+                  label: l10n.dataSource,
+                  value: _sourceLabel(record.source, l10n),
+                ),
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.fingerprint,
+                  label: l10n.activityRecordId,
+                  value: record.id,
+                ),
+              ],
             ),
-          _DetailRow(
-            icon: Icons.cloud_outlined,
-            label: l10n.dataSource,
-            value: _sourceLabel(record.source, l10n),
-          ),
-          _DetailRow(
-            icon: Icons.fingerprint,
-            label: l10n.activityRecordId,
-            value: record.id,
           ),
         ],
       ),
@@ -120,35 +140,6 @@ class ActivityDetailScreen extends StatelessWidget {
         _ => source.isEmpty ? l10n.sourceActivity : source,
       };
 
-  static String _kindLabel(ActivityKind kind, AppLocalizations l10n) =>
-      switch (kind) {
-        ActivityKind.walking ||
-        ActivityKind.outdoorWalking => l10n.walking,
-        ActivityKind.jogging => l10n.jogging,
-        ActivityKind.running ||
-        ActivityKind.outdoorRunning => l10n.running,
-        ActivityKind.cycling => l10n.cycling,
-        ActivityKind.fitness => l10n.fitness,
-        ActivityKind.gym => l10n.gym,
-        ActivityKind.homeWorkout || ActivityKind.workout => l10n.homeWorkout,
-        _ => l10n.activity,
-      };
-
-  static IconData _iconFor(ActivityKind kind) => switch (kind) {
-    ActivityKind.walking ||
-    ActivityKind.outdoorWalking => Icons.directions_walk,
-    ActivityKind.jogging ||
-    ActivityKind.running ||
-    ActivityKind.outdoorRunning => Icons.directions_run,
-    ActivityKind.cycling => Icons.directions_bike,
-    ActivityKind.fitness ||
-    ActivityKind.gym ||
-    ActivityKind.strength => Icons.fitness_center,
-    ActivityKind.homeWorkout || ActivityKind.workout => Icons.sports_gymnastics,
-    ActivityKind.swimming => Icons.pool,
-    ActivityKind.yoga => Icons.self_improvement,
-    ActivityKind.other => Icons.bolt_outlined,
-  };
 }
 
 class _DetailRow extends StatelessWidget {
@@ -165,13 +156,10 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: Icon(icon, color: theme.colorScheme.primary),
-        title: Text(label),
-        subtitle: Text(value, style: theme.textTheme.bodyLarge),
-      ),
+    return ListTile(
+      leading: Icon(icon, color: theme.colorScheme.primary),
+      title: Text(label),
+      subtitle: Text(value, style: theme.textTheme.bodyLarge),
     );
   }
 }

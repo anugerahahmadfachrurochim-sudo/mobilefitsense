@@ -10,6 +10,7 @@ export 'formatters/app_formatters.dart';
 export 'helpers/iso_date.dart';
 export 'helpers/profile_route.dart';
 export 'http/api_client.dart';
+export 'locale/reload_on_locale.dart';
 export 'local_storage/local_storage.dart';
 export 'logging/app_logger.dart';
 export 'theme/app_theme.dart';

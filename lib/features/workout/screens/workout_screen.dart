@@ -9,6 +9,7 @@ import 'package:mobile/common/widgets/workout_plan_card.dart';
 import 'package:mobile/data/repositories/workout_repository.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import 'workout_detail_screen.dart';
 
@@ -24,17 +25,16 @@ class WorkoutScreen extends StatefulWidget {
   State<WorkoutScreen> createState() => _WorkoutScreenState();
 }
 
-class _WorkoutScreenState extends State<WorkoutScreen> {
+class _WorkoutScreenState extends State<WorkoutScreen>
+    with ReloadOnLocaleChange<WorkoutScreen> {
   WorkoutOverview? _overview;
   bool _loading = true;
   bool _error = false;
-  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
+    if (!shouldReloadForLocale(context)) return;
     _load();
   }
 

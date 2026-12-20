@@ -12,6 +12,7 @@ import 'package:mobile/common/widgets/health_alert_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
 import 'package:mobile/common/widgets/offline_notice.dart';
+import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import 'health_format.dart';
 import 'heart_rate_screen.dart';
@@ -31,14 +32,14 @@ class HealthSummaryScreen extends StatefulWidget {
   State<HealthSummaryScreen> createState() => _HealthSummaryScreenState();
 }
 
-class _HealthSummaryScreenState extends State<HealthSummaryScreen> {
+class _HealthSummaryScreenState extends State<HealthSummaryScreen>
+    with ReloadOnLocaleChange<HealthSummaryScreen> {
   HealthSummaryModel? _summary;
   bool _loading = true;
   bool _error = false;
   bool _fromCache = false;
   DateTime? _savedAt;
   int _pendingWrites = 0;
-  bool _started = false;
   CachedAsyncLoader<HealthSummaryModel>? _resolvedCachedLoader;
 
   @override
@@ -48,10 +49,8 @@ class _HealthSummaryScreenState extends State<HealthSummaryScreen> {
     _resolvedCachedLoader =
         widget.cachedLoader ??
         (widget.loader == null ? bindings?.healthApi.getSummaryCached : null);
-    if (!_started) {
-      _started = true;
-      _load();
-    }
+    if (!shouldReloadForLocale(context)) return;
+    _load();
   }
 
   Future<void> _load() async {

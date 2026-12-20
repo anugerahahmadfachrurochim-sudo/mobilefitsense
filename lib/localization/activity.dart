@@ -6,6 +6,11 @@ const Map<String, String> activityId = {
   'activity.title': 'Aktivitas',
   'activity.choose_sport': 'Pilih olahraga',
   'activity.jogging': 'Joging',
+  'activity.delete': 'Hapus',
+  'activity.delete_confirm':
+      'Hapus aktivitas ini? Tindakan ini tidak bisa dibatalkan.',
+  'activity.deleted': 'Aktivitas dihapus.',
+  'activity.delete_failed': 'Gagal menghapus aktivitas.',
   'activity.outdoor_walking': 'Jalan luar ruang',
   'activity.outdoor_running': 'Lari luar ruang',
   'activity.fitness': 'Fitness',
@@ -68,12 +73,17 @@ const Map<String, String> activityId = {
   'activity.details': 'Detail aktivitas',
   'activity.source': 'Sumber data',
   'activity.record_id': 'ID aktivitas',
+  'activity.recorded_title': 'Judul tercatat',
 };
 
 const Map<String, String> activityEn = {
   'activity.title': 'Activity',
   'activity.choose_sport': 'Choose a sport',
   'activity.jogging': 'Jogging',
+  'activity.delete': 'Delete',
+  'activity.delete_confirm': 'Delete this activity? This cannot be undone.',
+  'activity.deleted': 'Activity deleted.',
+  'activity.delete_failed': 'Failed to delete activity.',
   'activity.outdoor_walking': 'Outdoor walk',
   'activity.outdoor_running': 'Outdoor run',
   'activity.fitness': 'Fitness',
@@ -136,6 +146,7 @@ const Map<String, String> activityEn = {
   'activity.details': 'Activity details',
   'activity.source': 'Data source',
   'activity.record_id': 'Activity ID',
+  'activity.recorded_title': 'Recorded title',
 };
 
 extension ActivityText on AppLocalizations {
@@ -143,6 +154,13 @@ extension ActivityText on AppLocalizations {
   String get chooseSport =>
       _text('activity.choose_sport', activityId, activityEn);
   String get jogging => _text('activity.jogging', activityId, activityEn);
+  String get deleteLabel => _text('activity.delete', activityId, activityEn);
+  String get deleteConfirm =>
+      _text('activity.delete_confirm', activityId, activityEn);
+  String get activityDeleted =>
+      _text('activity.deleted', activityId, activityEn);
+  String get deleteFailed =>
+      _text('activity.delete_failed', activityId, activityEn);
   String get outdoorWalking =>
       _text('activity.outdoor_walking', activityId, activityEn);
   String get outdoorRunning =>
@@ -249,4 +267,6 @@ extension ActivityText on AppLocalizations {
   String get dataSource => _text('activity.source', activityId, activityEn);
   String get activityRecordId =>
       _text('activity.record_id', activityId, activityEn);
+  String get recordedTitle =>
+      _text('activity.recorded_title', activityId, activityEn);
 }

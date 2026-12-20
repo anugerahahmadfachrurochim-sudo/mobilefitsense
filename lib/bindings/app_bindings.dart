@@ -45,6 +45,9 @@ class AppBindings {
   }) {
     final resolvedApiClient = apiClient ?? _productionApiClient();
     final resolvedCache = cacheService ?? CacheService();
+    // Cached server payloads are localized, so the cache follows the language
+    // that produced them. The closure reads the current locale at call time.
+    resolvedCache.localeProvider = () => resolvedApiClient.localeProvider?.call();
     final resolvedSync = syncService ?? SyncService();
     final resolvedUid = uidProvider ?? _firebaseUid;
     return AppBindings._(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/symptom_checker_controller.dart';
 import '../models/health_intelligence_models.dart';
 
@@ -15,7 +16,8 @@ class SymptomCheckerScreen extends StatefulWidget {
   State<SymptomCheckerScreen> createState() => _SymptomCheckerScreenState();
 }
 
-class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
+class _SymptomCheckerScreenState extends State<SymptomCheckerScreen>
+    with ReloadOnLocaleChange<SymptomCheckerScreen> {
   late final SymptomCheckerController _controller;
   final Set<String> _selected = <String>{};
   final TextEditingController _duration = TextEditingController(text: '1');
@@ -24,7 +26,13 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = SymptomCheckerController(loader: widget.loader)..load();
+    _controller = SymptomCheckerController(loader: widget.loader);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReloadForLocale(context)) _controller.load();
   }
 
   @override

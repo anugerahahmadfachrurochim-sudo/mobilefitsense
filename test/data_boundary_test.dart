@@ -83,6 +83,35 @@ void main() {
     },
   );
 
+  test('cache entries are separated by the active locale', () async {
+    SharedPreferences.setMockInitialValues({});
+    final cache = CacheService(storage: await LocalStorage.open());
+
+    cache.localeProvider = () => 'id';
+    await cache.write(
+      uid: 'uid-a',
+      resource: 'home',
+      data: {'greeting': 'Halo'},
+    );
+    cache.localeProvider = () => 'en';
+    await cache.write(
+      uid: 'uid-a',
+      resource: 'home',
+      data: {'greeting': 'Hello'},
+    );
+
+    cache.localeProvider = () => 'id';
+    expect(
+      (await cache.read(uid: 'uid-a', resource: 'home'))?.data,
+      {'greeting': 'Halo'},
+    );
+    cache.localeProvider = () => 'en';
+    expect(
+      (await cache.read(uid: 'uid-a', resource: 'home'))?.data,
+      {'greeting': 'Hello'},
+    );
+  });
+
   test(
     'sync queue retains failed writes and replays them successfully',
     () async {

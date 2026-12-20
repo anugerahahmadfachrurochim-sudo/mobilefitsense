@@ -55,6 +55,11 @@ class ActivityRepository extends OfflineAwareRepository {
     }
   }
 
+  /// Removes one logged activity from the backend for this user.
+  Future<void> deleteActivity(String id) async {
+    await apiClient.deleteJson('/api/activity/$id');
+  }
+
   Future<Map<String, dynamic>> _fetchOverview({DateTime? from, DateTime? to}) {
     return apiClient.getJson(
       '/api/activity/overview',

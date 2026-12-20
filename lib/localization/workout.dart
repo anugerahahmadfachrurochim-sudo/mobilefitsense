@@ -84,6 +84,5 @@ extension WorkoutText on AppLocalizations {
       _text('workout.session_saved', workoutId, workoutEn);
   String get workoutSaveFailed =>
       _text('workout.session_save_failed', workoutId, workoutEn);
-  String get noExercises =>
-      _text('workout.no_exercises', workoutId, workoutEn);
+  String get noExercises => _text('workout.no_exercises', workoutId, workoutEn);
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../bindings/app_bindings.dart';
 import '../../../data/repositories/notification_repository.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/notification_controller.dart';
 import '../models/app_notification.dart';
 
@@ -20,20 +21,19 @@ class NotificationsScreen extends StatefulWidget {
   State<NotificationsScreen> createState() => _NotificationsScreenState();
 }
 
-class _NotificationsScreenState extends State<NotificationsScreen> {
+class _NotificationsScreenState extends State<NotificationsScreen>
+    with ReloadOnLocaleChange<NotificationsScreen> {
   NotificationController? _controller;
-  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
     final repository =
         widget.repository ??
         AppBindingsScope.maybeOf(context)?.notificationRepository;
     if (repository == null) return;
-    _controller = NotificationController(repository: repository)..load();
+    _controller ??= NotificationController(repository: repository);
+    if (shouldReloadForLocale(context)) _controller!.load();
   }
 
   @override

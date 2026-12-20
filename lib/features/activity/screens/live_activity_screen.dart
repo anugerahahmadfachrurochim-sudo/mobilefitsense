@@ -66,9 +66,8 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     if (now.difference(_lastPredictionAt) < const Duration(seconds: 10)) {
       return;
     }
-    final repository = AppBindingsScope.maybeOf(
-      context,
-    )?.healthIntelligenceRepository;
+    final repository = AppBindingsScope.maybeOf(context)
+        ?.healthIntelligenceRepository;
     if (repository == null) return;
     _lastPredictionAt = now;
     _predicting = true;

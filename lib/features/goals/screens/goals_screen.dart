@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/goals_controller.dart';
 import '../models/goal_models.dart';
 
@@ -15,13 +16,20 @@ class GoalsScreen extends StatefulWidget {
   State<GoalsScreen> createState() => _GoalsScreenState();
 }
 
-class _GoalsScreenState extends State<GoalsScreen> {
+class _GoalsScreenState extends State<GoalsScreen>
+    with ReloadOnLocaleChange<GoalsScreen> {
   late final GoalsController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = GoalsController(loader: widget.loader)..load();
+    _controller = GoalsController(loader: widget.loader);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReloadForLocale(context)) _controller.load();
   }
 
   @override

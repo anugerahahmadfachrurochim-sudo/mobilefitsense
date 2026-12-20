@@ -8,6 +8,7 @@ import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/data/repositories/insights_repository.dart';
 import 'package:mobile/features/insights/models/insight_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 /// Personal insights backed by the ML-generated feed from the backend.
 class InsightsScreen extends StatefulWidget {
@@ -21,17 +22,16 @@ class InsightsScreen extends StatefulWidget {
   State<InsightsScreen> createState() => _InsightsScreenState();
 }
 
-class _InsightsScreenState extends State<InsightsScreen> {
+class _InsightsScreenState extends State<InsightsScreen>
+    with ReloadOnLocaleChange<InsightsScreen> {
   InsightFeedModel? _feed;
   bool _loading = true;
   bool _error = false;
-  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
+    if (!shouldReloadForLocale(context)) return;
     _load();
   }
 

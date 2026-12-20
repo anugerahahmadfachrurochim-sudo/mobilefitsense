@@ -6,6 +6,7 @@ import '../../../common/widgets/loading_skeleton.dart';
 import '../../../common/widgets/app_asset_image.dart';
 import '../../../common/widgets/app_options_sheet.dart';
 import '../../../localization/app_localizations.dart';
+import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/nutrition_controller.dart';
 import '../models/nutrition_models.dart';
 
@@ -18,13 +19,20 @@ class NutritionScreen extends StatefulWidget {
   State<NutritionScreen> createState() => _NutritionScreenState();
 }
 
-class _NutritionScreenState extends State<NutritionScreen> {
+class _NutritionScreenState extends State<NutritionScreen>
+    with ReloadOnLocaleChange<NutritionScreen> {
   late final NutritionController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = NutritionController(loader: widget.loader)..load();
+    _controller = NutritionController(loader: widget.loader);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (shouldReloadForLocale(context)) _controller.load();
   }
 
   @override

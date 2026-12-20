@@ -142,9 +142,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         (route) => false,
       );
     } on FirebaseAuthException catch (error) {
+      debugPrint('Google sign-in failed: ${error.code}');
       if (!mounted) return;
       setState(() {
-        _errorMessage = error.message ?? l10n.loginFailed;
+        // Firebase messages are English-only; the UI stays in ID or EN.
+        _errorMessage = l10n.loginFailed;
       });
     } catch (error) {
       debugPrint('Google sign-in failed: ${error.runtimeType}: $error');

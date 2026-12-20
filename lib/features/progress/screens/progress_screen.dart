@@ -7,6 +7,7 @@ import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/data/repositories/progress_repository.dart';
 import 'package:mobile/features/progress/models/progress_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 /// Progress tab backed by the real progress overview from the backend.
 class ProgressScreen extends StatefulWidget {
@@ -20,17 +21,16 @@ class ProgressScreen extends StatefulWidget {
   State<ProgressScreen> createState() => _ProgressScreenState();
 }
 
-class _ProgressScreenState extends State<ProgressScreen> {
+class _ProgressScreenState extends State<ProgressScreen>
+    with ReloadOnLocaleChange<ProgressScreen> {
   ProgressOverview? _overview;
   bool _loading = true;
   bool _error = false;
-  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
+    if (!shouldReloadForLocale(context)) return;
     _load();
   }
 

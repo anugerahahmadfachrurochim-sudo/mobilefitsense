@@ -32,6 +32,10 @@ class CacheService {
   LocalStorage? _storage;
   final Future<LocalStorage> Function() _open;
 
+  /// Active UI language. Cached server payloads contain localized text, so
+  /// each language is stored under its own key instead of reusing one.
+  String? Function()? localeProvider;
+
   Future<LocalStorage> _storageInstance() async => _storage ??= await _open();
 
   Future<CacheSnapshot?> read({
@@ -126,6 +130,10 @@ class CacheService {
   String keyFor({required String uid, required String resource}) =>
       _key(uid, resource);
 
-  String _key(String uid, String resource) =>
-      'fitsense_cache_${Uri.encodeComponent(uid)}_${Uri.encodeComponent(resource)}';
+  String _key(String uid, String resource) {
+    final locale = localeProvider?.call();
+    final suffix = locale == null || locale.isEmpty ? '' : '@$locale';
+    return 'fitsense_cache_${Uri.encodeComponent(uid)}_'
+        '${Uri.encodeComponent(resource)}$suffix';
+  }
 }

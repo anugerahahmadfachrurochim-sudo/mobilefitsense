@@ -11,7 +11,9 @@ import 'package:mobile/data/repositories/activity_repository.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
+import 'package:mobile/utils/locale/reload_on_locale.dart';
 
+import '../activity_labels.dart';
 import 'activity_detail_screen.dart';
 import 'log_activity_screen.dart';
 import 'live_activity_screen.dart';
@@ -29,17 +31,16 @@ class ActivityScreen extends StatefulWidget {
   State<ActivityScreen> createState() => _ActivityScreenState();
 }
 
-class _ActivityScreenState extends State<ActivityScreen> {
+class _ActivityScreenState extends State<ActivityScreen>
+    with ReloadOnLocaleChange<ActivityScreen> {
   ActivityOverview? _overview;
   bool _loading = true;
   bool _error = false;
-  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
+    if (!shouldReloadForLocale(context)) return;
     _load();
   }
 
@@ -208,33 +209,74 @@ class _ActivityScreenState extends State<ActivityScreen> {
       ),
       const SizedBox(height: 12),
       for (final record in overview.activities) ...[
-        ActivityListTile(
-          title: record.title.isEmpty ? record.kind.name : record.title,
-          subtitle:
-              '${AppFormatters.date(record.startedAt)} • '
-              '${record.durationMinutes} ${l10n.minutes}',
-          value: '${record.calories.toStringAsFixed(0)} kcal',
-          icon: _iconFor(record.kind),
-          onTap: () => _openDetails(record),
+        Dismissible(
+          key: ValueKey(record.id),
+          direction: DismissDirection.endToStart,
+          confirmDismiss: (_) => _confirmDelete(context, record),
+          onDismissed: (_) => _delete(context, record),
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 24),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.errorContainer,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Icon(
+              Icons.delete_outline,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+          child: ActivityListTile(
+            title: activityKindLabel(record.kind, l10n),
+            subtitle:
+                '${AppFormatters.date(record.startedAt)} • '
+                '${record.durationMinutes} ${l10n.minutes}',
+            value: '${record.calories.toStringAsFixed(0)} kcal',
+            icon: activityKindIcon(record.kind),
+            onTap: () => _openDetails(record),
+          ),
         ),
         const SizedBox(height: 12),
       ],
     ];
   }
 
-  static IconData _iconFor(ActivityKind kind) => switch (kind) {
-    ActivityKind.walking ||
-    ActivityKind.outdoorWalking => Icons.directions_walk,
-    ActivityKind.jogging ||
-    ActivityKind.running ||
-    ActivityKind.outdoorRunning => Icons.directions_run,
-    ActivityKind.cycling => Icons.directions_bike,
-    ActivityKind.fitness ||
-    ActivityKind.gym ||
-    ActivityKind.strength => Icons.fitness_center,
-    ActivityKind.homeWorkout || ActivityKind.workout => Icons.sports_gymnastics,
-    ActivityKind.swimming => Icons.pool,
-    ActivityKind.yoga => Icons.self_improvement,
-    ActivityKind.other => Icons.bolt_outlined,
-  };
+  Future<bool> _confirmDelete(
+    BuildContext context,
+    ActivityRecord record,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(record.title.isEmpty ? record.kind.name : record.title),
+        content: Text(l10n.deleteConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.deleteLabel),
+          ),
+        ],
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  Future<void> _delete(BuildContext context, ActivityRecord record) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = AppBindingsScope.maybeOf(context)?.activityRepository;
+    try {
+      if (repository != null) await repository.deleteActivity(record.id);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.activityDeleted)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailed)));
+    }
+    await _load();
+  }
+
 }
