@@ -11,6 +11,7 @@ export 'widgets/app_options_sheet.dart';
 export 'widgets/app_snackbar.dart';
 export 'widgets/app_text_field.dart';
 export 'widgets/empty_state.dart';
+export 'widgets/entity_detail_screen.dart';
 export 'widgets/error_state.dart';
 export 'widgets/fit_sense_section_header.dart';
 export 'widgets/glass_search_field.dart';

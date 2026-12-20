@@ -9,6 +9,9 @@ abstract final class AppFormatters {
     return '${two(value.hour)}:${two(value.minute)}';
   }
 
+  static String dateTime(DateTime? value) =>
+      value == null ? '--' : '${date(value)} • ${time(value)}';
+
   static String duration(Duration value) {
     final hours = value.inHours;
     final minutes = value.inMinutes.remainder(60);

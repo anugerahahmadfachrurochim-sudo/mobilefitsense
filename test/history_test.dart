@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/common/widgets/app_expansion_tile.dart';
+import 'package:mobile/common/widgets/entity_detail_screen.dart';
 import 'package:mobile/features/goals/models/goal_models.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/history/screens/history_screen.dart';
@@ -57,6 +58,29 @@ void main() {
     expect(shape.top.style, BorderStyle.none);
     expect(shape.bottom.style, BorderStyle.none);
     expect(find.byType(Divider), findsNothing);
+  });
+
+  testWidgets('entity detail renders every section field', (tester) async {
+    await tester.pumpWidget(
+      app(
+        const EntityDetailScreen(
+          title: 'Detail',
+          sections: [
+            DetailSection(
+              title: 'Ringkasan',
+              items: [DetailItem(label: 'Nilai', value: '78')],
+              text: 'Catatan',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Detail'), findsOneWidget);
+    expect(find.text('Ringkasan'), findsOneWidget);
+    expect(find.text('Nilai'), findsOneWidget);
+    expect(find.text('78'), findsOneWidget);
+    expect(find.text('Catatan'), findsOneWidget);
   });
 
   test('health measurement parses the backend record', () {

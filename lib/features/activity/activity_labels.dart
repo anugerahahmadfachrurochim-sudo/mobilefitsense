@@ -20,6 +20,19 @@ String activityKindLabel(ActivityKind kind, AppLocalizations l10n) =>
       _ => l10n.activity,
     };
 
+/// Localized label for a backend data source id.
+String activitySourceLabel(String source, AppLocalizations l10n) =>
+    switch (source) {
+      'manual' => l10n.sourceManual,
+      'sensor' => l10n.sourceSensor,
+      'wearable' => l10n.sourceWearable,
+      'gps' => l10n.sourceGps,
+      'activity_sync' => l10n.sourceActivitySync,
+      'integration' => l10n.sourceIntegration,
+      'body_metrics' => l10n.sourceBodyMetrics,
+      _ => source.isEmpty ? l10n.sourceActivity : source,
+    };
+
 /// Icon for one activity kind, shared by the same screens.
 IconData activityKindIcon(ActivityKind kind) => switch (kind) {
   ActivityKind.walking || ActivityKind.outdoorWalking => Icons.directions_walk,

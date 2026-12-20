@@ -17,6 +17,9 @@ const Map<String, String> historyId = {
   'history.red_flags': 'Tanda bahaya',
   'history.recommendations': 'Rekomendasi',
   'history.updated_at': 'Diperbarui',
+  'history.value': 'Nilai',
+  'history.started_at': 'Mulai',
+  'history.finished_at': 'Selesai',
 };
 
 const Map<String, String> historyEn = {
@@ -34,6 +37,9 @@ const Map<String, String> historyEn = {
   'history.red_flags': 'Red flags',
   'history.recommendations': 'Recommendations',
   'history.updated_at': 'Updated',
+  'history.value': 'Value',
+  'history.started_at': 'Started',
+  'history.finished_at': 'Finished',
 };
 
 extension HistoryText on AppLocalizations {
@@ -62,4 +68,9 @@ extension HistoryText on AppLocalizations {
       _text('history.recommendations', historyId, historyEn);
   String get historyUpdatedAt =>
       _text('history.updated_at', historyId, historyEn);
+  String get historyValue => _text('history.value', historyId, historyEn);
+  String get historyStartedAt =>
+      _text('history.started_at', historyId, historyEn);
+  String get historyFinishedAt =>
+      _text('history.finished_at', historyId, historyEn);
 }

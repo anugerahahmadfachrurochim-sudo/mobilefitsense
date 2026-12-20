@@ -7,6 +7,7 @@ import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/data/repositories/insights_repository.dart';
 import 'package:mobile/features/insights/models/insight_models.dart';
+import 'package:mobile/features/insights/insight_detail.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
@@ -126,6 +127,11 @@ class _InsightsScreenState extends State<InsightsScreen>
               ? item.disclaimer
               : item.evidence.join(' • '),
           priority: item.priority,
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => insightDetail(item, l10n),
+            ),
+          ),
           actionLabel: item.recommendedActions.isEmpty ? null : l10n.viewDetail,
           onAction: item.recommendedActions.isEmpty
               ? null

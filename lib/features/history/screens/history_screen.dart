@@ -9,14 +9,20 @@ import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/features/activity/activity_labels.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/features/activity/screens/activity_detail_screen.dart';
+import 'package:mobile/features/body_metrics/body_metric_detail.dart';
 import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
+import 'package:mobile/features/goals/goal_snapshot_detail.dart';
 import 'package:mobile/features/goals/models/goal_models.dart';
+import 'package:mobile/features/health/health_measurement_detail.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/health_intelligence/models/health_intelligence_models.dart';
+import 'package:mobile/features/health_intelligence/symptom_detail.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/notifications/screens/notifications_screen.dart';
 import 'package:mobile/features/nutrition/models/nutrition_models.dart';
+import 'package:mobile/features/nutrition/nutrition_detail.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
+import 'package:mobile/features/workout/workout_session_detail.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
@@ -51,9 +57,7 @@ class HistoryScreen extends StatelessWidget {
               tooltip: l10n.personalInsights,
               icon: const Icon(Icons.auto_awesome_outlined),
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const InsightsScreen(),
-                ),
+                MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
               ),
             ),
           ],
@@ -305,41 +309,23 @@ class _MeasurementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final recorded = measurement.recordedAt;
-    final unit = measurement.unit == 'bpm' ? l10n.bpmUnit : measurement.unit;
-    final value = measurement.metric == 'sleep_minutes'
-        ? '${(measurement.value / 60).toStringAsFixed(1)} h'
-        : '${_trim(measurement.value)} $unit'.trim();
     return Card(
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.monitor_heart_outlined)),
-        title: Text(_metricLabel(measurement.metric, l10n)),
-        subtitle: Text(
-          recorded == null
-              ? measurement.source
-              : '${AppFormatters.date(recorded)} • '
-                    '${AppFormatters.time(recorded)}',
-        ),
+        title: Text(healthMetricLabel(measurement.metric, l10n)),
+        subtitle: Text(AppFormatters.dateTime(measurement.recordedAt)),
         trailing: Text(
-          value,
+          healthMeasurementValue(measurement, l10n),
           style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => healthMeasurementDetail(measurement, l10n),
+          ),
         ),
       ),
     );
   }
-
-  static String _metricLabel(String metric, AppLocalizations l10n) =>
-      switch (metric) {
-        'heart_rate' => l10n.heartRate,
-        'resting_heart_rate' => l10n.historyMetricRestingHeartRate,
-        'weight' => l10n.historyMetricWeight,
-        'sleep_minutes' => l10n.historySleep,
-        _ => metric.replaceAll('_', ' '),
-      };
-
-  static String _trim(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(1);
 }
 
 class _WorkoutSessionTile extends StatelessWidget {
@@ -364,6 +350,11 @@ class _WorkoutSessionTile extends StatelessWidget {
           '${session.caloriesBurned.toStringAsFixed(0)} ${l10n.kcalUnit}',
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => workoutSessionDetail(session, l10n),
+          ),
+        ),
       ),
     );
   }
@@ -382,12 +373,17 @@ class _NutritionTile extends StatelessWidget {
         leading: const CircleAvatar(child: Icon(Icons.restaurant_outlined)),
         title: Text(entry.name),
         subtitle: Text(
-          '${_mealLabel(entry.mealType, l10n)} • '
+          '${mealTypeLabel(entry.mealType, l10n)} • '
           '${_dateTime(entry.consumedAt)}',
         ),
         trailing: Text(
           '${entry.calories.round()} ${l10n.kcalUnit}',
           style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => nutritionEntryDetail(entry, l10n),
+          ),
         ),
       ),
     );
@@ -403,8 +399,7 @@ class _BodyMetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final parts = <String>[
-      if (metric.weightKg != null)
-        '${metric.weightKg!.toStringAsFixed(1)} kg',
+      if (metric.weightKg != null) '${metric.weightKg!.toStringAsFixed(1)} kg',
       if (metric.bodyFatPercent != null)
         '${metric.bodyFatPercent!.toStringAsFixed(1)}% ${l10n.bodyFatPercent}',
       if (metric.muscleMassKg != null)
@@ -414,11 +409,14 @@ class _BodyMetricTile extends StatelessWidget {
     ];
     return Card(
       child: ListTile(
-        leading: const CircleAvatar(
-          child: Icon(Icons.monitor_weight_outlined),
-        ),
+        leading: const CircleAvatar(child: Icon(Icons.monitor_weight_outlined)),
         title: Text(parts.isEmpty ? l10n.addMeasurement : parts.join(' · ')),
         subtitle: Text(_dateTime(metric.measuredAt)),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => bodyMetricDetail(metric, l10n),
+          ),
+        ),
       ),
     );
   }
@@ -477,6 +475,17 @@ class _SymptomHistoryTile extends StatelessWidget {
             ),
             for (final item in result.recommendations) Text('• $item'),
           ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => symptomDetail(result, l10n),
+                ),
+              ),
+              child: Text(l10n.viewDetail),
+            ),
+          ),
         ],
       ),
     );
@@ -493,45 +502,53 @@ class _GoalSnapshotTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.flag_outlined, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Expanded(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => goalSnapshotDetail(goals, l10n),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.flag_outlined, color: theme.colorScheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.goalsAndTargets,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+              if (goals.updatedAt != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    l10n.goalsAndTargets,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+                    '${l10n.historyUpdatedAt}: ${_dateTime(goals.updatedAt)}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ],
-            ),
-            if (goals.updatedAt != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${l10n.historyUpdatedAt}: ${_dateTime(goals.updatedAt)}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+              const SizedBox(height: 8),
+              Text('${l10n.dailyCalorieTarget}: ${goals.dailyCalorieTarget}'),
+              Text('${l10n.dailyActiveMinutes}: ${goals.dailyActiveMinutes}'),
+              Text('${l10n.dailyStepTarget}: ${goals.dailyStepTarget}'),
+              Text('${l10n.weeklyWorkoutTarget}: ${goals.weeklyWorkoutTarget}'),
+              if (goals.targetWeightKg != null)
+                Text(
+                  '${l10n.targetWeightLabel}: '
+                  '${goals.targetWeightKg!.toStringAsFixed(1)} kg',
                 ),
-              ),
-            const SizedBox(height: 8),
-            Text('${l10n.dailyCalorieTarget}: ${goals.dailyCalorieTarget}'),
-            Text('${l10n.dailyActiveMinutes}: ${goals.dailyActiveMinutes}'),
-            Text('${l10n.dailyStepTarget}: ${goals.dailyStepTarget}'),
-            Text('${l10n.weeklyWorkoutTarget}: ${goals.weeklyWorkoutTarget}'),
-            if (goals.targetWeightKg != null)
-              Text(
-                '${l10n.targetWeightLabel}: '
-                '${goals.targetWeightKg!.toStringAsFixed(1)} kg',
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -541,10 +558,3 @@ class _GoalSnapshotTile extends StatelessWidget {
 String _dateTime(DateTime? value) => value == null
     ? '--'
     : '${AppFormatters.date(value)} • ${AppFormatters.time(value)}';
-
-String _mealLabel(String mealType, AppLocalizations l10n) => switch (mealType) {
-  'breakfast' => l10n.breakfast,
-  'lunch' => l10n.lunch,
-  'dinner' => l10n.dinner,
-  _ => l10n.snack,
-};

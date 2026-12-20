@@ -86,6 +86,9 @@ class FitSenseTheme {
         backgroundColor: Colors.transparent,
         foregroundColor: isDark ? Colors.white : ink,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontSize: 23,
@@ -99,7 +102,7 @@ class FitSenseTheme {
             ? darkCard.withValues(alpha: 0.42)
             : Colors.white.withValues(alpha: 0.38),
         elevation: 0,
-        margin: EdgeInsets.zero,
+        margin: const EdgeInsets.only(bottom: 10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
           side: BorderSide(
@@ -152,6 +155,9 @@ class FitSenseTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: scheme.outline, thickness: 1),
+      // The tab indicator is the only line under the tabs: no divider
+      // doubling it, so the two never overlap on one background.
+      tabBarTheme: const TabBarThemeData(dividerColor: Colors.transparent),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: isDark ? darkCard : Colors.white,

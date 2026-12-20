@@ -9,6 +9,7 @@ import '../../../localization/app_localizations.dart';
 import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/nutrition_controller.dart';
 import '../models/nutrition_models.dart';
+import '../nutrition_detail.dart';
 
 class NutritionScreen extends StatefulWidget {
   const NutritionScreen({super.key, this.loader});
@@ -148,6 +149,11 @@ class _NutritionScreenState extends State<NutritionScreen>
                     ),
                     trailing: Text(
                       '${entry.calories.round()} ${l10n.kcalUnit}',
+                    ),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => nutritionEntryDetail(entry, l10n),
+                      ),
                     ),
                   ),
                 ),

@@ -8,6 +8,9 @@ const Map<String, String> insightsId = {
   'insights.view_detail': 'Lihat detail',
   'insights.insight_disclaimer':
       'Bukan diagnosis medis. Gunakan sebagai panduan kebiasaan.',
+  'insights.evidence': 'Bukti',
+  'insights.recommended_actions': 'Tindakan disarankan',
+  'insights.priority': 'Prioritas',
 };
 
 const Map<String, String> insightsEn = {
@@ -16,6 +19,9 @@ const Map<String, String> insightsEn = {
   'insights.view_detail': 'View detail',
   'insights.insight_disclaimer':
       'Not a medical diagnosis. Use this as a habit guide.',
+  'insights.evidence': 'Evidence',
+  'insights.recommended_actions': 'Recommended actions',
+  'insights.priority': 'Priority',
 };
 
 extension InsightsText on AppLocalizations {
@@ -27,4 +33,10 @@ extension InsightsText on AppLocalizations {
       _text('insights.view_detail', insightsId, insightsEn);
   String get insightDisclaimer =>
       _text('insights.insight_disclaimer', insightsId, insightsEn);
+  String get insightEvidence =>
+      _text('insights.evidence', insightsId, insightsEn);
+  String get insightRecommendedActions =>
+      _text('insights.recommended_actions', insightsId, insightsEn);
+  String get insightPriority =>
+      _text('insights.priority', insightsId, insightsEn);
 }

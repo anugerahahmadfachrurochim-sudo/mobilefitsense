@@ -104,7 +104,7 @@ class ActivityDetailScreen extends StatelessWidget {
                 _DetailRow(
                   icon: Icons.cloud_outlined,
                   label: l10n.dataSource,
-                  value: _sourceLabel(record.source, l10n),
+                  value: activitySourceLabel(record.source, l10n),
                 ),
                 const Divider(height: 1),
                 _DetailRow(
@@ -128,17 +128,6 @@ class ActivityDetailScreen extends StatelessWidget {
     return '$text ${l10n.caloriesUnit}';
   }
 
-  static String _sourceLabel(String source, AppLocalizations l10n) =>
-      switch (source) {
-        'manual' => l10n.sourceManual,
-        'sensor' => l10n.sourceSensor,
-        'wearable' => l10n.sourceWearable,
-        'gps' => l10n.sourceGps,
-        'activity_sync' => l10n.sourceActivitySync,
-        'integration' => l10n.sourceIntegration,
-        'body_metrics' => l10n.sourceBodyMetrics,
-        _ => source.isEmpty ? l10n.sourceActivity : source,
-      };
 }
 
 class _DetailRow extends StatelessWidget {

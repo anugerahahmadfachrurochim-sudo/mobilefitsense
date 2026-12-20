@@ -12,6 +12,7 @@ class InsightCard extends StatelessWidget {
     this.evidence,
     this.actionLabel,
     this.onAction,
+    this.onTap,
     this.priority = InsightPriority.normal,
   });
 
@@ -20,6 +21,10 @@ class InsightCard extends StatelessWidget {
   final String? evidence;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Opens the full detail view for this insight.
+  final VoidCallback? onTap;
+
   final InsightPriority priority;
 
   @override
@@ -31,44 +36,51 @@ class InsightCard extends StatelessWidget {
       InsightPriority.high => colors.error,
     };
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.auto_awesome, size: 20, color: accent),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.auto_awesome, size: 20, color: accent),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(summary, style: const TextStyle(height: 1.45)),
+              if (evidence != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  evidence!,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
                   ),
                 ),
-                Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
               ],
-            ),
-            const SizedBox(height: 12),
-            Text(summary, style: const TextStyle(height: 1.45)),
-            if (evidence != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                evidence!,
-                style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12),
-              ),
-            ],
-            if (actionLabel != null) ...[
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: onAction,
-                  child: Text(actionLabel!),
+              if (actionLabel != null) ...[
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: onAction,
+                    child: Text(actionLabel!),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

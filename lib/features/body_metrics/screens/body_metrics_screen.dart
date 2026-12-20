@@ -5,6 +5,7 @@ import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../utils/locale/reload_on_locale.dart';
+import '../body_metric_detail.dart';
 import '../controllers/body_metrics_controller.dart';
 import '../models/body_metric_models.dart';
 
@@ -124,6 +125,11 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
                   ),
                   subtitle: Text(
                     metric.measuredAt?.toString() ?? l10n.lastMeasured,
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => bodyMetricDetail(metric, l10n),
+                    ),
                   ),
                 ),
               );
