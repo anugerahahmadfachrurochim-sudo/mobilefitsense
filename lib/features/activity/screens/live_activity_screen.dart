@@ -7,13 +7,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
 import '../../../common/widgets/glass_card.dart';
-import '../../../data/models/intelligence_result.dart';
 import '../../../data/repositories/repository_support.dart';
 import '../../../data/services/platform_health_service.dart';
 import '../../../localization/app_localizations.dart';
 import '../../health_intelligence/intelligence_labels.dart';
 import '../controllers/live_activity_controller.dart';
+import '../models/activity_ml_models.dart';
 import '../models/activity_models.dart';
+import '../services/activity_ml_service.dart';
 
 class LiveActivityScreen extends StatefulWidget {
   const LiveActivityScreen({super.key});
@@ -28,7 +29,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   ActivityKind _kind = ActivityKind.running;
   int _lastFittedPoints = 0;
   bool _saving = false;
-  IntelligenceResult? _prediction;
+  ActivityMlPrediction? _prediction;
   bool _predicting = false;
   DateTime _lastPredictionAt = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -72,11 +73,12 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     _lastPredictionAt = now;
     _predicting = true;
     try {
-      final result = await repository.analyzeObservation(
-        observation: _observation(session),
-        locale: Localizations.localeOf(context).languageCode,
-      );
-      if (mounted) setState(() => _prediction = result);
+      final prediction = await ActivityMlService(repository: repository)
+          .predict(
+            session: session,
+            locale: Localizations.localeOf(context).languageCode,
+          );
+      if (mounted) setState(() => _prediction = prediction);
     } catch (_) {
       // Keep the last successful prediction; the next tick retries.
     } finally {
@@ -84,42 +86,12 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     }
   }
 
-  Map<String, dynamic> _observation(LiveActivitySession session) {
-    return {
-      'activity_kind': session.kind.apiValue,
-      'duration_minutes': session.elapsed.inMinutes,
-      'distance_km': double.parse(session.distanceKilometers.toStringAsFixed(2)),
-      'calories': double.parse(session.calories.toStringAsFixed(1)),
-      'source': 'gps',
-      'observed_at': DateTime.now().toUtc().toIso8601String(),
-    };
-  }
-
-  Map<String, dynamic>? get _modelPredictions {
-    final predictions = _prediction?.models['predictions'];
-    return predictions is Map<String, dynamic> ? predictions : null;
-  }
-
-  double? get _predictedCalories {
-    final calories = _modelPredictions?['calories'];
-    final value = calories is Map ? calories['value'] : null;
-    return value is num ? value.toDouble() : null;
-  }
+  double? get _predictedCalories => _prediction?.calories;
 
   String _intelligenceHeadline(AppLocalizations l10n) {
-    final prediction = _prediction;
-    if (prediction == null) return l10n.intelligenceInsufficientData;
-    final modelIntensity = _modelPredictions?['intensity'];
-    final label = modelIntensity is Map ? modelIntensity['label'] as String? : null;
-    if (label != null) {
-      return '${l10n.mlIntensity}: ${_intensityLabel(label, l10n)}';
-    }
-    final fitness = prediction.result['fitness'];
-    final intensity = fitness is Map ? fitness['intensity'] as String? : null;
-    if (intensity != null) {
-      return '${l10n.mlIntensity}: ${_intensityLabel(intensity, l10n)}';
-    }
-    return l10n.intelligenceInsufficientData;
+    final intensity = _prediction?.intensity;
+    if (intensity == null) return l10n.intelligenceInsufficientData;
+    return '${l10n.mlIntensity}: ${_intensityLabel(intensity, l10n)}';
   }
 
   String _intelligenceDetail(AppLocalizations l10n) {
@@ -130,17 +102,13 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
       '${l10n.intelligenceDataQuality} '
           '${intelligenceQualityLabel(l10n, prediction.dataQuality)}',
     ];
-    final calories = _modelPredictions?['calories'];
-    final value = calories is Map ? calories['value'] : null;
-    if (value is num) {
-      parts.add('${l10n.calories}: ${value.round()} kcal');
+    final calories = prediction.calories;
+    if (calories != null) {
+      parts.add('${l10n.calories}: ${calories.round()} kcal');
     }
-    final recommendations = prediction.models['recommendations'];
-    if (recommendations is List && recommendations.isNotEmpty) {
-      final first = recommendations.first;
-      if (first is Map && first['text'] is String) {
-        parts.add(first['text'] as String);
-      }
+    final recommendation = prediction.recommendation;
+    if (recommendation != null && recommendation.isNotEmpty) {
+      parts.add(recommendation);
     }
     return parts.join(' · ');
   }
