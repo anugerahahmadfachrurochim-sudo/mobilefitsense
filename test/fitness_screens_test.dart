@@ -135,11 +135,11 @@ void main() {
     );
     expect(find.text('Minggu ini'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Konsistensi'),
+      find.text('Sesi'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Konsistensi'), findsOneWidget);
+    expect(find.text('Sesi'), findsOneWidget);
   });
 
   testWidgets('activity screen shows activity and heart-rate cards', (

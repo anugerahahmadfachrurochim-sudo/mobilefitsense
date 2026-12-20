@@ -1,15 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/widgets/activity_list_tile.dart';
+import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
+import 'package:mobile/common/widgets/intelligence_metadata_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/data/repositories/progress_repository.dart';
+import 'package:mobile/features/activity/activity_labels.dart';
+import 'package:mobile/features/activity/models/activity_models.dart';
+import 'package:mobile/features/activity/screens/activity_detail_screen.dart';
 import 'package:mobile/features/progress/models/progress_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
-/// Progress tab backed by the real progress overview from the backend.
+/// Progress tab backed by the real progress overview from the backend:
+/// aggregates, the underlying activity records, and the ML prediction for the
+/// period.
 class ProgressScreen extends StatefulWidget {
   const ProgressScreen({super.key, this.loader});
 
@@ -26,6 +35,7 @@ class _ProgressScreenState extends State<ProgressScreen>
   ProgressOverview? _overview;
   bool _loading = true;
   bool _error = false;
+  String? _selectedDay;
 
   @override
   void didChangeDependencies() {
@@ -66,6 +76,21 @@ class _ProgressScreenState extends State<ProgressScreen>
         _loading = false;
       });
     }
+  }
+
+  Future<void> _openActivity(ActivityRecord record) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ActivityDetailScreen(record: record),
+      ),
+    );
+  }
+
+  static String _dateKey(DateTime value) {
+    final local = value.toLocal();
+    final month = local.month.toString().padLeft(2, '0');
+    final day = local.day.toString().padLeft(2, '0');
+    return '${local.year}-$month-$day';
   }
 
   @override
@@ -120,6 +145,27 @@ class _ProgressScreenState extends State<ProgressScreen>
     }
     final overview = _overview ?? const ProgressOverview();
     final consistency = overview.consistencyPercent.clamp(0, 100);
+    final maxMinutes = overview.days.fold<int>(
+      0,
+      (max, day) => day.activeMinutes > max ? day.activeMinutes : max,
+    );
+    final sessions = _selectedDay == null
+        ? overview.activities
+        : overview.activities
+              .where((record) => _dateKey(record.startedAt) == _selectedDay)
+              .toList(growable: false);
+
+    if (overview.activities.isEmpty && overview.completedWorkouts == 0) {
+      return [
+        FitSenseEmptyState(
+          icon: Icons.insights_outlined,
+          title: l10n.progressSummary,
+          message: l10n.noActivity,
+        ),
+      ];
+    }
+
+    final predictions = _predictionChips(overview, l10n);
     return [
       Card(
         child: Padding(
@@ -135,10 +181,7 @@ class _ProgressScreenState extends State<ProgressScreen>
               ),
               const SizedBox(width: 18),
               Expanded(
-                child: Text(
-                  l10n.keepGoing,
-                  style: const TextStyle(height: 1.4),
-                ),
+                child: Text(l10n.keepGoing, style: const TextStyle(height: 1.4)),
               ),
             ],
           ),
@@ -147,7 +190,7 @@ class _ProgressScreenState extends State<ProgressScreen>
       const SizedBox(height: 16),
       Card(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -156,7 +199,7 @@ class _ProgressScreenState extends State<ProgressScreen>
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 20),
-              if (overview.days.isEmpty)
+              if (maxMinutes == 0)
                 Text(
                   l10n.noActivity,
                   style: TextStyle(
@@ -170,10 +213,27 @@ class _ProgressScreenState extends State<ProgressScreen>
                   children: [
                     for (final day in overview.days)
                       _ProgressBar(
-                        day: _dayLabel(day.date, l10n),
-                        value: (day.goalPercent / 100).clamp(0.05, 1),
+                        label: _dayLabel(day.date, l10n),
+                        minutes: day.activeMinutes,
+                        value: day.activeMinutes / maxMinutes,
+                        selected: _selectedDay == _dateKey(day.date),
+                        onTap: day.activeMinutes == 0
+                            ? null
+                            : () => setState(() {
+                                final key = _dateKey(day.date);
+                                _selectedDay = _selectedDay == key ? null : key;
+                              }),
                       ),
                   ],
+                ),
+              if (_selectedDay != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => setState(() => _selectedDay = null),
+                    icon: const Icon(Icons.filter_alt_off_outlined, size: 16),
+                    label: Text(l10n.showAll),
+                  ),
                 ),
             ],
           ),
@@ -184,17 +244,17 @@ class _ProgressScreenState extends State<ProgressScreen>
         children: [
           Expanded(
             child: _SummaryCard(
-              value: '$consistency%',
-              label: l10n.consistency,
-              icon: Icons.trending_up,
+              value: '${overview.activeMinutes}',
+              label: l10n.activeMinutesLabel,
+              icon: Icons.timer_outlined,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: _SummaryCard(
-              value: '${overview.completedWorkouts}',
-              label: l10n.completed,
-              icon: Icons.check_circle_outline,
+              value: '${overview.totalSessions}',
+              label: l10n.sessions,
+              icon: Icons.directions_run,
             ),
           ),
         ],
@@ -219,7 +279,93 @@ class _ProgressScreenState extends State<ProgressScreen>
           ),
         ],
       ),
+      if (overview.averageHeartRate != null) ...[
+        const SizedBox(height: 12),
+        _SummaryCard(
+          value: '${overview.averageHeartRate}',
+          label: l10n.averageHeartRate,
+          icon: Icons.favorite_outline,
+        ),
+      ],
+      if (overview.intelligence != null) ...[
+        const SizedBox(height: 20),
+        Text(
+          l10n.mlPrediction,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        IntelligenceMetadataCard(intelligence: overview.intelligence!),
+        ?predictions,
+      ],
+      const SizedBox(height: 20),
+      Text(
+        l10n.recentActivity,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (sessions.isEmpty)
+        FitSenseEmptyState(
+          icon: Icons.directions_run_outlined,
+          title: l10n.recentActivity,
+          message: l10n.noActivity,
+        )
+      else
+        for (final record in sessions) ...[
+          ActivityListTile(
+            title: activityKindLabel(record.kind, l10n),
+            subtitle:
+                '${AppFormatters.date(record.startedAt)} • '
+                '${record.durationMinutes} ${l10n.minutes}',
+            value: '${record.calories.toStringAsFixed(0)} ${l10n.kcalUnit}',
+            icon: activityKindIcon(record.kind),
+            onTap: () => _openActivity(record),
+          ),
+          const SizedBox(height: 12),
+        ],
     ];
+  }
+
+  /// Chips for the trained-model predictions when the ML service served them.
+  Widget? _predictionChips(ProgressOverview overview, AppLocalizations l10n) {
+    final predictions = overview.intelligence?.models['predictions'];
+    if (predictions is! Map<String, dynamic>) return null;
+    final chips = <Widget>[];
+    final intensity = predictions['intensity'];
+    if (intensity is Map && intensity['label'] is String) {
+      chips.add(
+        Chip(label: Text('${l10n.mlIntensity}: ${intensity['label']}')),
+      );
+    }
+    final calories = predictions['calories'];
+    if (calories is Map && calories['value'] is num) {
+      chips.add(
+        Chip(
+          label: Text(
+            '${l10n.calories}: '
+            '${(calories['value'] as num).round()} ${l10n.kcalUnit}',
+          ),
+        ),
+      );
+    }
+    final fitness = predictions['fitness'];
+    if (fitness is Map && fitness['value'] is num) {
+      chips.add(
+        Chip(
+          label: Text(
+            '${l10n.mlScore}: ${(fitness['value'] as num).round()}',
+          ),
+        ),
+      );
+    }
+    if (chips.isEmpty) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+    );
   }
 
   static String _dayLabel(DateTime date, AppLocalizations l10n) {
@@ -231,27 +377,57 @@ class _ProgressScreenState extends State<ProgressScreen>
 }
 
 class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.day, required this.value});
+  const _ProgressBar({
+    required this.label,
+    required this.minutes,
+    required this.value,
+    required this.selected,
+    this.onTap,
+  });
 
-  final String day;
+  final String label;
+  final int minutes;
   final double value;
+  final bool selected;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      children: [
-        Container(
-          width: 22,
-          height: 116 * value + 12,
-          decoration: BoxDecoration(
-            color: scheme.primary,
-            borderRadius: BorderRadius.circular(12),
+    final hasData = minutes > 0;
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: 22,
+            height: hasData ? 24 + 92 * value.clamp(0, 1) : 14,
+            decoration: BoxDecoration(
+              color: hasData
+                  ? (selected
+                        ? scheme.primary
+                        : scheme.primary.withValues(alpha: 0.65))
+                  : scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+              border: selected
+                  ? Border.all(color: scheme.onSurface, width: 1.5)
+                  : null,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(day, style: TextStyle(color: scheme.onSurfaceVariant)),
-      ],
+          const SizedBox(height: 8),
+          Text(label, style: TextStyle(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 2),
+          Text(
+            '$minutes',
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: hasData ? FontWeight.w600 : FontWeight.w400,
+              color: hasData ? scheme.primary : scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

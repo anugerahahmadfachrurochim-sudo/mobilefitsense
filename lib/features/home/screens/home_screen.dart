@@ -169,6 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = (widget.user.displayName ?? l10n.appName).trim();
     return Scaffold(
       backgroundColor: Colors.transparent,
+      extendBody: true,
       body: SafeArea(
         child: Stack(
           children: [
@@ -195,6 +196,30 @@ class _HomeScreenState extends State<HomeScreen> {
                       setState(() => _avatarUrl = avatar),
                 ),
               ],
+            ),
+            // Scrim: fades scrolling content out under the floating nav
+            // instead of letting it collide with the capsule edges.
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 120,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Theme.of(context).colorScheme.surface.withValues(
+                          alpha: 0.9,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
             if (_notifications.isNotEmpty && !_bannerDismissed)
               Positioned(

@@ -13,6 +13,11 @@ const Map<String, String> progressId = {
   'progress.weekly_activity': 'Aktivitas mingguan',
   'progress.keep_going':
       'Pertahankan ritmemu. Konsistensi mengalahkan intensitas sesaat.',
+  'progress.active_minutes': 'Menit aktif',
+  'progress.sessions': 'Sesi',
+  'progress.average_heart_rate': 'Detak rata-rata',
+  'progress.ml_prediction': 'Prediksi ML',
+  'progress.show_all': 'Tampilkan semua',
 };
 
 const Map<String, String> progressEn = {
@@ -26,6 +31,11 @@ const Map<String, String> progressEn = {
   'progress.weekly_activity': 'Weekly activity',
   'progress.keep_going':
       'Keep your rhythm. Consistency beats occasional intensity.',
+  'progress.active_minutes': 'Active minutes',
+  'progress.sessions': 'Sessions',
+  'progress.average_heart_rate': 'Average heart rate',
+  'progress.ml_prediction': 'ML prediction',
+  'progress.show_all': 'Show all',
 };
 
 extension ProgressText on AppLocalizations {
@@ -42,4 +52,12 @@ extension ProgressText on AppLocalizations {
   String get weeklyActivity =>
       _text('progress.weekly_activity', progressId, progressEn);
   String get keepGoing => _text('progress.keep_going', progressId, progressEn);
+  String get activeMinutesLabel =>
+      _text('progress.active_minutes', progressId, progressEn);
+  String get sessions => _text('progress.sessions', progressId, progressEn);
+  String get averageHeartRate =>
+      _text('progress.average_heart_rate', progressId, progressEn);
+  String get mlPrediction =>
+      _text('progress.ml_prediction', progressId, progressEn);
+  String get showAll => _text('progress.show_all', progressId, progressEn);
 }

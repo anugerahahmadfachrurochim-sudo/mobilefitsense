@@ -21,12 +21,11 @@ class AppBottomNavItem {
   final Widget? selectedIconWidget;
 }
 
-/// Icon-only frosted-capsule navigation.
+/// Icon-only frosted capsule navigation.
 ///
-/// The capsule blurs whatever scrolls behind it (very light tint, thin light
-/// border), the active tab is marked by the accent colour and a gentle
-/// scale-up of its filled icon variant, and every tap gives a light haptic
-/// tick. No labels.
+/// The capsule blurs whatever sits behind it, the active tab is marked by the
+/// accent colour and a gentle scale-up of its filled icon variant, and every
+/// tap gives a light haptic tick. No labels.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -47,24 +46,24 @@ class AppBottomNav extends StatelessWidget {
       alpha: 0.45,
     );
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          decoration: BoxDecoration(
-            color: (isDark ? FitSenseTheme.darkCard : Colors.white).withValues(
-              alpha: isDark ? 0.55 : 0.6,
-            ),
-            border: Border(
-              top: BorderSide(
-                color: Colors.white.withValues(alpha: isDark ? 0.12 : 0.5),
-              ),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
               height: 56,
+              decoration: BoxDecoration(
+                color: (isDark ? FitSenseTheme.darkCard : Colors.white)
+                    .withValues(alpha: isDark ? 0.18 : 0.12),
+                borderRadius: BorderRadius.circular(32),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: isDark ? 0.14 : 0.6),
+                ),
+              ),
               child: Row(
                 children: [
                   for (var index = 0; index < items.length; index++)
