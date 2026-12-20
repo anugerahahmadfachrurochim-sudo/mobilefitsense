@@ -12,6 +12,7 @@ import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 
+import 'activity_detail_screen.dart';
 import 'log_activity_screen.dart';
 import 'live_activity_screen.dart';
 
@@ -88,6 +89,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
       MaterialPageRoute<bool>(builder: (_) => const LiveActivityScreen()),
     );
     if (saved == true && mounted) await _load();
+  }
+
+  Future<void> _openDetails(ActivityRecord record) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ActivityDetailScreen(record: record),
+      ),
+    );
   }
 
   @override
@@ -206,6 +215,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               '${record.durationMinutes} ${l10n.minutes}',
           value: '${record.calories.toStringAsFixed(0)} kcal',
           icon: _iconFor(record.kind),
+          onTap: () => _openDetails(record),
         ),
         const SizedBox(height: 12),
       ],

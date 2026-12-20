@@ -65,6 +65,9 @@ const Map<String, String> activityId = {
   'activity.duration_minutes': 'Durasi (menit)',
   'activity.calories_burned': 'Kalori terbakar',
   'activity.optional_notes': 'Catatan (opsional)',
+  'activity.details': 'Detail aktivitas',
+  'activity.source': 'Sumber data',
+  'activity.record_id': 'ID aktivitas',
 };
 
 const Map<String, String> activityEn = {
@@ -130,6 +133,9 @@ const Map<String, String> activityEn = {
   'activity.duration_minutes': 'Duration (minutes)',
   'activity.calories_burned': 'Calories burned',
   'activity.optional_notes': 'Notes (optional)',
+  'activity.details': 'Activity details',
+  'activity.source': 'Data source',
+  'activity.record_id': 'Activity ID',
 };
 
 extension ActivityText on AppLocalizations {
@@ -238,4 +244,9 @@ extension ActivityText on AppLocalizations {
       _text('activity.calories_burned', activityId, activityEn);
   String get optionalNotes =>
       _text('activity.optional_notes', activityId, activityEn);
+  String get activityDetails =>
+      _text('activity.details', activityId, activityEn);
+  String get dataSource => _text('activity.source', activityId, activityEn);
+  String get activityRecordId =>
+      _text('activity.record_id', activityId, activityEn);
 }
