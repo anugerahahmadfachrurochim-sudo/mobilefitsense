@@ -281,7 +281,13 @@ class _HistoryTabState<T> extends State<_HistoryTab<T>>
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        // Keep the last card clear of the system gesture bar.
+        padding: EdgeInsets.fromLTRB(
+          20,
+          16,
+          20,
+          32 + MediaQuery.paddingOf(context).bottom,
+        ),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, index) =>

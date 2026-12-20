@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/common/widgets/app_expansion_tile.dart';
 import 'package:mobile/features/goals/models/goal_models.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/history/screens/history_screen.dart';
@@ -32,6 +33,30 @@ void main() {
     // through the widget itself.
     expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(7));
     expect(find.text('Belum ada riwayat di bagian ini.'), findsOneWidget);
+  });
+
+  testWidgets('expansion inside one card draws no inner border lines', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        Scaffold(
+          body: Card(
+            clipBehavior: Clip.antiAlias,
+            child: AppExpansionTile(
+              title: const Text('FAQ'),
+              children: const [Text('Isi jawaban')],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final tile = tester.widget<ExpansionTile>(find.byType(ExpansionTile));
+    final shape = tile.shape! as Border;
+    expect(shape.top.style, BorderStyle.none);
+    expect(shape.bottom.style, BorderStyle.none);
+    expect(find.byType(Divider), findsNothing);
   });
 
   test('health measurement parses the backend record', () {
