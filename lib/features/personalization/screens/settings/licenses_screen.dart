@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/app_expansion_tile.dart';
 import '../../../../common/widgets/glass_search_field.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
@@ -229,7 +230,7 @@ class _LicenseCard extends StatelessWidget {
         : (count == 1 ? 'package' : 'packages');
     return AppCard(
       padding: EdgeInsets.zero,
-      child: ExpansionTile(
+      child: AppExpansionTile(
         tilePadding: const EdgeInsets.symmetric(horizontal: 18),
         childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
         title: Text(

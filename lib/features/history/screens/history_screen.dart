@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/activity_list_tile.dart';
+import 'package:mobile/common/widgets/app_expansion_tile.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
@@ -427,7 +428,8 @@ class _SymptomHistoryTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
-      child: ExpansionTile(
+      clipBehavior: Clip.antiAlias,
+      child: AppExpansionTile(
         leading: const CircleAvatar(
           child: Icon(Icons.medical_information_outlined),
         ),
@@ -440,7 +442,6 @@ class _SymptomHistoryTile extends StatelessWidget {
           '${result.urgencyLabel} • ${_dateTime(result.createdAt)}',
         ),
         childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-        expandedCrossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (result.conditions.isNotEmpty) ...[
             Text(

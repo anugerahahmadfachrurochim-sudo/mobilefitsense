@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/app_expansion_tile.dart';
 import '../../../../common/widgets/pressable_glass.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
@@ -142,7 +143,7 @@ class _FaqCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      child: ExpansionTile(
+      child: AppExpansionTile(
         tilePadding: EdgeInsets.zero,
         childrenPadding: EdgeInsets.zero,
         title: Text(item.title),

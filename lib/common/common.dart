@@ -6,6 +6,7 @@ export 'styles/app_styles.dart';
 export 'widgets/activity_list_tile.dart';
 export 'widgets/app_button.dart';
 export 'widgets/app_card.dart';
+export 'widgets/app_expansion_tile.dart';
 export 'widgets/app_options_sheet.dart';
 export 'widgets/app_snackbar.dart';
 export 'widgets/app_text_field.dart';

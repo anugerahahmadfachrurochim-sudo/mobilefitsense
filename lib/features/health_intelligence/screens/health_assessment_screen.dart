@@ -7,6 +7,7 @@ import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
 
+import 'package:mobile/common/widgets/app_expansion_tile.dart';
 import 'package:mobile/common/widgets/intelligence_metadata_card.dart';
 
 class HealthAssessmentScreen extends StatefulWidget {
@@ -207,17 +208,18 @@ class _AssessmentView extends StatelessWidget {
         const SizedBox(height: 8),
         if (assessment.systems.isNotEmpty)
           Card(
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                for (final system in assessment.systems)
-                  ExpansionTile(
+                for (final (index, system) in assessment.systems.indexed) ...[
+                  if (index > 0) const Divider(height: 1),
+                  AppExpansionTile(
                     leading: Icon(_systemIcon(system.system)),
                     title: Text(system.organ),
                     subtitle: Text(
                       '${system.system} · ${_statusLabel(system.status, l10n)}',
                     ),
                     childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       for (final signal in system.signals)
                         Padding(
@@ -235,6 +237,7 @@ class _AssessmentView extends StatelessWidget {
                       ],
                     ],
                   ),
+                ],
               ],
             ),
           ),

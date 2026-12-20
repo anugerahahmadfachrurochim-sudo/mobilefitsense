@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../common/widgets/app_expansion_tile.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
@@ -113,12 +114,13 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen>
               ),
               const SizedBox(height: 8),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     for (final entry in grouped.entries) ...[
                       if (entry.key != grouped.keys.first)
                         const Divider(height: 1),
-                      ExpansionTile(
+                      AppExpansionTile(
                         title: Text(entry.key),
                         subtitle: Text(l10n.symptomsCount(entry.value.length)),
                         childrenPadding: const EdgeInsets.fromLTRB(
