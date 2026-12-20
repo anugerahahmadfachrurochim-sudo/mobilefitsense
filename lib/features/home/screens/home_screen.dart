@@ -169,7 +169,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final name = (widget.user.displayName ?? l10n.appName).trim();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      extendBody: true,
       body: SafeArea(
         child: Stack(
           children: [
@@ -212,9 +211,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Theme.of(context).colorScheme.surface.withValues(
-                          alpha: 0.9,
-                        ),
+                        Theme.of(context).colorScheme.surface
+                            .withValues(alpha: 0.9),
                       ],
                     ),
                   ),

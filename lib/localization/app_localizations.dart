@@ -12,6 +12,7 @@ part 'goals.dart';
 part 'health.dart';
 part 'health_intelligence.dart';
 part 'health_vitals.dart';
+part 'history.dart';
 part 'home.dart';
 part 'insights.dart';
 part 'navigation.dart';

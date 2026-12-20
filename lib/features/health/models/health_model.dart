@@ -41,6 +41,35 @@ class HealthSummaryModel {
   }
 }
 
+class HealthMeasurementModel {
+  const HealthMeasurementModel({
+    required this.id,
+    required this.metric,
+    required this.value,
+    required this.unit,
+    required this.source,
+    this.recordedAt,
+  });
+
+  final String id;
+  final String metric;
+  final double value;
+  final String unit;
+  final String source;
+  final DateTime? recordedAt;
+
+  factory HealthMeasurementModel.fromJson(Map<String, dynamic> json) {
+    return HealthMeasurementModel(
+      id: json['id'] as String? ?? '',
+      metric: json['metric'] as String? ?? '',
+      value: (json['value'] as num?)?.toDouble() ?? 0,
+      unit: json['unit'] as String? ?? '',
+      source: json['source'] as String? ?? 'manual',
+      recordedAt: _dateTime(json['recordedAt']),
+    );
+  }
+}
+
 class HealthAlertModel {
   const HealthAlertModel({
     required this.id,

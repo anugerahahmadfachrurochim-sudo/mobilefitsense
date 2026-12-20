@@ -28,6 +28,28 @@ class NutritionRepository extends OfflineAwareRepository {
     );
   }
 
+  /// Diary entries across a date range, newest first.
+  Future<List<NutritionEntry>> getHistory({
+    DateTime? from,
+    DateTime? to,
+    int? limit,
+  }) async {
+    final response = await apiClient.getJson(
+      '/api/nutrition/history',
+      queryParameters: {
+        if (from != null) 'from': from.toUtc().toIso8601String(),
+        if (to != null) 'to': to.toUtc().toIso8601String(),
+        if (limit != null) 'limit': limit.toString(),
+      },
+    );
+    final items = response['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(NutritionEntry.fromJson)
+        .toList(growable: false);
+  }
+
   Future<NutritionEntry> addEntry(NutritionEntryInput input) async {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('meal');
     try {

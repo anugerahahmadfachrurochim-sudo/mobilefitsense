@@ -19,6 +19,7 @@ import '../../authentication/actions/sign_out_action.dart';
 import '../../body_metrics/screens/body_metrics_screen.dart';
 import '../../goals/screens/goals_screen.dart';
 import '../../health_intelligence/screens/health_assessment_screen.dart';
+import '../../history/screens/history_screen.dart';
 import '../../health_intelligence/screens/symptom_checker_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
 import 'edit_profile/edit_profile_screen.dart';
@@ -172,6 +173,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: AppSizes.small),
           _SettingsGroup(
             children: [
+              _SettingsTile(
+                icon: Icons.history,
+                title: l10n.history,
+                subtitle: l10n.historySubtitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HistoryScreen(),
+                  ),
+                ),
+              ),
               _SettingsTile(
                 icon: Icons.monitor_heart_outlined,
                 title: l10n.healthAssessment,

@@ -8,6 +8,7 @@ export 'body_metrics/body_metrics.dart';
 export 'goals/goals.dart';
 export 'health/health.dart';
 export 'health_intelligence/health_intelligence.dart';
+export 'history/history.dart';
 export 'home/home.dart';
 export 'insights/insights.dart';
 export 'nutrition/nutrition.dart';

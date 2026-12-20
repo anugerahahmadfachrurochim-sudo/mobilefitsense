@@ -88,6 +88,41 @@ class WorkoutPlanModel {
   };
 }
 
+class WorkoutSessionModel {
+  const WorkoutSessionModel({
+    required this.id,
+    required this.planId,
+    required this.planTitle,
+    this.startedAt,
+    this.completedAt,
+    this.durationMinutes = 0,
+    this.caloriesBurned = 0,
+    this.notes,
+  });
+
+  final String id;
+  final String planId;
+  final String planTitle;
+  final DateTime? startedAt;
+  final DateTime? completedAt;
+  final int durationMinutes;
+  final double caloriesBurned;
+  final String? notes;
+
+  factory WorkoutSessionModel.fromJson(Map<String, dynamic> json) {
+    return WorkoutSessionModel(
+      id: json['id'] as String? ?? '',
+      planId: json['planId'] as String? ?? '',
+      planTitle: json['planTitle'] as String? ?? '',
+      startedAt: DateTime.tryParse(json['startedAt'] as String? ?? ''),
+      completedAt: DateTime.tryParse(json['completedAt'] as String? ?? ''),
+      durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 0,
+      caloriesBurned: (json['caloriesBurned'] as num?)?.toDouble() ?? 0,
+      notes: json['notes'] as String?,
+    );
+  }
+}
+
 class WorkoutOverview {
   const WorkoutOverview({
     this.completed = 0,

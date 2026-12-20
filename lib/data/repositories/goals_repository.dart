@@ -28,6 +28,15 @@ class GoalsRepository extends OfflineAwareRepository {
     );
   }
 
+  /// Snapshot history of every goals change, newest first.
+  Future<List<FitnessGoals>> getHistory() async {
+    final items = await apiClient.getJsonList('/api/goals/history');
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(FitnessGoals.fromJson)
+        .toList(growable: false);
+  }
+
   Future<WriteResult> saveGoals(FitnessGoals goals) async {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('goals');
     final body = goals.toJson();

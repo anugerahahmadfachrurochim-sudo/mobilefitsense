@@ -57,6 +57,31 @@ class HealthApi extends OfflineAwareRepository {
     );
   }
 
+  /// Measurement history, newest first, optionally filtered by metric and
+  /// date range. Backed by `GET /api/health/measurements`.
+  Future<List<HealthMeasurementModel>> getMeasurements({
+    String? metric,
+    DateTime? from,
+    DateTime? to,
+    int? limit,
+  }) async {
+    final response = await _api.getJson(
+      '/api/health/measurements',
+      queryParameters: {
+        if (metric != null && metric.isNotEmpty) 'metric': metric,
+        if (from != null) 'from': from.toUtc().toIso8601String(),
+        if (to != null) 'to': to.toUtc().toIso8601String(),
+        if (limit != null) 'limit': limit.toString(),
+      },
+    );
+    final items = response['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(HealthMeasurementModel.fromJson)
+        .toList(growable: false);
+  }
+
   Future<List<HealthAlertModel>> getAlerts() async {
     final items = await _api.getJsonList('/api/health/alerts');
     return items

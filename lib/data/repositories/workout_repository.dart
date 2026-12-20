@@ -28,6 +28,17 @@ class WorkoutRepository extends OfflineAwareRepository {
     );
   }
 
+  /// Completed session history from `GET /api/workouts/sessions`.
+  Future<List<WorkoutSessionModel>> getSessions() async {
+    final response = await apiClient.getJson('/api/workouts/sessions');
+    final items = response['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(WorkoutSessionModel.fromJson)
+        .toList(growable: false);
+  }
+
   Future<WriteResult> saveSession(WorkoutSessionInput input) async {
     final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('workout');
     try {
