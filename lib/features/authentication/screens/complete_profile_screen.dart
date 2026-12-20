@@ -205,107 +205,74 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              _field(_firstName, l10n.firstName, required: true),
-              const SizedBox(height: 12),
-              _field(_middleName, l10n.middleName),
-              const SizedBox(height: 12),
-              _field(_lastName, l10n.lastName, required: true),
-              const SizedBox(height: 12),
-              _readonlyField(
-                l10n.generatedFullName,
-                fullName.isEmpty ? l10n.fullNameAuto : fullName,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                initialValue: _accountEmail,
-                readOnly: true,
-                decoration: InputDecoration(
-                  labelText: l10n.email,
-                  prefixIcon: const Icon(Icons.email_outlined),
+              _formGroup(context, [
+                _field(_firstName, l10n.firstName, required: true),
+                _field(_middleName, l10n.middleName),
+                _field(_lastName, l10n.lastName, required: true),
+                _readonlyField(
+                  l10n.generatedFullName,
+                  fullName.isEmpty ? l10n.fullNameAuto : fullName,
                 ),
-              ),
-              const SizedBox(height: 12),
-              _field(
-                _username,
-                l10n.username,
-                required: true,
-                prefixText: '@ ',
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return l10n.required;
-                  }
-                  if (value.contains(' ')) return l10n.usernameNoSpace;
-                  return null;
-                },
-              ),
-              const SizedBox(height: 12),
-              _field(_birthPlace, l10n.birthPlace, required: true),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: _selectBirthDate,
-                icon: const Icon(Icons.calendar_month_outlined),
-                label: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    _birthDate == null
-                        ? l10n.birthDate
-                        : '${_birthDate!.day}/${_birthDate!.month}/${_birthDate!.year}',
+                TextFormField(
+                  initialValue: _accountEmail,
+                  readOnly: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.email,
+                    prefixIcon: const Icon(Icons.email_outlined),
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                  alignment: Alignment.centerLeft,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                _field(
+                  _username,
+                  l10n.username,
+                  required: true,
+                  prefixText: '@ ',
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return l10n.required;
+                    }
+                    if (value.contains(' ')) return l10n.usernameNoSpace;
+                    return null;
+                  },
                 ),
-              ),
-              const SizedBox(height: 12),
-              _dropdown(
-                label: l10n.gender,
-                value: _gender,
-                items: {
-                  'male': l10n.male,
-                  'female': l10n.female,
-                  'other': l10n.other,
-                },
-                onChanged: (value) => setState(() => _gender = value),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(child: _field(_height, l10n.height, number: true)),
-                  const SizedBox(width: 12),
-                  Expanded(child: _field(_weight, l10n.weight, number: true)),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _dropdown(
-                label: l10n.activityLevel,
-                value: _activityLevel,
-                items: {
-                  'sedentary': l10n.sedentary,
-                  'light': l10n.lowActivity,
-                  'moderate': l10n.moderate,
-                  'active': l10n.active,
-                  'extreme': l10n.extreme,
-                },
-                onChanged: (value) => setState(() => _activityLevel = value),
-              ),
-              const SizedBox(height: 12),
-              _dropdown(
-                label: l10n.fitnessGoal,
-                value: _goal,
-                items: {
-                  'lose': l10n.loseWeight,
-                  'maintain': l10n.maintain,
-                  'gain': l10n.buildMuscle,
-                  'endurance': l10n.endurance,
-                },
-                onChanged: (value) => setState(() => _goal = value),
-              ),
-              const SizedBox(height: 12),
-              _field(_bio, l10n.bioOptional, maxLines: 3),
+                _field(_birthPlace, l10n.birthPlace, required: true),
+                _birthDateRow(context),
+                _dropdown(
+                  label: l10n.gender,
+                  value: _gender,
+                  items: {
+                    'male': l10n.male,
+                    'female': l10n.female,
+                    'other': l10n.other,
+                  },
+                  onChanged: (value) => setState(() => _gender = value),
+                ),
+                _field(_height, l10n.height, number: true),
+                _field(_weight, l10n.weight, number: true),
+                _dropdown(
+                  label: l10n.activityLevel,
+                  value: _activityLevel,
+                  items: {
+                    'sedentary': l10n.sedentary,
+                    'light': l10n.lowActivity,
+                    'moderate': l10n.moderate,
+                    'active': l10n.active,
+                    'extreme': l10n.extreme,
+                  },
+                  onChanged: (value) => setState(() => _activityLevel = value),
+                ),
+                _dropdown(
+                  label: l10n.fitnessGoal,
+                  value: _goal,
+                  items: {
+                    'lose': l10n.loseWeight,
+                    'maintain': l10n.maintain,
+                    'gain': l10n.buildMuscle,
+                    'endurance': l10n.endurance,
+                  },
+                  onChanged: (value) => setState(() => _goal = value),
+                ),
+                _field(_bio, l10n.bioOptional, maxLines: 3),
+              ]),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -387,6 +354,57 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           )
           .toList(growable: false),
       onChanged: onChanged,
+    );
+  }
+
+  /// Wraps the form rows in one shared surface: the fields themselves are
+  /// borderless and separated by thin dividers.
+  Widget _formGroup(BuildContext context, List<Widget> rows) {
+    final colors = Theme.of(context).colorScheme;
+    return Theme(
+      data: Theme.of(context).copyWith(
+        inputDecorationTheme: const InputDecorationTheme(
+          filled: false,
+          contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+        ),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHighest.withValues(alpha: .45),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: colors.outline),
+        ),
+        child: Column(
+          children: [
+            for (var index = 0; index < rows.length; index++) ...[
+              if (index > 0) const Divider(height: 1),
+              rows[index],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _birthDateRow(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return InkWell(
+      onTap: _selectBirthDate,
+      child: InputDecorator(
+        decoration: InputDecoration(
+          labelText: l10n.birthDate,
+          prefixIcon: const Icon(Icons.calendar_month_outlined),
+          suffixIcon: const Icon(Icons.chevron_right),
+        ),
+        child: Text(
+          _birthDate == null
+              ? '--'
+              : '${_birthDate!.day}/${_birthDate!.month}/${_birthDate!.year}',
+        ),
+      ),
     );
   }
 }

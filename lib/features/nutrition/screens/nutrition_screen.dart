@@ -284,65 +284,94 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(labelText: l10n.mealName),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? l10n.nameRequired
-                    : null,
-              ),
-              TextFormField(
-                controller: _calories,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.caloriesKcal),
-                validator: (value) => double.tryParse(value ?? '') == null
-                    ? l10n.invalidNumberInput
-                    : null,
-              ),
-              AppSelectField<String>(
-                label: l10n.mealType,
-                value: _mealType,
-                searchHint: l10n.search,
-                noResultsLabel: l10n.noResults,
-                options: [
-                  AppOption(value: 'breakfast', label: l10n.breakfast),
-                  AppOption(value: 'lunch', label: l10n.lunch),
-                  AppOption(value: 'dinner', label: l10n.dinner),
-                  AppOption(value: 'snack', label: l10n.snack),
-                ],
-                onChanged: (value) => setState(() => _mealType = value),
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _protein,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: l10n.proteinGrams),
+          child: Builder(
+            builder: (context) {
+              final colors = Theme.of(context).colorScheme;
+              return Theme(
+                // One shared surface: the fields themselves are borderless
+                // and transparent, separated by thin dividers.
+                data: Theme.of(context).copyWith(
+                  inputDecorationTheme: const InputDecorationTheme(
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
                     ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _carbs,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: l10n.carbsGrams),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHighest.withValues(
+                      alpha: .45,
                     ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: colors.outline),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _fat,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(labelText: l10n.fatGrams),
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextFormField(
+                        controller: _name,
+                        decoration: InputDecoration(labelText: l10n.mealName),
+                        validator: (value) =>
+                            (value == null || value.trim().isEmpty)
+                            ? l10n.nameRequired
+                            : null,
+                      ),
+                      const Divider(height: 1),
+                      TextFormField(
+                        controller: _calories,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: l10n.caloriesKcal,
+                        ),
+                        validator: (value) =>
+                            double.tryParse(value ?? '') == null
+                            ? l10n.invalidNumberInput
+                            : null,
+                      ),
+                      const Divider(height: 1),
+                      AppSelectField<String>(
+                        label: l10n.mealType,
+                        value: _mealType,
+                        searchHint: l10n.search,
+                        noResultsLabel: l10n.noResults,
+                        options: [
+                          AppOption(value: 'breakfast', label: l10n.breakfast),
+                          AppOption(value: 'lunch', label: l10n.lunch),
+                          AppOption(value: 'dinner', label: l10n.dinner),
+                          AppOption(value: 'snack', label: l10n.snack),
+                        ],
+                        onChanged: (value) => setState(() => _mealType = value),
+                      ),
+                      const Divider(height: 1),
+                      TextFormField(
+                        controller: _protein,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: l10n.proteinGrams,
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      TextFormField(
+                        controller: _carbs,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(labelText: l10n.carbsGrams),
+                      ),
+                      const Divider(height: 1),
+                      TextFormField(
+                        controller: _fat,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(labelText: l10n.fatGrams),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              );
+            },
           ),
         ),
       ),

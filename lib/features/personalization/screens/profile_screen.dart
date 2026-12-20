@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/utils/constants/app_sizes.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_card.dart';
-import 'package:mobile/common/widgets/pressable_glass.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/models/settings_content.dart';
@@ -177,51 +176,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: AppSizes.small),
-          _SettingsTile(
-            icon: Icons.monitor_heart_outlined,
-            title: l10n.healthAssessment,
-            subtitle: l10n.healthAssessmentSubtitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const HealthAssessmentScreen(),
+          _SettingsGroup(
+            children: [
+              _SettingsTile(
+                icon: Icons.monitor_heart_outlined,
+                title: l10n.healthAssessment,
+                subtitle: l10n.healthAssessmentSubtitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HealthAssessmentScreen(),
+                  ),
+                ),
               ),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.medical_information_outlined,
-            title: l10n.symptomChecker,
-            subtitle: l10n.symptomCheckerSubtitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const SymptomCheckerScreen(),
+              _SettingsTile(
+                icon: Icons.medical_information_outlined,
+                title: l10n.symptomChecker,
+                subtitle: l10n.symptomCheckerSubtitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SymptomCheckerScreen(),
+                  ),
+                ),
               ),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.restaurant_outlined,
-            title: l10n.nutrition,
-            subtitle: l10n.logMeal,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const NutritionScreen()),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.monitor_weight_outlined,
-            title: l10n.bodyMetrics,
-            subtitle: l10n.bodyMetricsSubtitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const BodyMetricsScreen(),
+              _SettingsTile(
+                icon: Icons.restaurant_outlined,
+                title: l10n.nutrition,
+                subtitle: l10n.logMeal,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NutritionScreen(),
+                  ),
+                ),
               ),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.flag_outlined,
-            title: l10n.goalsAndTargets,
-            subtitle: l10n.goalsSubtitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const GoalsScreen()),
-            ),
+              _SettingsTile(
+                icon: Icons.monitor_weight_outlined,
+                title: l10n.bodyMetrics,
+                subtitle: l10n.bodyMetricsSubtitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BodyMetricsScreen(),
+                  ),
+                ),
+              ),
+              _SettingsTile(
+                icon: Icons.flag_outlined,
+                title: l10n.goalsAndTargets,
+                subtitle: l10n.goalsSubtitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const GoalsScreen()),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: AppSizes.large),
           Text(
@@ -229,63 +234,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: AppSizes.small),
-          _SettingsTile(
-            icon: Icons.settings_outlined,
-            title: settings.title,
-            subtitle: settings.subtitle ?? l10n.settingsSubtitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SettingsScreen(user: account),
+          _SettingsGroup(
+            children: [
+              _SettingsTile(
+                icon: Icons.settings_outlined,
+                title: settings.title,
+                subtitle: settings.subtitle ?? l10n.settingsSubtitle,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(user: account),
+                  ),
+                ),
               ),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.tune_outlined,
-            title: l10n.appearance,
-            subtitle: l10n.appearanceDescription,
-            onTap: () => showFitSenseThemePicker(context),
-          ),
-          _SettingsTile(
-            icon: Icons.translate_outlined,
-            title: l10n.language,
-            subtitle: l10n.isIndonesian ? l10n.indonesian : l10n.english,
-            onTap: () => showFitSenseLanguagePicker(context),
-          ),
-          _SettingsTile(
-            icon: Icons.notifications_none_outlined,
-            title: notifications.title,
-            subtitle: notifications.subtitle ?? l10n.profilePreferences,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => NotificationSettingsScreen(),
+              _SettingsTile(
+                icon: Icons.tune_outlined,
+                title: l10n.appearance,
+                subtitle: l10n.appearanceDescription,
+                onTap: () => showFitSenseThemePicker(context),
               ),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.lock_outline,
-            title: privacy.title,
-            subtitle: privacy.subtitle ?? l10n.privacy,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PrivacySecurityScreen(user: account),
+              _SettingsTile(
+                icon: Icons.translate_outlined,
+                title: l10n.language,
+                subtitle: l10n.isIndonesian ? l10n.indonesian : l10n.english,
+                onTap: () => showFitSenseLanguagePicker(context),
               ),
-            ),
-          ),
-          _SettingsTile(
-            icon: Icons.help_outline,
-            title: help.title,
-            subtitle: help.subtitle ?? l10n.helpCenter,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const HelpAboutScreen()),
-            ),
-          ),
-          const SizedBox(height: AppSizes.medium),
-          _SettingsTile(
-            icon: Icons.logout,
-            title: l10n.signOut,
-            subtitle: l10n.confirmSignOut,
-            destructive: true,
-            onTap: () => confirmSignOut(context, l10n),
+              _SettingsTile(
+                icon: Icons.notifications_none_outlined,
+                title: notifications.title,
+                subtitle: notifications.subtitle ?? l10n.profilePreferences,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => NotificationSettingsScreen(),
+                  ),
+                ),
+              ),
+              _SettingsTile(
+                icon: Icons.lock_outline,
+                title: privacy.title,
+                subtitle: privacy.subtitle ?? l10n.privacy,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PrivacySecurityScreen(user: account),
+                  ),
+                ),
+              ),
+              _SettingsTile(
+                icon: Icons.help_outline,
+                title: help.title,
+                subtitle: help.subtitle ?? l10n.helpCenter,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HelpAboutScreen(),
+                  ),
+                ),
+              ),
+              _SettingsTile(
+                icon: Icons.logout,
+                title: l10n.signOut,
+                subtitle: l10n.confirmSignOut,
+                destructive: true,
+                onTap: () => confirmSignOut(context, l10n),
+              ),
+            ],
           ),
         ],
       ),
@@ -439,23 +449,39 @@ class _SettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: PressableGlass(
-        padding: EdgeInsets.zero,
-        child: ListTile(
-          onTap: onTap,
-          leading: Icon(icon, color: destructive ? colors.error : null),
-          title: Text(
-            title,
-            style: TextStyle(
-              color: destructive ? colors.error : null,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: Text(subtitle),
-          trailing: onTap == null ? null : const Icon(Icons.chevron_right),
+    return ListTile(
+      onTap: onTap,
+      leading: Icon(icon, color: destructive ? colors.error : null),
+      title: Text(
+        title,
+        style: TextStyle(
+          color: destructive ? colors.error : null,
+          fontWeight: FontWeight.w600,
         ),
+      ),
+      subtitle: Text(subtitle),
+      trailing: onTap == null ? null : const Icon(Icons.chevron_right),
+    );
+  }
+}
+
+/// Groups settings rows into one glass card with thin dividers.
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var index = 0; index < children.length; index++) ...[
+            if (index > 0) const Divider(height: 1),
+            children[index],
+          ],
+        ],
       ),
     );
   }
