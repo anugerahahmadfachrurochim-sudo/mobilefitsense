@@ -111,14 +111,14 @@ class HistoryScreen extends StatelessWidget {
         ),
       ),
       _HistorySection(
-        tab: Tab(text: l10n.workouts),
+        tab: Tab(text: l10n.workoutsTitle),
         body: _HistoryTab<WorkoutSessionModel>(
           load: () => _load<WorkoutSessionModel>(
             bindings,
             (b) => b.workoutRepository.getSessions(),
           ),
           emptyIcon: Icons.fitness_center_outlined,
-          emptyTitle: l10n.workouts,
+          emptyTitle: l10n.workoutsTitle,
           itemBuilder: (context, item) => _WorkoutSessionTile(session: item),
         ),
       ),

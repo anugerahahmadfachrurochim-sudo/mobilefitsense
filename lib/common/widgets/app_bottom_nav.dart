@@ -19,11 +19,11 @@ class AppBottomNavItem {
   final Widget? selectedIconWidget;
 }
 
-/// Icon-only navigation with the middle destination raised as a floating
-/// action button and a dot indicator while it is selected.
+/// Icon-only navigation drawn directly on the page background.
 ///
-/// The active tab is marked by the accent colour and a gentle scale-up, and
-/// every tap gives a light haptic tick. No labels are shown.
+/// No capsule, no bar surface: the active tab is marked by the accent colour
+/// and a gentle scale-up of its filled icon variant, and every tap gives a
+/// light haptic tick. No labels.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -43,7 +43,6 @@ class AppBottomNav extends StatelessWidget {
     final idleColor = (isDark ? Colors.white : FitSenseTheme.ink).withValues(
       alpha: 0.45,
     );
-    final middle = items.length ~/ 2;
 
     return SafeArea(
       top: false,
@@ -60,7 +59,6 @@ class AppBottomNav extends StatelessWidget {
                     selected: index == selectedIndex,
                     activeColor: activeColor,
                     idleColor: idleColor,
-                    elevated: index == middle,
                     onTap: () {
                       HapticFeedback.lightImpact();
                       onSelected(index);
@@ -82,7 +80,6 @@ class _NavButton extends StatelessWidget {
     required this.activeColor,
     required this.idleColor,
     required this.onTap,
-    this.elevated = false,
   });
 
   final AppBottomNavItem item;
@@ -90,58 +87,9 @@ class _NavButton extends StatelessWidget {
   final Color activeColor;
   final Color idleColor;
   final VoidCallback onTap;
-  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    if (elevated) {
-      return Semantics(
-        label: item.label,
-        selected: selected,
-        button: true,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: Transform.translate(
-            offset: const Offset(0, -14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: scheme.primary.withValues(alpha: 0.35),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Icon(item.icon, color: scheme.onPrimary, size: 26),
-                  ),
-                ),
-                if (selected)
-                  Container(
-                    margin: const EdgeInsets.only(top: 5),
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
     final icon = selected
         ? item.selectedIconWidget ??
               Icon(item.selectedIcon ?? item.icon, size: 24, color: activeColor)
