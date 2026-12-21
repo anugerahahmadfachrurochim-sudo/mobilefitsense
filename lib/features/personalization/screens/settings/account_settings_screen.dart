@@ -235,8 +235,8 @@ class _AccountEmail extends StatelessWidget {
     }
     Stream<User?>? stream;
     try {
-      final current = FirebaseAuth.instance.currentUser;
-      if (current != null) return Text(current.email ?? '—');
+      // authStateChanges emits the restored user immediately and again when
+      // the session finishes restoring, so the email is never lost.
       stream = FirebaseAuth.instance.authStateChanges();
     } catch (_) {
       stream = null;

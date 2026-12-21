@@ -24,6 +24,9 @@ const Map<String, String> homeId = {
   'home.first_insight': 'Insight pertamamu',
   'home.complete_workout':
       'Selesaikan latihan untuk membuka rekomendasi personal.',
+  'home.account_sheet_title': 'Akun',
+  'home.signed_in_as': 'Masuk sebagai',
+  'home.open_profile': 'Buka profil',
 };
 
 const Map<String, String> homeEn = {
@@ -48,6 +51,9 @@ const Map<String, String> homeEn = {
   'home.first_insight': 'Your first insight',
   'home.complete_workout':
       'Complete a workout to unlock a personalized recommendation.',
+  'home.account_sheet_title': 'Account',
+  'home.signed_in_as': 'Signed in as',
+  'home.open_profile': 'Open profile',
 };
 
 extension HomeText on AppLocalizations {
@@ -77,4 +83,8 @@ extension HomeText on AppLocalizations {
   String get workouts => _text('home.workouts', homeId, homeEn);
   String get firstInsight => _text('home.first_insight', homeId, homeEn);
   String get completeWorkout => _text('home.complete_workout', homeId, homeEn);
+  String get accountSheetTitle =>
+      _text('home.account_sheet_title', homeId, homeEn);
+  String get signedInAs => _text('home.signed_in_as', homeId, homeEn);
+  String get openProfile => _text('home.open_profile', homeId, homeEn);
 }

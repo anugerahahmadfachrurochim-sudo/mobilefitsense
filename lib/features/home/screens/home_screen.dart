@@ -40,6 +40,8 @@ import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
 import 'package:mobile/data/models/account_identity.dart';
+import 'package:mobile/data/services/auth_service.dart';
+import 'package:mobile/data/services/saved_accounts_service.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 import 'package:mobile/data/repositories/notification_repository.dart';
@@ -111,6 +113,122 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!_notificationsLoadStarted) {
       _notificationsLoadStarted = true;
       unawaited(_loadNotifications());
+    }
+  }
+
+  /// Index of the profile/avatar item in the bottom navigation.
+  static const _profileIndex = 4;
+
+  DateTime? _lastAvatarTap;
+
+  /// One tap on the avatar opens the account sheet; a double tap switches
+  /// account instead. The sheet is delayed briefly to tell them apart.
+  void _onNavSelected(int index) {
+    if (index != _profileIndex) {
+      setState(() => _selectedIndex = index);
+      return;
+    }
+    final now = DateTime.now();
+    final last = _lastAvatarTap;
+    if (last != null &&
+        now.difference(last) < const Duration(milliseconds: 300)) {
+      _lastAvatarTap = null;
+      _signInAnotherAccount();
+      return;
+    }
+    _lastAvatarTap = now;
+    Future<void>.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted || _lastAvatarTap != now) return;
+      _lastAvatarTap = null;
+      _showAccountSheet();
+    });
+  }
+
+  Future<void> _showAccountSheet() async {
+    final l10n = AppLocalizations.of(context);
+    final email = (widget.user.email ?? '').trim();
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.accountSheetTitle,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ListTile(
+                leading: ProfileAvatar(
+                  avatarUrl: _resolvedAvatar,
+                  radius: 20,
+                  fallbackIcon: Icons.person_outline,
+                ),
+                title: Text(email.isEmpty ? l10n.appName : email),
+                subtitle: Text(l10n.signedInAs),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(context, 'add'),
+                icon: Image.asset(
+                  'assets/icons/images/google/google.png',
+                  width: 20,
+                  height: 20,
+                ),
+                label: Text(l10n.continueWithGoogle),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, 'profile'),
+                icon: const Icon(Icons.person_outline),
+                label: Text(l10n.openProfile),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'profile') {
+      setState(() => _selectedIndex = _profileIndex);
+    } else {
+      await _signInAnotherAccount();
+    }
+  }
+
+  /// Runs the Google account picker again and moves the app to the chosen
+  /// account, so adding and switching use the same real flow.
+  Future<void> _signInAnotherAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final bindings = AppBindingsScope.maybeOf(context);
+    final authService = bindings?.authService ?? AuthService();
+    try {
+      final account = await authService.signInWithGoogleAccount();
+      final user = account.credential.user;
+      if (user == null || !mounted) return;
+      await SavedAccountsService().add(
+        SavedAccount(
+          uid: user.uid,
+          email: account.email ?? user.email ?? '',
+          displayName: account.displayName ?? user.displayName ?? '',
+          photoUrl: account.photoUrl ?? user.photoURL ?? '',
+        ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => HomeScreen(user: user)),
+        (route) => false,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.loginFailed)));
     }
   }
 
@@ -214,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: AppBottomNav(
         selectedIndex: _selectedIndex,
-        onSelected: (index) => setState(() => _selectedIndex = index),
+        onSelected: _onNavSelected,
         items: [
           AppBottomNavItem(
             icon: Icons.grid_view_outlined,
