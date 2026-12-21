@@ -14,19 +14,33 @@ class WorkoutRepository extends OfflineAwareRepository {
 
   final ApiClient apiClient;
 
-  Future<WorkoutOverview> getOverview() async {
-    final response = await apiClient.getJson('/api/workouts/overview');
-    await cacheWrite('workout_overview', response);
+  Future<WorkoutOverview> getOverview({String? category}) async {
+    final response = await _fetchOverview(category);
+    await cacheWrite(_overviewResource(category), response);
     return WorkoutOverview.fromJson(response);
   }
 
-  Future<CachedResult<WorkoutOverview>> getOverviewCached() {
+  Future<CachedResult<WorkoutOverview>> getOverviewCached({String? category}) {
     return readThrough(
-      resource: 'workout_overview',
-      fetch: () => apiClient.getJson('/api/workouts/overview'),
+      resource: _overviewResource(category),
+      fetch: () => _fetchOverview(category),
       parse: WorkoutOverview.fromJson,
     );
   }
+
+  Future<Map<String, dynamic>> _fetchOverview(String? category) {
+    return apiClient.getJson(
+      '/api/workouts/overview',
+      queryParameters: {
+        if (category != null && category.isNotEmpty) 'category': category,
+      },
+    );
+  }
+
+  String _overviewResource(String? category) =>
+      category == null || category.isEmpty
+      ? 'workout_overview'
+      : 'workout_overview_$category';
 
   /// Completed session history from `GET /api/workouts/sessions`.
   Future<List<WorkoutSessionModel>> getSessions() async {

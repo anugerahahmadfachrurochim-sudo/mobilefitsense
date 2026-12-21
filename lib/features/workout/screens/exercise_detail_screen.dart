@@ -52,9 +52,25 @@ class ExerciseDetailScreen extends StatelessWidget {
           ),
         if (exercise.tips.isNotEmpty)
           DetailSection(title: l10n.workoutTips, text: exercise.tips),
+        if (exercise.steps.isNotEmpty)
+          DetailSection(
+            title: l10n.workoutSteps,
+            text: exercise.steps.join('\n'),
+          ),
         DetailSection(
           title: l10n.duration,
+          text: l10n.workoutEstimateNote,
           items: [
+            DetailItem(
+              label: l10n.workoutEstimatedMinutes,
+              value: '${exercise.estimatedMinutes} ${l10n.minutes}',
+            ),
+            DetailItem(
+              label: l10n.workoutEstimatedCalories,
+              value:
+                  '${exercise.estimatedCalories.toStringAsFixed(0)} '
+                  '${l10n.kcalUnit}',
+            ),
             DetailItem(label: l10n.workoutSetsLabel, value: '${exercise.sets}'),
             DetailItem(
               label: l10n.workoutRepsLabel,

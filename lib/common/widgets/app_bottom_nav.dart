@@ -50,7 +50,7 @@ class AppBottomNav extends StatelessWidget {
       // whole bottom strip instead of hugging its top edge.
       padding: EdgeInsets.fromLTRB(16, 0, 16, inset * 0.5),
       child: SizedBox(
-        height: 30,
+        height: 56,
         child: Row(
           children: [
             for (var index = 0; index < items.length; index++)
@@ -94,10 +94,10 @@ class _NavButton extends StatelessWidget {
         ? item.selectedIconWidget ??
               Icon(
                 item.selectedIcon ?? item.icon,
-                size: 16,
+                size: 24,
                 color: activeColor,
               )
-        : item.iconWidget ?? Icon(item.icon, size: 16, color: idleColor);
+        : item.iconWidget ?? Icon(item.icon, size: 24, color: idleColor);
     return Semantics(
       label: item.label,
       selected: selected,

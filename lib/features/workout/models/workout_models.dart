@@ -13,6 +13,9 @@ class ExerciseModel {
     this.difficulty = 'beginner',
     this.tips = '',
     this.metValue,
+    this.steps = const [],
+    this.estimatedMinutes = 0,
+    this.estimatedCalories = 0,
   });
 
   final String id;
@@ -29,6 +32,14 @@ class ExerciseModel {
   final String tips;
   final double? metValue;
 
+  /// Numbered how-to steps in the active language.
+  final List<String> steps;
+
+  /// Wall-clock estimate and calorie estimate from the backend, computed
+  /// from the user's body weight.
+  final int estimatedMinutes;
+  final double estimatedCalories;
+
   factory ExerciseModel.fromJson(Map<String, dynamic> json) {
     return ExerciseModel(
       id: json['id'] as String? ?? '',
@@ -44,6 +55,12 @@ class ExerciseModel {
       difficulty: json['difficulty'] as String? ?? 'beginner',
       tips: json['tips'] as String? ?? '',
       metValue: (json['metValue'] as num?)?.toDouble(),
+      steps: (json['steps'] as List<dynamic>?)
+              ?.whereType<String>()
+              .toList(growable: false) ??
+          const [],
+      estimatedMinutes: (json['estimatedMinutes'] as num?)?.toInt() ?? 0,
+      estimatedCalories: (json['estimatedCalories'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -61,6 +78,9 @@ class ExerciseModel {
     'difficulty': difficulty,
     'tips': tips,
     if (metValue != null) 'metValue': metValue,
+    'steps': steps,
+    'estimatedMinutes': estimatedMinutes,
+    'estimatedCalories': estimatedCalories,
   };
 }
 
@@ -75,6 +95,7 @@ class WorkoutPlanModel {
     this.isFeatured = false,
     this.category = 'general',
     this.focus = '',
+    this.estimatedCalories = 0,
   });
 
   final String id;
@@ -86,6 +107,9 @@ class WorkoutPlanModel {
   final bool isFeatured;
   final String category;
   final String focus;
+
+  /// Sum of the exercise estimates, from the user's body weight.
+  final int estimatedCalories;
 
   factory WorkoutPlanModel.fromJson(Map<String, dynamic> json) {
     final exercises = json['exercises'];
@@ -104,6 +128,7 @@ class WorkoutPlanModel {
       isFeatured: json['isFeatured'] as bool? ?? false,
       category: json['category'] as String? ?? 'general',
       focus: json['focus'] as String? ?? '',
+      estimatedCalories: (json['estimatedCalories'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -117,6 +142,7 @@ class WorkoutPlanModel {
     'isFeatured': isFeatured,
     'category': category,
     'focus': focus,
+    'estimatedCalories': estimatedCalories,
   };
 }
 
@@ -160,14 +186,17 @@ class WorkoutOverview {
     this.completed = 0,
     this.planned = 0,
     this.plans = const [],
+    this.bodyProfile,
   });
 
   final int completed;
   final int planned;
   final List<WorkoutPlanModel> plans;
+  final BodyProfileModel? bodyProfile;
 
   factory WorkoutOverview.fromJson(Map<String, dynamic> json) {
     final plans = json['plans'];
+    final profile = json['bodyProfile'];
     return WorkoutOverview(
       completed: (json['completed'] as num?)?.toInt() ?? 0,
       planned: (json['planned'] as num?)?.toInt() ?? 0,
@@ -177,6 +206,36 @@ class WorkoutOverview {
                 .map(WorkoutPlanModel.fromJson)
                 .toList(growable: false)
           : const [],
+      bodyProfile: profile is Map<String, dynamic>
+          ? BodyProfileModel.fromJson(profile)
+          : null,
+    );
+  }
+}
+
+/// Height/weight-derived numbers returned with the workout catalog.
+class BodyProfileModel {
+  const BodyProfileModel({
+    this.heightCm,
+    this.weightKg,
+    this.bmi,
+    this.idealMinKg,
+    this.idealMaxKg,
+  });
+
+  final double? heightCm;
+  final double? weightKg;
+  final double? bmi;
+  final double? idealMinKg;
+  final double? idealMaxKg;
+
+  factory BodyProfileModel.fromJson(Map<String, dynamic> json) {
+    return BodyProfileModel(
+      heightCm: (json['heightCm'] as num?)?.toDouble(),
+      weightKg: (json['weightKg'] as num?)?.toDouble(),
+      bmi: (json['bmi'] as num?)?.toDouble(),
+      idealMinKg: (json['idealMinKg'] as num?)?.toDouble(),
+      idealMaxKg: (json['idealMaxKg'] as num?)?.toDouble(),
     );
   }
 }

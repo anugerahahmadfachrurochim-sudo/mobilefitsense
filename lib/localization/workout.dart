@@ -45,6 +45,13 @@ const Map<String, String> workoutId = {
   'workout.rest_label': 'Istirahat',
   'workout.met_label': 'MET',
   'workout.exercise_detail': 'Detail gerakan',
+  'workout.steps': 'Langkah-langkah',
+  'workout.estimated_minutes': 'Estimasi waktu',
+  'workout.estimated_calories': 'Estimasi kalori',
+  'workout.estimate_note': 'Perkiraan memakai berat badan profilmu.',
+  'workout.subtitle': 'Latihan umum, inti tubuh, dan tanpa alat.',
+  'workout.gym_subtitle': 'Latihan beban untuk kekuatan dan massa otot.',
+  'workout.fitness_subtitle': 'Kardio, HIIT, dan mobilitas untuk kebugaran.',
 };
 
 const Map<String, String> workoutEn = {
@@ -90,6 +97,13 @@ const Map<String, String> workoutEn = {
   'workout.rest_label': 'Rest',
   'workout.met_label': 'MET',
   'workout.exercise_detail': 'Exercise details',
+  'workout.steps': 'Steps',
+  'workout.estimated_minutes': 'Estimated time',
+  'workout.estimated_calories': 'Estimated calories',
+  'workout.estimate_note': 'Estimates use your profile body weight.',
+  'workout.subtitle': 'General, core, and bodyweight training.',
+  'workout.gym_subtitle': 'Weight training for strength and muscle.',
+  'workout.fitness_subtitle': 'Cardio, HIIT, and mobility for conditioning.',
 };
 
 extension WorkoutText on AppLocalizations {
@@ -170,4 +184,16 @@ extension WorkoutText on AppLocalizations {
       _text('workout.met_label', workoutId, workoutEn);
   String get workoutExerciseDetail =>
       _text('workout.exercise_detail', workoutId, workoutEn);
+  String get workoutSteps => _text('workout.steps', workoutId, workoutEn);
+  String get workoutEstimatedMinutes =>
+      _text('workout.estimated_minutes', workoutId, workoutEn);
+  String get workoutEstimatedCalories =>
+      _text('workout.estimated_calories', workoutId, workoutEn);
+  String get workoutEstimateNote =>
+      _text('workout.estimate_note', workoutId, workoutEn);
+  String get workoutSubtitle =>
+      _text('workout.subtitle', workoutId, workoutEn);
+  String get gymSubtitle => _text('workout.gym_subtitle', workoutId, workoutEn);
+  String get fitnessSubtitle =>
+      _text('workout.fitness_subtitle', workoutId, workoutEn);
 }

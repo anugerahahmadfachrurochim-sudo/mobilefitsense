@@ -12,6 +12,7 @@ class WorkoutPlanCard extends StatelessWidget {
     this.isFeatured = false,
     this.categoryLabel,
     this.focusLabel,
+    this.caloriesLabel,
   });
 
   final String title;
@@ -23,6 +24,7 @@ class WorkoutPlanCard extends StatelessWidget {
   final bool isFeatured;
   final String? categoryLabel;
   final String? focusLabel;
+  final String? caloriesLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +78,11 @@ class WorkoutPlanCard extends StatelessWidget {
                     icon: Icons.fitness_center_outlined,
                     text: exerciseLabel,
                   ),
+                  if (caloriesLabel != null)
+                    _Pill(
+                      icon: Icons.local_fire_department_outlined,
+                      text: caloriesLabel!,
+                    ),
                 ],
               ),
               if (progress != null) ...[

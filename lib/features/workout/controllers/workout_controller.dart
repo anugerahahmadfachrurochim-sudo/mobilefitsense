@@ -10,8 +10,8 @@ class WorkoutController extends AsyncController<WorkoutOverview> {
   }) : _repository = repository,
        super(
          loader ??
-             (repository ?? AppBindings.production().workoutRepository)
-                 .getOverview,
+             () => (repository ?? AppBindings.production().workoutRepository)
+                 .getOverview(category: 'workout'),
        );
 
   final WorkoutRepository? _repository;

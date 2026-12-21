@@ -146,6 +146,14 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                   avatar: const Icon(Icons.my_location_outlined, size: 16),
                   label: Text(plan.focus),
                 ),
+              if (plan.estimatedCalories > 0)
+                Chip(
+                  avatar: const Icon(
+                    Icons.local_fire_department_outlined,
+                    size: 16,
+                  ),
+                  label: Text('${plan.estimatedCalories} ${l10n.kcalUnit}'),
+                ),
             ],
           ),
           const SizedBox(height: 22),
@@ -210,6 +218,10 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
       if (exercise.primaryMuscles.isNotEmpty) exercise.primaryMuscles,
       if (exercise.equipment.isNotEmpty) exercise.equipment,
       workoutDifficultyLabel(exercise.difficulty, l10n),
+      if (exercise.estimatedMinutes > 0)
+        '${exercise.estimatedMinutes} ${l10n.minutes}',
+      if (exercise.estimatedCalories > 0)
+        '${exercise.estimatedCalories.toStringAsFixed(0)} ${l10n.kcalUnit}',
     ].join(' · ');
   }
 }

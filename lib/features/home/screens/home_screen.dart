@@ -14,6 +14,8 @@ import 'package:mobile/features/personalization/screens/profile_screen.dart';
 import 'package:mobile/features/personalization/screens/edit_profile/edit_profile_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/settings_screen.dart';
 import 'package:mobile/features/progress/screens/progress_screen.dart';
+import 'package:mobile/features/fitness/screens/fitness_screen.dart';
+import 'package:mobile/features/gym/screens/gym_screen.dart';
 import 'package:mobile/features/workout/screens/workout_screen.dart';
 import 'package:mobile/features/activity/screens/activity_screen.dart';
 import 'package:mobile/features/body_metrics/screens/body_metrics_screen.dart';
@@ -263,12 +265,12 @@ class _HomeScreenState extends State<HomeScreen> {
             label: l10n.profile,
             iconWidget: ProfileAvatar(
               avatarUrl: _resolvedAvatar,
-              radius: 8,
+              radius: 12,
               fallbackIcon: Icons.person_outline,
             ),
             selectedIconWidget: ProfileAvatar(
               avatarUrl: _resolvedAvatar,
-              radius: 8,
+              radius: 12,
               fallbackIcon: Icons.person,
             ),
           ),
@@ -796,12 +798,30 @@ _menuItems(BuildContext context) {
     ),
     (
       icon: Icons.fitness_center_outlined,
-      label: l10n.workouts,
+      label: l10n.workoutsTitle,
       builder: (_) => StandaloneTabScaffold(
-        title: l10n.workouts,
+        title: l10n.workoutsTitle,
         child: const WorkoutScreen(),
       ),
       color: const Color(0xFF4F46E5),
+    ),
+    (
+      icon: Icons.sports_gymnastics,
+      label: l10n.workoutCategoryGym,
+      builder: (_) => StandaloneTabScaffold(
+        title: l10n.workoutCategoryGym,
+        child: const GymScreen(),
+      ),
+      color: const Color(0xFF7C3AED),
+    ),
+    (
+      icon: Icons.self_improvement,
+      label: l10n.workoutCategoryFitness,
+      builder: (_) => StandaloneTabScaffold(
+        title: l10n.workoutCategoryFitness,
+        child: const FitnessScreen(),
+      ),
+      color: const Color(0xFFDB2777),
     ),
     (
       icon: Icons.insights_outlined,

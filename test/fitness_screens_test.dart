@@ -72,6 +72,7 @@ void main() {
                 title: 'Full Body Strength',
                 description: 'Kekuatan seluruh tubuh.',
                 durationMinutes: 32,
+                category: 'workout',
                 isFeatured: true,
                 exercises: [
                   ExerciseModel(
@@ -94,7 +95,7 @@ void main() {
     expect(find.text('Full Body Strength'), findsOneWidget);
     expect(find.text('32 menit'), findsOneWidget);
     expect(find.text('1 Gerakan'), findsOneWidget);
-    expect(find.text('Direncanakan'), findsOneWidget);
+    expect(find.textContaining('Direncanakan'), findsOneWidget);
   });
 
   testWidgets('progress screen shows weekly progress summary', (tester) async {

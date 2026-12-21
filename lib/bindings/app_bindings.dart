@@ -5,7 +5,9 @@ import '../config/app_config.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/app_text_repository.dart';
 import '../data/repositories/body_metrics_repository.dart';
+import '../data/repositories/fitness_repository.dart';
 import '../data/repositories/goals_repository.dart';
+import '../data/repositories/gym_repository.dart';
 import '../data/repositories/health_intelligence_repository.dart';
 import '../data/repositories/home_repository.dart';
 import '../data/repositories/insights_repository.dart';
@@ -126,6 +128,20 @@ class AppBindings {
   );
 
   WorkoutRepository get workoutRepository => WorkoutRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  GymRepository get gymRepository => GymRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  FitnessRepository get fitnessRepository => FitnessRepository(
     apiClient: apiClient,
     cacheService: cacheService,
     syncService: syncService,

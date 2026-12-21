@@ -1,25 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
-import 'package:mobile/common/widgets/metric_stat_card.dart';
 import 'package:mobile/common/widgets/workout_plan_card.dart';
-import 'package:mobile/data/repositories/workout_repository.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
-import 'package:mobile/features/workout/workout_labels.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
+import '../controllers/workout_controller.dart';
 import 'workout_detail_screen.dart';
 
-/// Workouts tab backed by the real workout overview from the backend.
+/// General workout catalog (`workout` category): bodyweight, core, and mixed
+/// sessions. Gym and Fitness have their own feature folders and screens.
 class WorkoutScreen extends StatefulWidget {
   const WorkoutScreen({super.key, this.loader});
 
-  /// Optional loader for tests; production resolves the repository from
-  /// [AppBindingsScope].
+  /// Optional loader for tests; production resolves [WorkoutRepository]
+  /// through the controller.
   final Future<WorkoutOverview> Function()? loader;
 
   @override
@@ -28,187 +26,168 @@ class WorkoutScreen extends StatefulWidget {
 
 class _WorkoutScreenState extends State<WorkoutScreen>
     with ReloadOnLocaleChange<WorkoutScreen> {
-  WorkoutOverview? _overview;
-  bool _loading = true;
-  bool _error = false;
-  String _category = 'all';
+  late final WorkoutController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = WorkoutController(loader: widget.loader);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!shouldReloadForLocale(context)) return;
-    _load();
+    if (shouldReloadForLocale(context)) _controller.load();
   }
 
-  Future<void> _load() async {
-    final loader = widget.loader;
-    final WorkoutRepository? repository = loader == null
-        ? AppBindingsScope.maybeOf(context)?.workoutRepository
-        : null;
-    if (loader == null && repository == null) {
-      setState(() {
-        _loading = false;
-        _error = true;
-      });
-      return;
-    }
-    setState(() {
-      _loading = _overview == null;
-      _error = false;
-    });
-    try {
-      final overview = loader != null
-          ? await loader()
-          : (await repository!.getOverviewCached()).data;
-      if (!mounted) return;
-      setState(() {
-        _overview = overview;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _error = true;
-        _loading = false;
-      });
-    }
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   Future<void> _openPlan(WorkoutPlanModel plan) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => WorkoutDetailScreen(plan: plan)),
     );
-    if (mounted) await _load();
+    if (mounted) await _controller.load();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 120),
-        children: [
-          Text(
-            l10n.workoutsTitle,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.plansSessions,
-            style: TextStyle(
-              color: scheme.onSurfaceVariant,
-              fontSize: 15,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 24),
-          ..._body(context, l10n),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _body(BuildContext context, AppLocalizations l10n) {
-    if (_loading) {
-      return const [
-        FitSenseLoadingSkeleton(height: 120, radius: 24),
-        SizedBox(height: 12),
-        FitSenseLoadingSkeleton(height: 120, radius: 24),
-      ];
-    }
-    if (_error) {
-      return [
-        FitSenseErrorState(
-          title: l10n.workoutsTitle,
-          message: l10n.loadFailedMessage,
-          retryLabel: l10n.retry,
-          onRetry: _load,
-        ),
-      ];
-    }
-    final overview = _overview ?? const WorkoutOverview();
-    if (overview.plans.isEmpty) {
-      return [
-        FitSenseEmptyState(
-          icon: Icons.fitness_center_outlined,
-          title: l10n.workoutsTitle,
-          message: l10n.plansSessions,
-        ),
-      ];
-    }
-    final categories = [
-      'all',
-      ...{for (final plan in overview.plans) plan.category},
-    ];
-    final plans = _category == 'all'
-        ? overview.plans
-        : overview.plans
-              .where((plan) => plan.category == _category)
-              .toList(growable: false);
-    return [
-      Material(
-        type: MaterialType.transparency,
-        child: SizedBox(
-          height: 42,
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final state = _controller.state;
+        final overview = state.data;
+        final profile = overview?.bodyProfile;
+        return RefreshIndicator(
+          onRefresh: _controller.load,
           child: ListView(
-            scrollDirection: Axis.horizontal,
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 120),
             children: [
-              for (final category in categories)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(
-                      category == 'all'
-                          ? l10n.workoutFilterAll
-                          : workoutCategoryLabel(category, l10n),
-                    ),
-                    selected: _category == category,
-                    onSelected: (_) => setState(() => _category = category),
+              Text(
+                l10n.workoutsTitle,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.workoutSubtitle,
+                style: TextStyle(
+                  color: scheme.onSurfaceVariant,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+              ),
+              if (overview != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  '${l10n.completed}: ${overview.completed} · '
+                  '${l10n.planned}: ${overview.planned}',
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 12,
                   ),
                 ),
+              ],
+              if (profile != null &&
+                  (profile.bmi != null || profile.idealMinKg != null)) ...[
+                const SizedBox(height: 10),
+                _BodyProfileCard(profile: profile, l10n: l10n),
+              ],
+              const SizedBox(height: 20),
+              if (state.isLoading || state.isIdle) ...[
+                const FitSenseLoadingSkeleton(height: 120, radius: 24),
+                const SizedBox(height: 12),
+                const FitSenseLoadingSkeleton(height: 120, radius: 24),
+              ] else if (state.hasError)
+                FitSenseErrorState(
+                  title: l10n.workoutsTitle,
+                  message: l10n.loadFailedMessage,
+                  retryLabel: l10n.retry,
+                  onRetry: _controller.load,
+                )
+              else if (overview != null)
+                if (overview.plans.isEmpty)
+                  FitSenseEmptyState(
+                    icon: Icons.fitness_center_outlined,
+                    title: l10n.workoutsTitle,
+                    message: l10n.plansSessions,
+                  )
+                else
+                  for (final plan in overview.plans) ...[
+                    WorkoutPlanCard(
+                      title: plan.title,
+                      subtitle: plan.description,
+                      focusLabel: plan.focus,
+                      durationLabel: '${plan.durationMinutes} ${l10n.minutes}',
+                      exerciseLabel:
+                          '${plan.exercises.length} ${l10n.exercises}',
+                      caloriesLabel: plan.estimatedCalories > 0
+                          ? '${plan.estimatedCalories} ${l10n.kcalUnit}'
+                          : null,
+                      isFeatured: plan.isFeatured,
+                      onPressed: () => _openPlan(plan),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+class _BodyProfileCard extends StatelessWidget {
+  const _BodyProfileCard({required this.profile, required this.l10n});
+
+  final BodyProfileModel profile;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Icon(Icons.monitor_weight_outlined, color: scheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (profile.bmi != null)
+                    Text(
+                      '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  if (profile.idealMinKg != null && profile.idealMaxKg != null)
+                    Text(
+                      '${l10n.idealWeightLabel}: '
+                      '${profile.idealMinKg!.toStringAsFixed(1)} - '
+                      '${profile.idealMaxKg!.toStringAsFixed(1)} kg',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (profile.weightKg != null)
+              Text(
+                '${profile.weightKg!.toStringAsFixed(0)} kg',
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+          ],
         ),
       ),
-      const SizedBox(height: 12),
-      for (final plan in plans) ...[
-        WorkoutPlanCard(
-          title: plan.title,
-          subtitle: plan.description,
-          categoryLabel: workoutCategoryLabel(plan.category, l10n),
-          focusLabel: plan.focus,
-          durationLabel: '${plan.durationMinutes} ${l10n.minutes}',
-          exerciseLabel: '${plan.exercises.length} ${l10n.exercises}',
-          isFeatured: plan.isFeatured,
-          onPressed: () => _openPlan(plan),
-        ),
-        const SizedBox(height: 12),
-      ],
-      const SizedBox(height: 8),
-      Row(
-        children: [
-          Expanded(
-            child: MetricStatCard(
-              icon: Icons.check_circle_outline,
-              value: '${overview.completed}',
-              label: l10n.completed,
-              tint: const Color(0xFFE9FBC4),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: MetricStatCard(
-              icon: Icons.event_available_outlined,
-              value: '${overview.planned}',
-              label: l10n.planned,
-              tint: const Color(0xFFE2F4FF),
-            ),
-          ),
-        ],
-      ),
-    ];
+    );
   }
 }
