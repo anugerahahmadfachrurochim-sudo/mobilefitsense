@@ -86,7 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _continueWithGoogle({bool useBrowser = true}) async {
+  Future<void> _continueWithGoogle() async {
     final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
     final authService =
@@ -99,9 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
 
     try {
-      final account = await authService.signInWithGoogleAccount(
-        useBrowser: useBrowser,
-      );
+      final account = await authService.signInWithGoogleAccount();
       final credential = account.credential;
       final user = credential.user;
       if (user == null) {
