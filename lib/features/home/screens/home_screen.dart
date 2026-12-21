@@ -41,6 +41,7 @@ import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/services/auth_service.dart';
+import 'package:mobile/data/services/device_settings_service.dart';
 import 'package:mobile/data/services/saved_accounts_service.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
@@ -208,7 +209,21 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     if (!mounted || action == null) return;
-    await _signInAnotherAccount();
+    if (action == 'add') {
+      await _addGoogleAccount();
+    } else {
+      await _signInAnotherAccount();
+    }
+  }
+
+  /// Opens Android's Google account screen instead of a browser tab.
+  Future<void> _addGoogleAccount() async {
+    final opened = await const DeviceSettingsService().addGoogleAccount();
+    if (!mounted || opened) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.addGoogleAccountFailed)),
+    );
   }
 
   /// Runs the Google account picker again and moves the app to the chosen
