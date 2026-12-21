@@ -28,16 +28,19 @@ class AuthService {
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  /// Returns the Google account already available on the device without
-  /// showing Google's account UI, or null when none can be used silently.
-  Future<GoogleSignInAccount?> attemptSilentGoogleAccount() async {
-    try {
-      final future = _googleSignIn.attemptLightweightAuthentication();
-      if (future == null) return null;
-      return await future;
-    } catch (_) {
-      return null;
-    }
+  /// Returns the Google account already available on the device, or null.
+  ///
+  /// With [reportAllExceptions] a dismissed Google sheet raises
+  /// [GoogleSignInException] instead of returning null, so the caller can stop
+  /// instead of stacking a second account dialog on top.
+  Future<GoogleSignInAccount?> attemptSilentGoogleAccount({
+    bool reportAllExceptions = false,
+  }) async {
+    final future = _googleSignIn.attemptLightweightAuthentication(
+      reportAllExceptions: reportAllExceptions,
+    );
+    if (future == null) return null;
+    return future;
   }
 
   Future<GoogleAccount> signInWithGoogleAccount({
