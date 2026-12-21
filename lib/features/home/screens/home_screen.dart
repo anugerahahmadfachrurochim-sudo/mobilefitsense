@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Firebase sometimes has no email on the user; the backend profile does.
   Future<String> _resolveAccountEmail() async {
-    final direct = (widget.user.email ?? '').trim();
+    final direct = AccountIdentity.email(widget.user).trim();
     if (direct.isNotEmpty) return direct;
     final service = AppBindingsScope.maybeOf(context)?.profileService;
     if (service == null) return '';

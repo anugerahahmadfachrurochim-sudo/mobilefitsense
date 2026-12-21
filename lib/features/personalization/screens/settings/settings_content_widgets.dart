@@ -104,9 +104,12 @@ class _SettingsContentPageViewState extends State<SettingsContentPageView> {
 }
 
 class SettingsContentHero extends StatelessWidget {
-  const SettingsContentHero({super.key, required this.item});
+  const SettingsContentHero({super.key, required this.item, this.onPointTap});
 
   final SettingsContentItem item;
+
+  /// When set, each numbered point becomes tappable.
+  final ValueChanged<int>? onPointTap;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +117,7 @@ class SettingsContentHero extends StatelessWidget {
       item: item,
       emphasized: true,
       icon: Icons.auto_awesome_outlined,
+      onPointTap: onPointTap,
     );
   }
 }
@@ -126,6 +130,7 @@ class SettingsContentCard extends StatelessWidget {
     this.icon,
     this.destructive = false,
     this.emphasized = false,
+    this.onPointTap,
   });
 
   final SettingsContentItem item;
@@ -133,6 +138,7 @@ class SettingsContentCard extends StatelessWidget {
   final IconData? icon;
   final bool destructive;
   final bool emphasized;
+  final ValueChanged<int>? onPointTap;
 
   @override
   Widget build(BuildContext context) {
@@ -186,10 +192,29 @@ class SettingsContentCard extends StatelessWidget {
                   padding: EdgeInsets.only(
                     top: index == 0 ? 0 : AppSizes.small,
                   ),
-                  child: _NumberedPoint(
-                    number: index + 1,
-                    point: item.points[index],
-                  ),
+                  child: onPointTap == null
+                      ? _NumberedPoint(
+                          number: index + 1,
+                          point: item.points[index],
+                        )
+                      : GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onPointTap!(index),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _NumberedPoint(
+                                  number: index + 1,
+                                  point: item.points[index],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
                 ),
             ],
           ],

@@ -66,10 +66,10 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'profile',
       type: 'item',
-      title: en ? 'Account email' : 'Email akun',
+      title: en ? 'Google account' : 'Akun Google',
       subtitle: en
-          ? 'Your login provider email is used as your FitSense identity.'
-          : 'Email penyedia login menjadi identitas akun FitSense.',
+          ? 'The Google account used to sign in to FitSense.'
+          : 'Akun Google yang dipakai untuk masuk ke FitSense.',
       body: en
           ? 'Never share passwords, tokens, or verification codes. Use support if you lose access to the account.'
           : 'Jangan bagikan password, token, atau kode verifikasi. Gunakan dukungan jika kehilangan akses akun.',

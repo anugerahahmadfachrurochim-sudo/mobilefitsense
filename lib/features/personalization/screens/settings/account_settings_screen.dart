@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
 import '../../../../config/app_config.dart';
+import '../../../../data/models/account_identity.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/device_settings_service.dart';
 import '../../../../data/services/preferences_service.dart';
@@ -12,6 +13,7 @@ import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/theme/theme_picker.dart';
 import '../edit_profile/edit_profile_screen.dart';
+import 'privacy_security_screen.dart';
 import 'settings_content_widgets.dart';
 
 class AccountSettingsScreen extends StatelessWidget {
@@ -38,6 +40,56 @@ class AccountSettingsScreen extends StatelessWidget {
       return FirebaseAuth.instance.currentUser;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Each numbered point on the account hero opens the page it describes.
+  Future<void> _openHeroPoint(BuildContext context, int index) async {
+    final l10n = AppLocalizations.of(context);
+    if (index == 0) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => EditProfileScreen(user: _account),
+        ),
+      );
+      return;
+    }
+    if (index == 1) {
+      await showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.translate_outlined),
+                title: Text(l10n.language),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  showFitSenseLanguagePicker(context);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.brightness_6_outlined),
+                title: Text(l10n.appearance),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  showFitSenseThemePicker(context);
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      return;
+    }
+    if (index == 2) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PrivacySecurityScreen(user: _account),
+        ),
+      );
     }
   }
 
@@ -118,7 +170,10 @@ class AccountSettingsScreen extends StatelessWidget {
             padding: AppSizes.pagePadding,
             child: Column(
               children: [
-                SettingsContentHero(item: hero),
+                SettingsContentHero(
+                  item: hero,
+                  onPointTap: (index) => _openHeroPoint(context, index),
+                ),
                 const SizedBox(height: AppSizes.medium),
                 _AccountActionCard(
                   item: profile,
@@ -225,8 +280,9 @@ class _AccountEmail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final firebaseEmail = user?.email;
-    if (firebaseEmail != null && firebaseEmail.isNotEmpty) {
+    // AccountIdentity also reads the email from the Google provider entry.
+    final firebaseEmail = AccountIdentity.email(user);
+    if (firebaseEmail.isNotEmpty) {
       return Text(firebaseEmail);
     }
     final profileEmail = email;
@@ -244,7 +300,10 @@ class _AccountEmail extends StatelessWidget {
     if (stream == null) return const Text('—');
     return StreamBuilder<User?>(
       stream: stream,
-      builder: (context, snapshot) => Text(snapshot.data?.email ?? '—'),
+      builder: (context, snapshot) {
+        final value = AccountIdentity.email(snapshot.data);
+        return Text(value.isEmpty ? '—' : value);
+      },
     );
   }
 }
