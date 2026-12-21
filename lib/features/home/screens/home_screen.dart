@@ -1091,7 +1091,7 @@ class _HomeHeader extends StatelessWidget {
             onTap: onAvatar,
             child: ProfileAvatar(
               avatarUrl: avatarUrl,
-              radius: 18,
+              radius: 12,
               fallbackIcon: Icons.person_outline,
             ),
           ),

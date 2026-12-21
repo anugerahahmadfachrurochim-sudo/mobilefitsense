@@ -91,7 +91,7 @@ class FitSenseTheme {
         shadowColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 18,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: isDark ? Colors.white : ink,
         ),

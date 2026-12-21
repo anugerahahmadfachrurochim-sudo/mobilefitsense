@@ -106,13 +106,16 @@ class _GymScreenState extends State<GymScreen>
                 ],
                 if (catalog.equipment.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final item in catalog.equipment)
-                        Chip(label: Text(item)),
-                    ],
+                  Material(
+                    type: MaterialType.transparency,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final item in catalog.equipment)
+                          Chip(label: Text(item)),
+                      ],
+                    ),
                   ),
                 ],
                 const SizedBox(height: 16),

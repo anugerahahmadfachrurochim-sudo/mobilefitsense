@@ -170,7 +170,7 @@ class _FitnessStats extends StatelessWidget {
               scheme,
               Icons.timer_outlined,
               '${catalog.intervalExercises}',
-              l10n.sessions,
+              l10n.fitnessIntervals,
             ),
             _stat(
               scheme,

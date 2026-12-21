@@ -70,7 +70,7 @@ class FitnessExerciseDetailScreen extends StatelessWidget {
             ),
             if (_workSeconds > 0)
               DetailItem(
-                label: l10n.sessions,
+                label: l10n.fitnessIntervals,
                 value: '$_workSeconds s',
               ),
             DetailItem(
