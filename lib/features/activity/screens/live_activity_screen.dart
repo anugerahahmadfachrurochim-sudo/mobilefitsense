@@ -131,7 +131,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
 
   Widget _groupHeader(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -155,15 +155,6 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
         child: Icon(activityKindIcon(kind)),
       ),
     );
-  }
-
-  static List<Widget> _separated(List<Widget> children) {
-    return [
-      for (var index = 0; index < children.length; index++) ...[
-        if (index > 0) const Divider(height: 1),
-        children[index],
-      ],
-    ];
   }
 
   String _duration(Duration duration) {
@@ -348,26 +339,28 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           },
         ),
         const SizedBox(height: 16),
+        _groupHeader(l10n.groupWalkRun),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
-              _groupHeader(l10n.groupWalkRun),
-              ..._separated([
-                for (final kind in _outdoor ? _outdoorWalkRun : _indoorWalkRun)
-                  _activityTile(kind, l10n),
-              ]),
-              if (_outdoor) ...[
-                const Divider(height: 1),
-                _groupHeader(l10n.groupCycling),
-                ..._separated([
-                  for (final kind in _outdoorCycling)
-                    _activityTile(kind, l10n),
-                ]),
-              ],
+              for (final kind in _outdoor ? _outdoorWalkRun : _indoorWalkRun)
+                _activityTile(kind, l10n),
             ],
           ),
         ),
+        if (_outdoor) ...[
+          _groupHeader(l10n.groupCycling),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final kind in _outdoorCycling)
+                  _activityTile(kind, l10n),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         GlassCard(
           padding: const EdgeInsets.all(18),
