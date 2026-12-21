@@ -28,6 +28,19 @@ class AuthService {
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
+  /// Opens Google's web sign-in page in a browser sheet (Custom Tab), which
+  /// is where a new Google account can actually be added.
+  Future<GoogleAccount> signInWithGoogleBrowser() async {
+    final credential = await _auth.signInWithProvider(GoogleAuthProvider());
+    final user = credential.user;
+    return GoogleAccount(
+      credential: credential,
+      email: user?.email,
+      displayName: user?.displayName,
+      photoUrl: user?.photoURL,
+    );
+  }
+
   Future<GoogleAccount> signInWithGoogleAccount() async {
     final googleUser = await _authenticate();
     final googleAuth = googleUser.authentication;

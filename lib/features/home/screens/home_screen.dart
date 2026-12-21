@@ -215,7 +215,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final bindings = AppBindingsScope.maybeOf(context);
     final authService = bindings?.authService ?? AuthService();
     try {
-      final account = await authService.signInWithGoogleAccount();
+      // Adding an account needs Google's web sign-in page, not the device
+      // picker, because the picker cannot register a new account.
+      final account = await authService.signInWithGoogleBrowser();
       final user = account.credential.user;
       if (user == null || !mounted) return;
       await SavedAccountsService().add(
