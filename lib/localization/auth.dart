@@ -10,6 +10,8 @@ const Map<String, String> authId = {
   'auth.google_choose_account': 'Pilih akun Google',
   'auth.google_continue': 'Lanjutkan',
   'auth.google_use_another': 'Gunakan akun lain',
+  'auth.add_google_account': 'Tambah akun Google',
+  'auth.add_google_account_failed': 'Tidak bisa membuka pengaturan akun.',
 };
 
 const Map<String, String> authEn = {
@@ -20,6 +22,8 @@ const Map<String, String> authEn = {
   'auth.google_choose_account': 'Choose a Google account',
   'auth.google_continue': 'Continue',
   'auth.google_use_another': 'Use another account',
+  'auth.add_google_account': 'Add Google account',
+  'auth.add_google_account_failed': 'Could not open account settings.',
 };
 
 extension AuthText on AppLocalizations {
@@ -34,4 +38,8 @@ extension AuthText on AppLocalizations {
   String get googleContinue => _text('auth.google_continue', authId, authEn);
   String get googleUseAnother =>
       _text('auth.google_use_another', authId, authEn);
+  String get addGoogleAccount =>
+      _text('auth.add_google_account', authId, authEn);
+  String get addGoogleAccountFailed =>
+      _text('auth.add_google_account_failed', authId, authEn);
 }
