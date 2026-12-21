@@ -24,8 +24,6 @@ const Map<String, String> workoutId = {
   'workout.session_save_failed': 'Gagal menyimpan latihan.',
   'workout.no_exercises': 'Belum ada gerakan untuk rencana ini.',
   'workout.filter_all': 'Semua',
-  'workout.category_gym': 'Gym',
-  'workout.category_fitness': 'Fitness',
   'workout.category_home': 'Rumahan',
   'workout.category_cardio': 'Kardio',
   'workout.category_core': 'Inti tubuh',
@@ -50,8 +48,11 @@ const Map<String, String> workoutId = {
   'workout.estimated_calories': 'Estimasi kalori',
   'workout.estimate_note': 'Perkiraan memakai berat badan profilmu.',
   'workout.subtitle': 'Latihan umum, inti tubuh, dan tanpa alat.',
-  'workout.gym_subtitle': 'Latihan beban untuk kekuatan dan massa otot.',
-  'workout.fitness_subtitle': 'Kardio, HIIT, dan mobilitas untuk kebugaran.',
+  'workout.goal_lose_weight': 'Turunkan berat badan',
+  'workout.goal_gain_weight': 'Naikkan berat badan',
+  'workout.goal_build_muscle': 'Bangun otot',
+  'workout.goal_unknown': 'Tujuan belum diketahui',
+  'workout.protein_short': 'protein',
 };
 
 const Map<String, String> workoutEn = {
@@ -76,8 +77,6 @@ const Map<String, String> workoutEn = {
   'workout.session_save_failed': 'Failed to save workout.',
   'workout.no_exercises': 'No exercises in this plan yet.',
   'workout.filter_all': 'All',
-  'workout.category_gym': 'Gym',
-  'workout.category_fitness': 'Fitness',
   'workout.category_home': 'Home',
   'workout.category_cardio': 'Cardio',
   'workout.category_core': 'Core',
@@ -102,8 +101,11 @@ const Map<String, String> workoutEn = {
   'workout.estimated_calories': 'Estimated calories',
   'workout.estimate_note': 'Estimates use your profile body weight.',
   'workout.subtitle': 'General, core, and bodyweight training.',
-  'workout.gym_subtitle': 'Weight training for strength and muscle.',
-  'workout.fitness_subtitle': 'Cardio, HIIT, and mobility for conditioning.',
+  'workout.goal_lose_weight': 'Lose weight',
+  'workout.goal_gain_weight': 'Gain weight',
+  'workout.goal_build_muscle': 'Build muscle',
+  'workout.goal_unknown': 'Goal unknown',
+  'workout.protein_short': 'protein',
 };
 
 extension WorkoutText on AppLocalizations {
@@ -145,10 +147,6 @@ extension WorkoutText on AppLocalizations {
   String get noExercises => _text('workout.no_exercises', workoutId, workoutEn);
   String get workoutFilterAll =>
       _text('workout.filter_all', workoutId, workoutEn);
-  String get workoutCategoryGym =>
-      _text('workout.category_gym', workoutId, workoutEn);
-  String get workoutCategoryFitness =>
-      _text('workout.category_fitness', workoutId, workoutEn);
   String get workoutCategoryHome =>
       _text('workout.category_home', workoutId, workoutEn);
   String get workoutCategoryCardio =>
@@ -193,7 +191,15 @@ extension WorkoutText on AppLocalizations {
       _text('workout.estimate_note', workoutId, workoutEn);
   String get workoutSubtitle =>
       _text('workout.subtitle', workoutId, workoutEn);
-  String get gymSubtitle => _text('workout.gym_subtitle', workoutId, workoutEn);
-  String get fitnessSubtitle =>
-      _text('workout.fitness_subtitle', workoutId, workoutEn);
+
+  String get workoutGoalLoseWeight =>
+      _text('workout.goal_lose_weight', workoutId, workoutEn);
+  String get workoutGoalGainWeight =>
+      _text('workout.goal_gain_weight', workoutId, workoutEn);
+  String get workoutGoalBuildMuscle =>
+      _text('workout.goal_build_muscle', workoutId, workoutEn);
+  String get workoutGoalUnknown =>
+      _text('workout.goal_unknown', workoutId, workoutEn);
+  String get workoutProteinShort =>
+      _text('workout.protein_short', workoutId, workoutEn);
 }

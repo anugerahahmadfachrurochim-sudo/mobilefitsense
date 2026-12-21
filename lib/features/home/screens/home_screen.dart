@@ -807,18 +807,18 @@ _menuItems(BuildContext context) {
     ),
     (
       icon: Icons.sports_gymnastics,
-      label: l10n.workoutCategoryGym,
+      label: l10n.gymTitle,
       builder: (_) => StandaloneTabScaffold(
-        title: l10n.workoutCategoryGym,
+        title: l10n.gymTitle,
         child: const GymScreen(),
       ),
       color: const Color(0xFF7C3AED),
     ),
     (
       icon: Icons.self_improvement,
-      label: l10n.workoutCategoryFitness,
+      label: l10n.fitnessTitle,
       builder: (_) => StandaloneTabScaffold(
-        title: l10n.workoutCategoryFitness,
+        title: l10n.fitnessTitle,
         child: const FitnessScreen(),
       ),
       color: const Color(0xFFDB2777),

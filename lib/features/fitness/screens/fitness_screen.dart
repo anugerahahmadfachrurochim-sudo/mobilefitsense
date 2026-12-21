@@ -5,13 +5,14 @@ import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/workout_plan_card.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
-import 'package:mobile/features/workout/screens/workout_detail_screen.dart';
+import 'package:mobile/features/workout/workout_labels.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import '../controllers/fitness_controller.dart';
 import '../models/fitness_models.dart';
+import 'fitness_detail_screen.dart';
 
 /// Fitness catalog: HIIT, Tabata, fat burn, and mobility plans with
 /// conditioning totals for the whole catalog.
@@ -50,7 +51,7 @@ class _FitnessScreenState extends State<FitnessScreen>
 
   Future<void> _openPlan(WorkoutPlanModel plan) async {
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => WorkoutDetailScreen(plan: plan)),
+      MaterialPageRoute<void>(builder: (_) => FitnessDetailScreen(plan: plan)),
     );
     if (mounted) await _controller.load();
   }
@@ -71,7 +72,7 @@ class _FitnessScreenState extends State<FitnessScreen>
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 120),
             children: [
               Text(
-                l10n.workoutCategoryFitness,
+                l10n.fitnessTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 6),
@@ -90,7 +91,7 @@ class _FitnessScreenState extends State<FitnessScreen>
                 const FitSenseLoadingSkeleton(height: 120, radius: 24),
               ] else if (state.hasError)
                 FitSenseErrorState(
-                  title: l10n.workoutCategoryFitness,
+                  title: l10n.fitnessTitle,
                   message: l10n.loadFailedMessage,
                   retryLabel: l10n.retry,
                   onRetry: _controller.load,
@@ -108,7 +109,7 @@ class _FitnessScreenState extends State<FitnessScreen>
                 if (catalog.plans.isEmpty)
                   FitSenseEmptyState(
                     icon: Icons.self_improvement,
-                    title: l10n.workoutCategoryFitness,
+                    title: l10n.fitnessTitle,
                     message: l10n.plansSessions,
                   )
                 else
@@ -219,37 +220,74 @@ class _BodyProfileCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.monitor_weight_outlined, color: scheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              children: [
+                Icon(Icons.monitor_weight_outlined, color: scheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (profile.bmi != null)
+                        Text(
+                          '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      if (profile.idealMinKg != null &&
+                          profile.idealMaxKg != null)
+                        Text(
+                          '${l10n.idealWeightLabel}: '
+                          '${profile.idealMinKg!.toStringAsFixed(1)} - '
+                          '${profile.idealMaxKg!.toStringAsFixed(1)} kg',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (profile.weightKg != null)
+                  Text(
+                    '${profile.weightKg!.toStringAsFixed(0)} kg',
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
+            if (profile.goal != null) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  if (profile.bmi != null)
-                    Text(
-                      '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                  Chip(
+                    avatar: const Icon(Icons.flag_outlined, size: 16),
+                    label: Text(workoutGoalLabel(profile.goal, l10n)),
+                  ),
+                  if (profile.recommendedCalories != null)
+                    Chip(
+                      avatar: const Icon(
+                        Icons.local_fire_department_outlined,
+                        size: 16,
+                      ),
+                      label: Text(
+                        '${profile.recommendedCalories} ${l10n.kcalUnit}',
+                      ),
                     ),
-                  if (profile.idealMinKg != null && profile.idealMaxKg != null)
-                    Text(
-                      '${l10n.idealWeightLabel}: '
-                      '${profile.idealMinKg!.toStringAsFixed(1)} - '
-                      '${profile.idealMaxKg!.toStringAsFixed(1)} kg',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
+                  if (profile.proteinTargetG != null)
+                    Chip(
+                      avatar: const Icon(Icons.egg_outlined, size: 16),
+                      label: Text(
+                        '${profile.proteinTargetG} g '
+                        '${l10n.workoutProteinShort}',
                       ),
                     ),
                 ],
               ),
-            ),
-            if (profile.weightKg != null)
-              Text(
-                '${profile.weightKg!.toStringAsFixed(0)} kg',
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
+            ],
           ],
         ),
       ),

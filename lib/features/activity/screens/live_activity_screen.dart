@@ -318,6 +318,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
         ),
         const SizedBox(height: 20),
         GlassCard(
+          padding: const EdgeInsets.all(18),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

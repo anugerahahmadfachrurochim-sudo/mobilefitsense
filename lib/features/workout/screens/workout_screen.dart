@@ -9,6 +9,7 @@ import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import '../controllers/workout_controller.dart';
+import '../workout_labels.dart';
 import 'workout_detail_screen.dart';
 
 /// General workout catalog (`workout` category): bodyweight, core, and mixed
@@ -154,37 +155,74 @@ class _BodyProfileCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.monitor_weight_outlined, color: scheme.primary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              children: [
+                Icon(Icons.monitor_weight_outlined, color: scheme.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (profile.bmi != null)
+                        Text(
+                          '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      if (profile.idealMinKg != null &&
+                          profile.idealMaxKg != null)
+                        Text(
+                          '${l10n.idealWeightLabel}: '
+                          '${profile.idealMinKg!.toStringAsFixed(1)} - '
+                          '${profile.idealMaxKg!.toStringAsFixed(1)} kg',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (profile.weightKg != null)
+                  Text(
+                    '${profile.weightKg!.toStringAsFixed(0)} kg',
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
+              ],
+            ),
+            if (profile.goal != null) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  if (profile.bmi != null)
-                    Text(
-                      '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                  Chip(
+                    avatar: const Icon(Icons.flag_outlined, size: 16),
+                    label: Text(workoutGoalLabel(profile.goal, l10n)),
+                  ),
+                  if (profile.recommendedCalories != null)
+                    Chip(
+                      avatar: const Icon(
+                        Icons.local_fire_department_outlined,
+                        size: 16,
+                      ),
+                      label: Text(
+                        '${profile.recommendedCalories} ${l10n.kcalUnit}',
+                      ),
                     ),
-                  if (profile.idealMinKg != null && profile.idealMaxKg != null)
-                    Text(
-                      '${l10n.idealWeightLabel}: '
-                      '${profile.idealMinKg!.toStringAsFixed(1)} - '
-                      '${profile.idealMaxKg!.toStringAsFixed(1)} kg',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
+                  if (profile.proteinTargetG != null)
+                    Chip(
+                      avatar: const Icon(Icons.egg_outlined, size: 16),
+                      label: Text(
+                        '${profile.proteinTargetG} g '
+                        '${l10n.workoutProteinShort}',
                       ),
                     ),
                 ],
               ),
-            ),
-            if (profile.weightKg != null)
-              Text(
-                '${profile.weightKg!.toStringAsFixed(0)} kg',
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
+            ],
           ],
         ),
       ),

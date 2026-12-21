@@ -221,6 +221,10 @@ class BodyProfileModel {
     this.bmi,
     this.idealMinKg,
     this.idealMaxKg,
+    this.goal,
+    this.maintenanceCalories,
+    this.recommendedCalories,
+    this.proteinTargetG,
   });
 
   final double? heightCm;
@@ -229,6 +233,13 @@ class BodyProfileModel {
   final double? idealMinKg;
   final double? idealMaxKg;
 
+  /// Automatic goal id derived from BMI: `lose_weight`, `gain_weight`, or
+  /// `build_muscle`.
+  final String? goal;
+  final int? maintenanceCalories;
+  final int? recommendedCalories;
+  final int? proteinTargetG;
+
   factory BodyProfileModel.fromJson(Map<String, dynamic> json) {
     return BodyProfileModel(
       heightCm: (json['heightCm'] as num?)?.toDouble(),
@@ -236,6 +247,10 @@ class BodyProfileModel {
       bmi: (json['bmi'] as num?)?.toDouble(),
       idealMinKg: (json['idealMinKg'] as num?)?.toDouble(),
       idealMaxKg: (json['idealMaxKg'] as num?)?.toDouble(),
+      goal: json['goal'] as String?,
+      maintenanceCalories: (json['maintenanceCalories'] as num?)?.toInt(),
+      recommendedCalories: (json['recommendedCalories'] as num?)?.toInt(),
+      proteinTargetG: (json['proteinTargetG'] as num?)?.toInt(),
     );
   }
 }
