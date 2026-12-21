@@ -247,7 +247,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: settings.subtitle ?? l10n.settingsSubtitle,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => SettingsScreen(user: account),
+                    builder: (_) => SettingsScreen(
+                      user: account,
+                      email: _profile?.email,
+                    ),
                   ),
                 ),
               ),

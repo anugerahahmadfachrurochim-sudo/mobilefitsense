@@ -15,9 +15,19 @@ import '../edit_profile/edit_profile_screen.dart';
 import 'settings_content_widgets.dart';
 
 class AccountSettingsScreen extends StatelessWidget {
-  const AccountSettingsScreen({super.key, this.user, this.contentLoader});
+  const AccountSettingsScreen({
+    super.key,
+    this.user,
+    this.email,
+    this.contentLoader,
+  });
 
   final User? user;
+
+  /// Email from the backend profile, used when Firebase has not restored the
+  /// session yet.
+  final String? email;
+
   final SettingsContentRepositoryBuilder? contentLoader;
 
   /// The signed-in Google/Firebase account, even when the caller did not pass
@@ -90,7 +100,7 @@ class AccountSettingsScreen extends StatelessWidget {
         final profile =
             content.item('account.profile') ??
             fallback.item('account.profile')!;
-        final email =
+        final emailItem =
             content.item('account.email') ?? fallback.item('account.email')!;
         final language =
             content.item('account.language') ??
@@ -130,17 +140,17 @@ class AccountSettingsScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              email.title,
+                              emailItem.title,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(_account?.email ?? '—'),
-                            if (email.body != null) ...[
+                            _AccountEmail(user: user, email: email),
+                            if (emailItem.body != null) ...[
                               const SizedBox(height: 6),
                               Text(
-                                email.body!,
+                                emailItem.body!,
                                 style: TextStyle(
                                   color: Theme.of(context)
                                       .colorScheme
@@ -199,6 +209,42 @@ class AccountSettingsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The signed-in Google email.
+///
+/// Firebase restores the session asynchronously after launch, so this listens
+/// to the auth stream instead of reading `currentUser` once and showing "—".
+class _AccountEmail extends StatelessWidget {
+  const _AccountEmail({this.user, this.email});
+
+  final User? user;
+  final String? email;
+
+  @override
+  Widget build(BuildContext context) {
+    final firebaseEmail = user?.email;
+    if (firebaseEmail != null && firebaseEmail.isNotEmpty) {
+      return Text(firebaseEmail);
+    }
+    final profileEmail = email;
+    if (profileEmail != null && profileEmail.isNotEmpty) {
+      return Text(profileEmail);
+    }
+    Stream<User?>? stream;
+    try {
+      final current = FirebaseAuth.instance.currentUser;
+      if (current != null) return Text(current.email ?? '—');
+      stream = FirebaseAuth.instance.authStateChanges();
+    } catch (_) {
+      stream = null;
+    }
+    if (stream == null) return const Text('—');
+    return StreamBuilder<User?>(
+      stream: stream,
+      builder: (context, snapshot) => Text(snapshot.data?.email ?? '—'),
     );
   }
 }

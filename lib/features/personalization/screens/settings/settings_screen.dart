@@ -26,11 +26,13 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     this.user,
+    this.email,
     this.preferences,
     this.contentLoader,
   });
 
   final User? user;
+  final String? email;
   final PreferencesService? preferences;
   final SettingsContentRepositoryBuilder? contentLoader;
 
@@ -140,7 +142,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 icon: Icons.person_outline,
                 title: account?.title ?? l10n.accountMenu,
                 subtitle: account?.subtitle ?? l10n.settingsSubtitle,
-                onTap: () => _open(context, AccountSettingsScreen(user: user)),
+                onTap: () => _open(
+                  context,
+                  AccountSettingsScreen(user: user, email: widget.email),
+                ),
               ),
               _tile(
                 icon: Icons.notifications_none_outlined,
