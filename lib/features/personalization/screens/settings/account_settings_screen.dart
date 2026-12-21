@@ -33,7 +33,6 @@ class AccountSettingsScreen extends StatelessWidget {
           controller: controller,
           keyboardType: TextInputType.url,
           autocorrect: false,
-          decoration: InputDecoration(hintText: l10n.serverAddressHint),
         ),
         actions: [
           TextButton(

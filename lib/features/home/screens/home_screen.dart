@@ -785,10 +785,8 @@ _menuItems(BuildContext context) {
     (
       icon: Icons.sports_gymnastics,
       label: l10n.gymTitle,
-      builder: (_) => StandaloneTabScaffold(
-        title: l10n.gymTitle,
-        child: const GymScreen(),
-      ),
+      builder: (_) =>
+          StandaloneTabScaffold(title: l10n.gymTitle, child: const GymScreen()),
       color: const Color(0xFF7C3AED),
     ),
     (
@@ -843,28 +841,30 @@ class _RoundMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = _menuItems(context);
     return SizedBox(
-      height: 106,
+      height: 92,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 14),
+        separatorBuilder: (context, index) => const SizedBox(width: 4),
         itemBuilder: (context, index) {
           final item = items[index];
           return SizedBox(
-            width: 70,
+            width: 56,
             child: Column(
               children: [
                 Material(
                   color: item.color.withValues(alpha: .14),
-                  shape: const CircleBorder(),
+                  shape: CircleBorder(
+                    side: BorderSide(color: item.color.withValues(alpha: .45)),
+                  ),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context)
                         .push(MaterialPageRoute<void>(builder: item.builder)),
                     child: SizedBox(
-                      width: 58,
-                      height: 58,
-                      child: Icon(item.icon, color: item.color, size: 26),
+                      width: 48,
+                      height: 48,
+                      child: Icon(item.icon, color: item.color, size: 22),
                     ),
                   ),
                 ),
