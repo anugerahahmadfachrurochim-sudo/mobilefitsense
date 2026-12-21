@@ -28,7 +28,24 @@ class AuthService {
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  Future<GoogleAccount> signInWithGoogleAccount() async {
+  Future<GoogleAccount> signInWithGoogleAccount({bool useBrowser = false}) async {
+    if (useBrowser) {
+      try {
+        // Firebase's provider flow opens the OAuth page in a browser sheet,
+        // which slides up on Android instead of the centered native picker.
+        final credential = await _auth.signInWithProvider(GoogleAuthProvider());
+        final user = credential.user;
+        return GoogleAccount(
+          credential: credential,
+          email: user?.email,
+          displayName: user?.displayName,
+          photoUrl: user?.photoURL,
+        );
+      } catch (_) {
+        // The OAuth client may not be configured for this platform; fall back
+        // to the device account picker instead of failing sign-in.
+      }
+    }
     final googleUser = await _authenticate();
     final googleAuth = googleUser.authentication;
     final credential = GoogleAuthProvider.credential(

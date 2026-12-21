@@ -90,12 +90,9 @@ class FitSenseTheme {
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         centerTitle: false,
-        toolbarHeight: 36,
         titleTextStyle: TextStyle(
-          fontSize: 19,
-          height: 1,
+          fontSize: 18,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.3,
           color: isDark ? Colors.white : ink,
         ),
       ),
