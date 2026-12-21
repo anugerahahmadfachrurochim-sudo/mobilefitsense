@@ -86,51 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  /// Slide-up sheet that lets the user choose the Google flow instead of
-  /// dropping them straight into the native centered account dialog.
-  Future<void> _chooseGoogleFlow() async {
-    final l10n = AppLocalizations.of(context);
-    final useBrowser = await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.googleSheetTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(l10n.googleSheetDescription),
-              const SizedBox(height: 12),
-              ListTile(
-                leading: const Icon(Icons.open_in_browser),
-                title: Text(l10n.googleBrowser),
-                subtitle: Text(l10n.googleBrowserHint),
-                onTap: () => Navigator.pop(context, true),
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_circle_outlined),
-                title: Text(l10n.googleDevice),
-                subtitle: Text(l10n.googleDeviceHint),
-                onTap: () => Navigator.pop(context, false),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (useBrowser == null || !mounted) return;
-    await _continueWithGoogle(useBrowser: useBrowser);
-  }
-
-  Future<void> _continueWithGoogle({bool useBrowser = false}) async {
+  Future<void> _continueWithGoogle({bool useBrowser = true}) async {
     final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
     final authService =
@@ -412,7 +368,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 child: FilledButton.icon(
                                   onPressed: _isLoading
                                       ? null
-                                      : _chooseGoogleFlow,
+                                      : _continueWithGoogle,
                                   icon: _isLoading
                                       ? const SizedBox(
                                           width: 20,
