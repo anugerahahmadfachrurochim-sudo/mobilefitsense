@@ -1,9 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../config/app_config.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/device_settings_service.dart';
+import '../../../../data/services/preferences_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -16,6 +19,41 @@ class AccountSettingsScreen extends StatelessWidget {
 
   final User? user;
   final SettingsContentRepositoryBuilder? contentLoader;
+
+  /// Lets a phone on the same network point at the PC's backend without a
+  /// rebuild. The value is read again on the next launch.
+  Future<void> _editServerAddress(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: AppConfig.apiBaseUrl);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.serverAddress),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.url,
+          autocorrect: false,
+          decoration: InputDecoration(hintText: l10n.serverAddressHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+    if (value == null || !context.mounted) return;
+    await PreferencesService().saveApiBaseUrl(value);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.serverAddressSaved)),
+    );
+  }
 
   /// Opens Android's add-account screen filtered to Google. The app cannot
   /// register a Google account itself; the system owns that flow.
@@ -118,6 +156,19 @@ class AccountSettingsScreen extends StatelessWidget {
                     onTap: () => _openAccountSettings(context),
                   ),
                 ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: AppSizes.small),
+                  AppCard(
+                    padding: EdgeInsets.zero,
+                    child: ListTile(
+                      leading: const Icon(Icons.dns_outlined),
+                      title: Text(AppLocalizations.of(context).serverAddress),
+                      subtitle: Text(AppConfig.apiBaseUrl),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _editServerAddress(context),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSizes.small),
                 _AccountActionCard(
                   item: language,

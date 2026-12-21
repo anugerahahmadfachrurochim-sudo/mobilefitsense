@@ -7,6 +7,7 @@ import 'package:mobile/utils/theme/theme_controller.dart';
 class PreferencesService {
   static const themeModeKey = 'fitsense_theme_mode';
   static const localeKey = 'fitsense_locale';
+  static const apiBaseUrlKey = 'fitsense_api_base_url';
   static const notificationWorkoutKey = 'fitsense_notify_workout';
   static const notificationHealthKey = 'fitsense_notify_health';
   static const notificationInsightsKey = 'fitsense_notify_insights';
@@ -41,5 +42,22 @@ class PreferencesService {
   Future<void> saveLocale(Locale locale) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(localeKey, locale.languageCode);
+  }
+
+  /// Backend address saved on this device, or null for the build default.
+  Future<String?> loadApiBaseUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    final value = prefs.getString(apiBaseUrlKey)?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  Future<void> saveApiBaseUrl(String? value) async {
+    final prefs = await SharedPreferences.getInstance();
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      await prefs.remove(apiBaseUrlKey);
+    } else {
+      await prefs.setString(apiBaseUrlKey, trimmed);
+    }
   }
 }

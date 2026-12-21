@@ -66,6 +66,10 @@ const Map<String, String> settingsId = {
   'settings.notifications_read': 'Sudah dibaca',
   'settings.notifications_unread': 'Belum dibaca',
   'settings.notifications_deleted': 'Notifikasi dihapus.',
+  'settings.server_address': 'Alamat server',
+  'settings.server_address_saved':
+      'Tersimpan. Mulai ulang aplikasi untuk menerapkan.',
+  'settings.server_address_hint': 'Contoh: http://192.168.1.10:8081',
 };
 
 const Map<String, String> settingsEn = {
@@ -135,6 +139,9 @@ const Map<String, String> settingsEn = {
   'settings.notifications_read': 'Read',
   'settings.notifications_unread': 'Unread',
   'settings.notifications_deleted': 'Notification deleted.',
+  'settings.server_address': 'Server address',
+  'settings.server_address_saved': 'Saved. Restart the app to apply.',
+  'settings.server_address_hint': 'Example: http://192.168.1.10:8081',
 };
 
 extension SettingsText on AppLocalizations {
@@ -249,4 +256,10 @@ extension SettingsText on AppLocalizations {
       _text('settings.notifications_unread', settingsId, settingsEn);
   String get notificationsDeleted =>
       _text('settings.notifications_deleted', settingsId, settingsEn);
+  String get serverAddress =>
+      _text('settings.server_address', settingsId, settingsEn);
+  String get serverAddressSaved =>
+      _text('settings.server_address_saved', settingsId, settingsEn);
+  String get serverAddressHint =>
+      _text('settings.server_address_hint', settingsId, settingsEn);
 }

@@ -107,7 +107,7 @@ class FitSenseTheme {
           side: BorderSide(
             color: isDark
                 ? Colors.white.withValues(alpha: 0.12)
-                : Colors.white.withValues(alpha: 0.85),
+                : const Color(0xFFE6E8EC),
           ),
         ),
       ),

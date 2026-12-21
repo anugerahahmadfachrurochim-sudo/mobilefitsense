@@ -43,7 +43,9 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
             ),
             borderRadius: BorderRadius.circular(widget.radius),
             border: Border.all(
-              color: Colors.white.withValues(alpha: isDark ? 0.15 : 0.7),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.15)
+                  : const Color(0xFFE6E8EC),
             ),
           ),
           child: TextField(

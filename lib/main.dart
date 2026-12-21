@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'bindings/app_bindings.dart';
+import 'config/app_config.dart';
 import 'data/services/preferences_service.dart';
 import 'data/services/remote_config_service.dart';
 import 'firebase_options.dart';
@@ -25,6 +26,9 @@ Future<void> main() async {
   final preferences = PreferencesService();
   final initialThemeMode = await preferences.loadThemeMode();
   final initialLocale = await preferences.loadLocale();
+  // A phone on the same network can point at the PC's LAN address without a
+  // rebuild; the value is stored from Account settings.
+  AppConfig.setRuntimeApiBaseUrl(await preferences.loadApiBaseUrl());
   final remoteConfig = RemoteConfigService();
   await remoteConfig.initialize();
   runApp(
