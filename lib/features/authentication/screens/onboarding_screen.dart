@@ -246,9 +246,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  List<InlineSpan> _legalSpans(AppLocalizations l10n) {
-    const linkColor = Colors.white;
-    final linkStyle = const TextStyle(
+  List<InlineSpan> _legalSpans(AppLocalizations l10n, bool isDark) {
+    final linkColor = isDark ? Colors.white : const Color(0xFF0D1930);
+    final linkStyle = TextStyle(
       color: linkColor,
       fontWeight: FontWeight.w600,
       decoration: TextDecoration.underline,
@@ -274,6 +274,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -282,21 +283,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             'assets/images/photos/onboarding_bg.jpg',
             fit: BoxFit.cover,
           ),
-          const DecoratedBox(
-            decoration: BoxDecoration(color: Color(0x400D1930)),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0x40000000) : const Color(0x33FFFFFF),
+            ),
           ),
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xB30D1930),
-                  Color(0x000D1930),
-                  Color(0x330D1930),
-                  Color(0xF20D1930),
-                ],
-                stops: [0, 0.3, 0.55, 1],
+                colors: isDark
+                    ? const [
+                        Color(0xB3000000),
+                        Color(0x00000000),
+                        Color(0x33000000),
+                        Color(0xF2000000),
+                      ]
+                    : const [
+                        Color(0xB3FFFFFF),
+                        Color(0x00FFFFFF),
+                        Color(0x33FFFFFF),
+                        Color(0xF2FFFFFF),
+                      ],
+                stops: const [0, 0.3, 0.55, 1],
               ),
             ),
           ),
@@ -324,7 +334,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 l10n.onboardingTitle,
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF0D1930),
                                   fontSize: compact ? 32 : 38,
                                   height: 1.05,
                                   fontWeight: FontWeight.w600,
@@ -335,7 +347,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Text(
                                 l10n.onboardingSubtitle,
                                 style: TextStyle(
-                                  color: Colors.white70,
+                                  color: isDark
+                                      ? Colors.white70
+                                      : const Color(0xFF44546A),
                                   fontSize: compact ? 14 : 16,
                                   height: 1.5,
                                 ),
@@ -401,12 +415,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Center(
                                 child: Text.rich(
                                   TextSpan(
-                                    style: const TextStyle(
-                                      color: Colors.white70,
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.white70
+                                          : const Color(0xFF44546A),
                                       fontSize: 12,
                                       height: 1.5,
                                     ),
-                                    children: _legalSpans(l10n),
+                                    children: _legalSpans(l10n, isDark),
                                   ),
                                   textAlign: TextAlign.center,
                                 ),

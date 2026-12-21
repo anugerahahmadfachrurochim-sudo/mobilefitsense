@@ -8,8 +8,8 @@ class FitSenseTheme {
   static const lime = Color(0xFFB8F44A);
   static const muted = Color(0xFF8A94A6);
   static const surface = Color(0xFFF7F7F5);
-  static const darkSurface = Color(0xFF0A1222);
-  static const darkCard = Color(0xFF121F35);
+  static const darkSurface = Color(0xFF000000);
+  static const darkCard = Color(0xFF121212);
 
   static ThemeData get data => _build(Brightness.light);
 
@@ -97,9 +97,7 @@ class FitSenseTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: isDark
-            ? darkCard.withValues(alpha: 0.42)
-            : Colors.white.withValues(alpha: 0.38),
+        color: isDark ? darkCard : Colors.white,
         elevation: 0,
         margin: const EdgeInsets.only(bottom: 10),
         shape: RoundedRectangleBorder(

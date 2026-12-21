@@ -27,9 +27,9 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final base = isDark ? const Color(0xFF121F35) : Colors.white;
-    final topOpacity = isDark ? 0.4 : 0.42;
-    final bottomOpacity = isDark ? 0.2 : 0.18;
+    final base = isDark ? const Color(0xFF121212) : Colors.white;
+    final topOpacity = 1.0;
+    final bottomOpacity = 1.0;
     final border = isDark
         ? Colors.white.withValues(alpha: 0.14)
         : const Color(0xFFE6E8EC);

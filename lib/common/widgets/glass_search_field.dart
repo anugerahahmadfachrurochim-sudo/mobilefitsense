@@ -38,7 +38,7 @@ class _GlassSearchFieldState extends State<GlassSearchField> {
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
           decoration: BoxDecoration(
-            color: (isDark ? const Color(0xFF121F35) : Colors.white).withValues(
+            color: (isDark ? const Color(0xFF121212) : Colors.white).withValues(
               alpha: isDark ? 0.35 : 0.4,
             ),
             borderRadius: BorderRadius.circular(widget.radius),
