@@ -129,42 +129,41 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     super.dispose();
   }
 
-  Widget _activityGroup(
-    String title,
-    List<ActivityKind> kinds,
-    AppLocalizations l10n,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        for (final kind in kinds)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                onTap: () => setState(() => _kind = kind),
-                leading: Icon(
-                  _kind == kind
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  color: _kind == kind
-                      ? scheme.primary
-                      : scheme.onSurfaceVariant,
-                ),
-                title: Text(activityKindLabel(kind, l10n)),
-                trailing: CircleAvatar(
-                  backgroundColor: scheme.surfaceContainerHighest,
-                  child: Icon(activityKindIcon(kind)),
-                ),
-              ),
-            ),
-          ),
-      ],
+  Widget _groupHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ),
     );
+  }
+
+  Widget _activityTile(ActivityKind kind, AppLocalizations l10n) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListTile(
+      onTap: () => setState(() => _kind = kind),
+      leading: Icon(
+        _kind == kind
+            ? Icons.radio_button_checked
+            : Icons.radio_button_unchecked,
+        color: _kind == kind ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      title: Text(activityKindLabel(kind, l10n)),
+      trailing: CircleAvatar(
+        backgroundColor: scheme.surfaceContainerHighest,
+        child: Icon(activityKindIcon(kind)),
+      ),
+    );
+  }
+
+  static List<Widget> _separated(List<Widget> children) {
+    return [
+      for (var index = 0; index < children.length; index++) ...[
+        if (index > 0) const Divider(height: 1),
+        children[index],
+      ],
+    ];
   }
 
   String _duration(Duration duration) {
@@ -349,15 +348,26 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           },
         ),
         const SizedBox(height: 16),
-        _activityGroup(
-          l10n.groupWalkRun,
-          _outdoor ? _outdoorWalkRun : _indoorWalkRun,
-          l10n,
+        Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              _groupHeader(l10n.groupWalkRun),
+              ..._separated([
+                for (final kind in _outdoor ? _outdoorWalkRun : _indoorWalkRun)
+                  _activityTile(kind, l10n),
+              ]),
+              if (_outdoor) ...[
+                const Divider(height: 1),
+                _groupHeader(l10n.groupCycling),
+                ..._separated([
+                  for (final kind in _outdoorCycling)
+                    _activityTile(kind, l10n),
+                ]),
+              ],
+            ],
+          ),
         ),
-        if (_outdoor) ...[
-          const SizedBox(height: 16),
-          _activityGroup(l10n.groupCycling, _outdoorCycling, l10n),
-        ],
         const SizedBox(height: 20),
         GlassCard(
           padding: const EdgeInsets.all(18),
