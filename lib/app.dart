@@ -138,6 +138,9 @@ class _AppBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (!isDark) {
+      return ColoredBox(color: Colors.white, child: child);
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(

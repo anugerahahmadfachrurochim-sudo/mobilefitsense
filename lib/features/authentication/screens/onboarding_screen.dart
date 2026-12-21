@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
@@ -95,32 +94,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final profileService =
         widget.profileService ?? bindings?.profileService ?? ProfileService();
 
-    // One Google UI only: when Google already shows its own account sheet,
-    // use the result directly. If the user dismisses it, stop instead of
-    // opening a second account dialog.
-    GoogleSignInAccount? preselected;
-    try {
-      preselected = await authService.attemptSilentGoogleAccount(
-        reportAllExceptions: true,
-      );
-    } on GoogleSignInException catch (error) {
-      if (!mounted) return;
-      if (error.code == GoogleSignInExceptionCode.canceled ||
-          error.code == GoogleSignInExceptionCode.interrupted) {
-        return;
-      }
-    }
-    if (!mounted) return;
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final account = await authService.signInWithGoogleAccount(
-        account: preselected,
-      );
+      // One Google UI only: the full account picker, which also offers
+      // "Add another account".
+      final account = await authService.signInWithGoogleAccount();
       final credential = account.credential;
       final user = credential.user;
       if (user == null) {
