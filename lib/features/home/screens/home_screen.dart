@@ -144,9 +144,25 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  /// Firebase sometimes has no email on the user; the backend profile does.
+  Future<String> _resolveAccountEmail() async {
+    final direct = (widget.user.email ?? '').trim();
+    if (direct.isNotEmpty) return direct;
+    final service = AppBindingsScope.maybeOf(context)?.profileService;
+    if (service == null) return '';
+    try {
+      final result = await service.getProfileCached();
+      return result.data.email.trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
   Future<void> _showAccountSheet() async {
     final l10n = AppLocalizations.of(context);
-    final email = (widget.user.email ?? '').trim();
+    final email = await _resolveAccountEmail();
+    if (!mounted) return;
+    final name = (widget.user.displayName ?? '').trim();
     final action = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -170,8 +186,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   radius: 20,
                   fallbackIcon: Icons.person_outline,
                 ),
-                title: Text(email.isEmpty ? l10n.appName : email),
-                subtitle: Text(l10n.signedInAs),
+                title: Text(
+                  name.isNotEmpty
+                      ? name
+                      : (email.isEmpty ? l10n.appName : email),
+                ),
+                subtitle: Text(email.isEmpty ? l10n.signedInAs : email),
               ),
               const SizedBox(height: 8),
               FilledButton.icon(
@@ -181,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 20,
                   height: 20,
                 ),
-                label: Text(l10n.continueWithGoogle),
+                label: Text(l10n.addAnotherAccount),
               ),
               TextButton.icon(
                 onPressed: () => Navigator.pop(context, 'profile'),
