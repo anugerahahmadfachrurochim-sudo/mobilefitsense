@@ -106,7 +106,7 @@ class LiveActivityController extends ChangeNotifier {
       position.longitude,
     );
     final speed = seconds > 0 ? distance / seconds : 0.0;
-    final limit = current.kind == ActivityKind.cycling ? 30.0 : 12.0;
+    final limit = current.kind.isCycling ? 30.0 : 12.0;
     if (seconds > 0 && speed > limit) return; // GPS jump, ignore.
 
     var gain = 0.0;

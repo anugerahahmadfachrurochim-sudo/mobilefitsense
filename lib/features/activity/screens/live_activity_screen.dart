@@ -11,6 +11,7 @@ import '../../../data/repositories/repository_support.dart';
 import '../../../data/services/platform_health_service.dart';
 import '../../../localization/app_localizations.dart';
 import '../../health_intelligence/intelligence_labels.dart';
+import '../activity_labels.dart';
 import '../controllers/live_activity_controller.dart';
 import '../models/activity_ml_models.dart';
 import '../models/activity_models.dart';
@@ -33,17 +34,26 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   bool _predicting = false;
   DateTime _lastPredictionAt = DateTime.fromMillisecondsSinceEpoch(0);
 
-  static const _kinds = [
+  static const _outdoorWalkRun = [
     ActivityKind.walking,
     ActivityKind.outdoorWalking,
-    ActivityKind.jogging,
-    ActivityKind.running,
     ActivityKind.outdoorRunning,
-    ActivityKind.cycling,
-    ActivityKind.fitness,
-    ActivityKind.gym,
-    ActivityKind.workout,
+    ActivityKind.nordicWalking,
+    ActivityKind.hiking,
   ];
+  static const _outdoorCycling = [
+    ActivityKind.cycling,
+    ActivityKind.roadCycling,
+    ActivityKind.mountainBiking,
+  ];
+  static const _indoorWalkRun = [
+    ActivityKind.indoorWalking,
+    ActivityKind.indoorRunning,
+    ActivityKind.elliptical,
+    ActivityKind.stairStepper,
+  ];
+
+  bool _outdoor = true;
 
   @override
   void initState() {
@@ -119,32 +129,43 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     super.dispose();
   }
 
-  String _label(ActivityKind kind, AppLocalizations l10n) => switch (kind) {
-    ActivityKind.walking => l10n.walking,
-    ActivityKind.outdoorWalking => l10n.outdoorWalking,
-    ActivityKind.jogging => l10n.jogging,
-    ActivityKind.running => l10n.running,
-    ActivityKind.outdoorRunning => l10n.outdoorRunning,
-    ActivityKind.cycling => l10n.cycling,
-    ActivityKind.fitness => l10n.fitness,
-    ActivityKind.gym => l10n.gym,
-    ActivityKind.homeWorkout => l10n.homeWorkout,
-    ActivityKind.workout => l10n.homeWorkout,
-    _ => l10n.activity,
-  };
-
-  IconData _kindIcon(ActivityKind kind) => switch (kind) {
-    ActivityKind.walking ||
-    ActivityKind.outdoorWalking => Icons.directions_walk,
-    ActivityKind.jogging => Icons.directions_run,
-    ActivityKind.running || ActivityKind.outdoorRunning => Icons.speed,
-    ActivityKind.cycling => Icons.pedal_bike,
-    ActivityKind.fitness => Icons.favorite,
-    ActivityKind.gym => Icons.fitness_center,
-    ActivityKind.homeWorkout => Icons.sports_gymnastics,
-    ActivityKind.workout => Icons.sports_gymnastics,
-    _ => Icons.fitness_center,
-  };
+  Widget _activityGroup(
+    String title,
+    List<ActivityKind> kinds,
+    AppLocalizations l10n,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        for (final kind in kinds)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                onTap: () => setState(() => _kind = kind),
+                leading: Icon(
+                  _kind == kind
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: _kind == kind
+                      ? scheme.primary
+                      : scheme.onSurfaceVariant,
+                ),
+                title: Text(activityKindLabel(kind, l10n)),
+                trailing: CircleAvatar(
+                  backgroundColor: scheme.surfaceContainerHighest,
+                  child: Icon(activityKindIcon(kind)),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   String _duration(Duration duration) {
     final h = duration.inHours.toString().padLeft(2, '0');
@@ -244,11 +265,19 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   static HealthWorkoutActivityType _healthWorkoutType(ActivityKind kind) =>
       switch (kind) {
         ActivityKind.walking ||
-        ActivityKind.outdoorWalking => HealthWorkoutActivityType.WALKING,
+        ActivityKind.outdoorWalking ||
+        ActivityKind.nordicWalking ||
+        ActivityKind.hiking ||
+        ActivityKind.indoorWalking => HealthWorkoutActivityType.WALKING,
         ActivityKind.jogging ||
         ActivityKind.running ||
-        ActivityKind.outdoorRunning => HealthWorkoutActivityType.RUNNING,
-        ActivityKind.cycling => HealthWorkoutActivityType.BIKING,
+        ActivityKind.outdoorRunning ||
+        ActivityKind.indoorRunning => HealthWorkoutActivityType.RUNNING,
+        ActivityKind.cycling ||
+        ActivityKind.roadCycling ||
+        ActivityKind.mountainBiking => HealthWorkoutActivityType.BIKING,
+        ActivityKind.elliptical ||
+        ActivityKind.stairStepper => HealthWorkoutActivityType.OTHER,
         ActivityKind.swimming => HealthWorkoutActivityType.SWIMMING_POOL,
         ActivityKind.yoga => HealthWorkoutActivityType.YOGA,
         ActivityKind.fitness ||
@@ -303,19 +332,32 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 16),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final kind in _kinds)
-              ChoiceChip(
-                avatar: Icon(_kindIcon(kind), size: 18),
-                label: Text(_label(kind, l10n)),
-                selected: _kind == kind,
-                onSelected: (_) => setState(() => _kind = kind),
-              ),
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: true, label: Text(l10n.groupOutdoor)),
+            ButtonSegment(value: false, label: Text(l10n.groupIndoor)),
           ],
+          selected: {_outdoor},
+          onSelectionChanged: (selection) {
+            setState(() {
+              _outdoor = selection.first;
+              final available = _outdoor
+                  ? [..._outdoorWalkRun, ..._outdoorCycling]
+                  : _indoorWalkRun;
+              if (!available.contains(_kind)) _kind = available.first;
+            });
+          },
         ),
+        const SizedBox(height: 16),
+        _activityGroup(
+          l10n.groupWalkRun,
+          _outdoor ? _outdoorWalkRun : _indoorWalkRun,
+          l10n,
+        ),
+        if (_outdoor) ...[
+          const SizedBox(height: 16),
+          _activityGroup(l10n.groupCycling, _outdoorCycling, l10n),
+        ],
         const SizedBox(height: 20),
         GlassCard(
           padding: const EdgeInsets.all(18),
@@ -327,14 +369,21 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
-              for (final item in [
-                l10n.liveGpsFeature,
-                l10n.openStreetMapFeature,
-                l10n.routeLineFeature,
-                '${l10n.distance}: ${l10n.distanceMeters} / ${l10n.distanceKilometers}',
-                '${l10n.pace} · ${l10n.speed} · ${l10n.elevation}',
-                '${l10n.calories} · HR · GPS',
-              ])
+              for (final item in _kind.isOutdoor
+                  ? [
+                      l10n.liveGpsFeature,
+                      l10n.openStreetMapFeature,
+                      l10n.routeLineFeature,
+                      '${l10n.distance}: ${l10n.distanceMeters} / ${l10n.distanceKilometers}',
+                      '${l10n.pace} · ${l10n.speed} · ${l10n.elevation}',
+                      '${l10n.calories} · ${l10n.heartRate} · GPS',
+                    ]
+                  : [
+                      l10n.duration,
+                      '${l10n.pace} · ${l10n.speed}',
+                      '${l10n.calories} · ${l10n.heartRate}',
+                      l10n.mlIntensity,
+                    ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
@@ -472,7 +521,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           children: [
             Expanded(
               child: Text(
-                _label(session.kind, l10n),
+                activityKindLabel(session.kind, l10n),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,

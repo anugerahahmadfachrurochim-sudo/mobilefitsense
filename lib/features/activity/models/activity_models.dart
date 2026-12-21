@@ -4,7 +4,15 @@ enum ActivityKind {
   jogging,
   running,
   outdoorRunning,
+  nordicWalking,
+  hiking,
   cycling,
+  roadCycling,
+  mountainBiking,
+  indoorWalking,
+  indoorRunning,
+  elliptical,
+  stairStepper,
   fitness,
   gym,
   homeWorkout,
@@ -19,7 +27,32 @@ enum ActivityKind {
     ActivityKind.homeWorkout => 'home_workout',
     ActivityKind.outdoorWalking => 'outdoor_walking',
     ActivityKind.outdoorRunning => 'outdoor_running',
+    ActivityKind.nordicWalking => 'nordic_walking',
+    ActivityKind.roadCycling => 'road_cycling',
+    ActivityKind.mountainBiking => 'mountain_biking',
+    ActivityKind.indoorWalking => 'indoor_walking',
+    ActivityKind.indoorRunning => 'indoor_running',
+    ActivityKind.stairStepper => 'stair_stepper',
     _ => name,
+  };
+
+  bool get isCycling =>
+      this == ActivityKind.cycling ||
+      this == ActivityKind.roadCycling ||
+      this == ActivityKind.mountainBiking;
+
+  bool get isOutdoor => switch (this) {
+    ActivityKind.walking ||
+    ActivityKind.outdoorWalking ||
+    ActivityKind.jogging ||
+    ActivityKind.running ||
+    ActivityKind.outdoorRunning ||
+    ActivityKind.nordicWalking ||
+    ActivityKind.hiking ||
+    ActivityKind.cycling ||
+    ActivityKind.roadCycling ||
+    ActivityKind.mountainBiking => true,
+    _ => false,
   };
 }
 
@@ -206,10 +239,17 @@ class LiveActivitySession {
 
   double get caloriesPerMinute => switch (kind) {
     ActivityKind.cycling => 9,
+    ActivityKind.roadCycling || ActivityKind.mountainBiking => 10,
     ActivityKind.running || ActivityKind.outdoorRunning => 12,
+    ActivityKind.indoorRunning => 11,
     ActivityKind.jogging => 10,
     ActivityKind.workout => 10,
     ActivityKind.walking || ActivityKind.outdoorWalking => 5,
+    ActivityKind.indoorWalking => 4,
+    ActivityKind.hiking => 7,
+    ActivityKind.nordicWalking => 6,
+    ActivityKind.elliptical => 7,
+    ActivityKind.stairStepper => 8,
     ActivityKind.fitness => 8,
     ActivityKind.gym => 8,
     ActivityKind.homeWorkout => 9,
@@ -249,6 +289,14 @@ ActivityKind _activityKind(String? value) => switch (value) {
   'jogging' => ActivityKind.jogging,
   'running' => ActivityKind.running,
   'outdoor_running' || 'outdoorRunning' => ActivityKind.outdoorRunning,
+  'nordic_walking' || 'nordicWalking' => ActivityKind.nordicWalking,
+  'hiking' => ActivityKind.hiking,
+  'road_cycling' || 'roadCycling' => ActivityKind.roadCycling,
+  'mountain_biking' || 'mountainBiking' => ActivityKind.mountainBiking,
+  'indoor_walking' || 'indoorWalking' => ActivityKind.indoorWalking,
+  'indoor_running' || 'indoorRunning' => ActivityKind.indoorRunning,
+  'elliptical' => ActivityKind.elliptical,
+  'stair_stepper' || 'stairStepper' => ActivityKind.stairStepper,
   'cycling' => ActivityKind.cycling,
   'fitness' => ActivityKind.fitness,
   'gym' => ActivityKind.gym,

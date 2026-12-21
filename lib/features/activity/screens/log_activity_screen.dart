@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_options_sheet.dart';
+import 'package:mobile/features/activity/activity_labels.dart';
 import 'package:mobile/data/repositories/repository_support.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
@@ -39,24 +40,13 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
     orElse: () => ActivityKind.other,
   );
 
-  String _label(ActivityKind kind, AppLocalizations l10n) => switch (kind) {
-    ActivityKind.walking => l10n.walking,
-    ActivityKind.jogging => l10n.jogging,
-    ActivityKind.running => l10n.running,
-    ActivityKind.cycling => l10n.cycling,
-    ActivityKind.fitness => l10n.fitness,
-    ActivityKind.gym => l10n.gym,
-    ActivityKind.workout || ActivityKind.homeWorkout => l10n.homeWorkout,
-    _ => l10n.activity,
-  };
-
   Future<void> _save() async {
     if (_saving || !(_formKey.currentState?.validate() ?? false)) return;
     final l10n = AppLocalizations.of(context);
     final kind = _kind;
     final input = ActivityLogInput(
       kind: kind,
-      title: _label(kind, l10n),
+      title: activityKindLabel(kind, l10n),
       startedAt: DateTime.now(),
       durationMinutes: int.parse(_durationController.text.trim()),
       calories: double.tryParse(_caloriesController.text.trim()),
@@ -123,15 +113,21 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
                 for (final kind in [
                   ActivityKind.walking,
                   ActivityKind.outdoorWalking,
-                  ActivityKind.jogging,
-                  ActivityKind.running,
                   ActivityKind.outdoorRunning,
+                  ActivityKind.nordicWalking,
+                  ActivityKind.hiking,
                   ActivityKind.cycling,
-                  ActivityKind.fitness,
-                  ActivityKind.gym,
-                  ActivityKind.workout,
+                  ActivityKind.roadCycling,
+                  ActivityKind.mountainBiking,
+                  ActivityKind.indoorWalking,
+                  ActivityKind.indoorRunning,
+                  ActivityKind.elliptical,
+                  ActivityKind.stairStepper,
                 ])
-                  AppOption(value: kind.apiValue, label: _label(kind, l10n)),
+                  AppOption(
+                    value: kind.apiValue,
+                    label: activityKindLabel(kind, l10n),
+                  ),
               ],
               onChanged: (value) => setState(() => _activity = value),
             ),

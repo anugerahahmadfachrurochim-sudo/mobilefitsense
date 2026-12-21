@@ -76,6 +76,18 @@ const Map<String, String> activityId = {
   'activity.source': 'Sumber data',
   'activity.record_id': 'ID aktivitas',
   'activity.recorded_title': 'Judul tercatat',
+  'activity.nordic_walking': 'Jalan Nordik',
+  'activity.hiking': 'Mendaki',
+  'activity.road_cycling': 'Bersepeda Jalanan',
+  'activity.mountain_biking': 'Bersepeda Gunung',
+  'activity.indoor_walking': 'Jalan Dalam Ruangan',
+  'activity.indoor_running': 'Lari Dalam Ruangan',
+  'activity.elliptical': 'Lonjong',
+  'activity.stair_stepper': 'Stair Stepper',
+  'activity.group_outdoor': 'Luar Ruangan',
+  'activity.group_indoor': 'Dalam Ruangan',
+  'activity.group_walk_run': 'Jalan dan Lari',
+  'activity.group_cycling': 'Bersepeda',
 };
 
 const Map<String, String> activityEn = {
@@ -151,6 +163,18 @@ const Map<String, String> activityEn = {
   'activity.source': 'Data source',
   'activity.record_id': 'Activity ID',
   'activity.recorded_title': 'Recorded title',
+  'activity.nordic_walking': 'Nordic walking',
+  'activity.hiking': 'Hiking',
+  'activity.road_cycling': 'Road cycling',
+  'activity.mountain_biking': 'Mountain biking',
+  'activity.indoor_walking': 'Indoor walking',
+  'activity.indoor_running': 'Indoor running',
+  'activity.elliptical': 'Elliptical',
+  'activity.stair_stepper': 'Stair stepper',
+  'activity.group_outdoor': 'Outdoor',
+  'activity.group_indoor': 'Indoor',
+  'activity.group_walk_run': 'Walking and running',
+  'activity.group_cycling': 'Cycling',
 };
 
 extension ActivityText on AppLocalizations {
@@ -276,4 +300,25 @@ extension ActivityText on AppLocalizations {
       _text('activity.record_id', activityId, activityEn);
   String get recordedTitle =>
       _text('activity.recorded_title', activityId, activityEn);
+  String get nordicWalking =>
+      _text('activity.nordic_walking', activityId, activityEn);
+  String get hiking => _text('activity.hiking', activityId, activityEn);
+  String get roadCycling =>
+      _text('activity.road_cycling', activityId, activityEn);
+  String get mountainBiking =>
+      _text('activity.mountain_biking', activityId, activityEn);
+  String get indoorWalking =>
+      _text('activity.indoor_walking', activityId, activityEn);
+  String get indoorRunning =>
+      _text('activity.indoor_running', activityId, activityEn);
+  String get elliptical => _text('activity.elliptical', activityId, activityEn);
+  String get stairStepper =>
+      _text('activity.stair_stepper', activityId, activityEn);
+  String get groupOutdoor =>
+      _text('activity.group_outdoor', activityId, activityEn);
+  String get groupIndoor => _text('activity.group_indoor', activityId, activityEn);
+  String get groupWalkRun =>
+      _text('activity.group_walk_run', activityId, activityEn);
+  String get groupCycling =>
+      _text('activity.group_cycling', activityId, activityEn);
 }
