@@ -39,7 +39,12 @@ class LiveActivityController extends ChangeNotifier {
     _gpsStatus = 'starting';
     _session = LiveActivitySession(kind: kind, startedAt: now);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-    _startGps();
+    if (kind.isOutdoor) {
+      _startGps();
+    } else {
+      // Indoor sessions (treadmill, elliptical, stepper) do not need GPS.
+      _gpsStatus = 'indoor';
+    }
     notifyListeners();
   }
 

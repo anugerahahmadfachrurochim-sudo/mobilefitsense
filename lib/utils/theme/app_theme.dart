@@ -90,6 +90,7 @@ class FitSenseTheme {
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         centerTitle: false,
+        toolbarHeight: 52,
         titleTextStyle: TextStyle(
           fontSize: 23,
           fontWeight: FontWeight.w600,

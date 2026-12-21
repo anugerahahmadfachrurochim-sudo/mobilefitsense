@@ -414,6 +414,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     _fitRoute(points);
     return Column(
       children: [
+        if (session.kind.isOutdoor) ...[
         SizedBox(
           height: 250,
           width: double.infinity,
@@ -517,6 +518,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        ],
         Row(
           children: [
             Expanded(
@@ -528,7 +530,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                 ),
               ),
             ),
-            _gpsChip(l10n),
+            session.kind.isOutdoor ? _gpsChip(l10n) : _indoorChip(l10n),
           ],
         ),
         const SizedBox(height: 6),
@@ -543,17 +545,28 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
               Wrap(
                 spacing: 10,
                 runSpacing: 10,
-                children: [
-                  _metric(l10n.distance, session.distanceLabel),
-                  _metric(l10n.pace, session.paceLabel),
-                  _metric(l10n.averageSpeed, session.speedLabel),
-                  _metric(l10n.maxSpeed, session.maxSpeedLabel),
-                  _metric(l10n.elevation, session.elevationGainLabel),
-                  _metric(
-                    l10n.calories,
-                    '${session.calories.round()} ${l10n.kcalUnit}',
-                  ),
-                ],
+                children: session.kind.isOutdoor
+                    ? [
+                        _metric(l10n.distance, session.distanceLabel),
+                        _metric(l10n.pace, session.paceLabel),
+                        _metric(l10n.averageSpeed, session.speedLabel),
+                        _metric(l10n.maxSpeed, session.maxSpeedLabel),
+                        _metric(l10n.elevation, session.elevationGainLabel),
+                        _metric(
+                          l10n.calories,
+                          '${session.calories.round()} ${l10n.kcalUnit}',
+                        ),
+                      ]
+                    : [
+                        _metric(
+                          l10n.calories,
+                          '${session.calories.round()} ${l10n.kcalUnit}',
+                        ),
+                        _metric(
+                          l10n.duration,
+                          '${session.elapsed.inMinutes} ${l10n.minutes}',
+                        ),
+                      ],
               ),
               const SizedBox(height: 12),
               GlassCard(
@@ -672,6 +685,32 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
           const SizedBox(width: 4),
           Text(
             label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _indoorChip(AppLocalizations l10n) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.home_outlined, size: 13, color: color),
+          const SizedBox(width: 4),
+          Text(
+            l10n.groupIndoor,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
