@@ -151,7 +151,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final service = AppBindingsScope.maybeOf(context)?.profileService;
     if (service == null) return '';
     try {
-      final result = await service.getProfileCached();
+      // Never let a slow backend hide the sheet: one second at most.
+      final result = await service
+          .getProfileCached()
+          .timeout(const Duration(seconds: 1));
       return result.data.email.trim();
     } catch (_) {
       return '';
