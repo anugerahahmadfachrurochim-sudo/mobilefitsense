@@ -28,8 +28,22 @@ class AuthService {
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  Future<GoogleAccount> signInWithGoogleAccount() async {
-    final googleUser = await _authenticate();
+  /// Returns the Google account already available on the device without
+  /// showing Google's account UI, or null when none can be used silently.
+  Future<GoogleSignInAccount?> attemptSilentGoogleAccount() async {
+    try {
+      final future = _googleSignIn.attemptLightweightAuthentication();
+      if (future == null) return null;
+      return await future;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<GoogleAccount> signInWithGoogleAccount({
+    GoogleSignInAccount? account,
+  }) async {
+    final googleUser = account ?? await _authenticate();
     final googleAuth = googleUser.authentication;
     final credential = GoogleAuthProvider.credential(
       idToken: googleAuth.idToken,

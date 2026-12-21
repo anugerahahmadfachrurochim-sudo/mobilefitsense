@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
@@ -86,6 +87,53 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  /// Slide-up sheet with the Google account already available on the device.
+  /// Returns true to use it, false to open Google's own account picker, and
+  /// null when the user dismisses the sheet.
+  Future<bool?> _chooseGoogleAccount(GoogleSignInAccount account) {
+    final l10n = AppLocalizations.of(context);
+    final photo = account.photoUrl;
+    return showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.googleChooseAccount,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundImage: photo == null ? null : NetworkImage(photo),
+                  child: photo == null ? const Icon(Icons.person) : null,
+                ),
+                title: Text(account.displayName ?? account.email),
+                subtitle: Text(account.email),
+              ),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(l10n.googleContinue),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(l10n.googleUseAnother),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _continueWithGoogle() async {
     final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
@@ -93,13 +141,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         widget.authService ?? bindings?.authService ?? AuthService();
     final profileService =
         widget.profileService ?? bindings?.profileService ?? ProfileService();
+
+    // When Google already has an account on this device, show it in our own
+    // slide-up sheet instead of jumping to Google's centered dialog.
+    final silent = await authService.attemptSilentGoogleAccount();
+    if (!mounted) return;
+    GoogleSignInAccount? preselected = silent;
+    if (silent != null) {
+      final choice = await _chooseGoogleAccount(silent);
+      if (choice == null || !mounted) return;
+      preselected = choice ? silent : null;
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
-      final account = await authService.signInWithGoogleAccount();
+      final account = await authService.signInWithGoogleAccount(
+        account: preselected,
+      );
       final credential = account.credential;
       final user = credential.user;
       if (user == null) {
