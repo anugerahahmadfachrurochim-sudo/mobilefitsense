@@ -26,7 +26,6 @@ const Map<String, String> homeId = {
       'Selesaikan latihan untuk membuka rekomendasi personal.',
   'home.account_sheet_title': 'Akun',
   'home.signed_in_as': 'Masuk sebagai',
-  'home.open_profile': 'Buka profil',
   'home.add_another_account': 'Tambah akun lain',
 };
 
@@ -54,7 +53,6 @@ const Map<String, String> homeEn = {
       'Complete a workout to unlock a personalized recommendation.',
   'home.account_sheet_title': 'Account',
   'home.signed_in_as': 'Signed in as',
-  'home.open_profile': 'Open profile',
   'home.add_another_account': 'Add another account',
 };
 
@@ -88,7 +86,6 @@ extension HomeText on AppLocalizations {
   String get accountSheetTitle =>
       _text('home.account_sheet_title', homeId, homeEn);
   String get signedInAs => _text('home.signed_in_as', homeId, homeEn);
-  String get openProfile => _text('home.open_profile', homeId, homeEn);
   String get addAnotherAccount =>
       _text('home.add_another_account', homeId, homeEn);
 }

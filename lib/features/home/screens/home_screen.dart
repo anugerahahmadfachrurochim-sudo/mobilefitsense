@@ -199,22 +199,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.person_add_alt_1_outlined),
                 title: Text(l10n.addAnotherAccount),
               ),
-              TextButton.icon(
-                onPressed: () => Navigator.pop(context, 'profile'),
-                icon: const Icon(Icons.person_outline),
-                label: Text(l10n.openProfile),
-              ),
             ],
           ),
         ),
       ),
     );
     if (!mounted || action == null) return;
-    if (action == 'profile') {
-      setState(() => _selectedIndex = _profileIndex);
-    } else {
-      await _signInAnotherAccount();
-    }
+    await _signInAnotherAccount();
   }
 
   /// Runs the Google account picker again and moves the app to the chosen
