@@ -10,6 +10,8 @@ class WorkoutPlanCard extends StatelessWidget {
     required this.onPressed,
     this.progress,
     this.isFeatured = false,
+    this.categoryLabel,
+    this.focusLabel,
   });
 
   final String title;
@@ -19,6 +21,8 @@ class WorkoutPlanCard extends StatelessWidget {
   final VoidCallback onPressed;
   final double? progress;
   final bool isFeatured;
+  final String? categoryLabel;
+  final String? focusLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -47,11 +51,26 @@ class WorkoutPlanCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(subtitle, style: TextStyle(color: colors.onSurfaceVariant)),
+              if (focusLabel != null && focusLabel!.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  focusLabel!,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  if (categoryLabel != null)
+                    _Pill(
+                      icon: Icons.category_outlined,
+                      text: categoryLabel!,
+                    ),
                   _Pill(icon: Icons.schedule_outlined, text: durationLabel),
                   _Pill(
                     icon: Icons.fitness_center_outlined,

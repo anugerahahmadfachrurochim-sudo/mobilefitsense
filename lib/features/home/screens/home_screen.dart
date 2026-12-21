@@ -263,12 +263,12 @@ class _HomeScreenState extends State<HomeScreen> {
             label: l10n.profile,
             iconWidget: ProfileAvatar(
               avatarUrl: _resolvedAvatar,
-              radius: 13,
+              radius: 8,
               fallbackIcon: Icons.person_outline,
             ),
             selectedIconWidget: ProfileAvatar(
               avatarUrl: _resolvedAvatar,
-              radius: 13,
+              radius: 8,
               fallbackIcon: Icons.person,
             ),
           ),

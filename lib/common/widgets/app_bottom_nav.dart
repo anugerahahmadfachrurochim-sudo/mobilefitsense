@@ -21,9 +21,9 @@ class AppBottomNavItem {
 
 /// Icon-only navigation drawn directly on the page background.
 ///
-/// No capsule, no bar surface: the active tab is marked by the accent colour
-/// and a gentle scale-up of its filled icon variant, and every tap gives a
-/// light haptic tick. No labels.
+/// The row is vertically centred between the content and the system gesture
+/// area, the active tab is marked by the accent colour and a gentle
+/// scale-up, and every tap gives a light haptic tick. No labels.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -43,30 +43,30 @@ class AppBottomNav extends StatelessWidget {
     final idleColor = (isDark ? Colors.white : FitSenseTheme.ink).withValues(
       alpha: 0.45,
     );
+    final inset = MediaQuery.paddingOf(context).bottom;
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-        child: SizedBox(
-          height: 56,
-          child: Row(
-            children: [
-              for (var index = 0; index < items.length; index++)
-                Expanded(
-                  child: _NavButton(
-                    item: items[index],
-                    selected: index == selectedIndex,
-                    activeColor: activeColor,
-                    idleColor: idleColor,
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      onSelected(index);
-                    },
-                  ),
+    return Padding(
+      // Half of the gesture inset keeps the icons optically centred in the
+      // whole bottom strip instead of hugging its top edge.
+      padding: EdgeInsets.fromLTRB(16, 0, 16, inset * 0.5),
+      child: SizedBox(
+        height: 30,
+        child: Row(
+          children: [
+            for (var index = 0; index < items.length; index++)
+              Expanded(
+                child: _NavButton(
+                  item: items[index],
+                  selected: index == selectedIndex,
+                  activeColor: activeColor,
+                  idleColor: idleColor,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    onSelected(index);
+                  },
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -92,8 +92,12 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = selected
         ? item.selectedIconWidget ??
-              Icon(item.selectedIcon ?? item.icon, size: 24, color: activeColor)
-        : item.iconWidget ?? Icon(item.icon, size: 24, color: idleColor);
+              Icon(
+                item.selectedIcon ?? item.icon,
+                size: 16,
+                color: activeColor,
+              )
+        : item.iconWidget ?? Icon(item.icon, size: 16, color: idleColor);
     return Semantics(
       label: item.label,
       selected: selected,
@@ -103,7 +107,7 @@ class _NavButton extends StatelessWidget {
         onTap: onTap,
         child: Center(
           child: AnimatedScale(
-            scale: selected ? 1.1 : 1,
+            scale: 1,
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOut,
             child: icon,

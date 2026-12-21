@@ -23,6 +23,28 @@ const Map<String, String> workoutId = {
   'workout.session_saved': 'Latihan tersimpan.',
   'workout.session_save_failed': 'Gagal menyimpan latihan.',
   'workout.no_exercises': 'Belum ada gerakan untuk rencana ini.',
+  'workout.filter_all': 'Semua',
+  'workout.category_gym': 'Gym',
+  'workout.category_fitness': 'Fitness',
+  'workout.category_home': 'Rumahan',
+  'workout.category_cardio': 'Kardio',
+  'workout.category_core': 'Inti tubuh',
+  'workout.category_general': 'Umum',
+  'workout.category': 'Kategori',
+  'workout.focus': 'Fokus',
+  'workout.difficulty': 'Kesulitan',
+  'workout.difficulty_beginner': 'Pemula',
+  'workout.difficulty_intermediate': 'Menengah',
+  'workout.difficulty_advanced': 'Mahir',
+  'workout.muscles': 'Otot utama',
+  'workout.equipment': 'Alat',
+  'workout.instructions': 'Cara melakukan',
+  'workout.tips': 'Tips',
+  'workout.sets_label': 'Set',
+  'workout.reps_label': 'Repetisi',
+  'workout.rest_label': 'Istirahat',
+  'workout.met_label': 'MET',
+  'workout.exercise_detail': 'Detail gerakan',
 };
 
 const Map<String, String> workoutEn = {
@@ -46,6 +68,28 @@ const Map<String, String> workoutEn = {
   'workout.session_saved': 'Workout saved.',
   'workout.session_save_failed': 'Failed to save workout.',
   'workout.no_exercises': 'No exercises in this plan yet.',
+  'workout.filter_all': 'All',
+  'workout.category_gym': 'Gym',
+  'workout.category_fitness': 'Fitness',
+  'workout.category_home': 'Home',
+  'workout.category_cardio': 'Cardio',
+  'workout.category_core': 'Core',
+  'workout.category_general': 'General',
+  'workout.category': 'Category',
+  'workout.focus': 'Focus',
+  'workout.difficulty': 'Difficulty',
+  'workout.difficulty_beginner': 'Beginner',
+  'workout.difficulty_intermediate': 'Intermediate',
+  'workout.difficulty_advanced': 'Advanced',
+  'workout.muscles': 'Primary muscles',
+  'workout.equipment': 'Equipment',
+  'workout.instructions': 'How to do it',
+  'workout.tips': 'Tips',
+  'workout.sets_label': 'Sets',
+  'workout.reps_label': 'Reps',
+  'workout.rest_label': 'Rest',
+  'workout.met_label': 'MET',
+  'workout.exercise_detail': 'Exercise details',
 };
 
 extension WorkoutText on AppLocalizations {
@@ -85,4 +129,45 @@ extension WorkoutText on AppLocalizations {
   String get workoutSaveFailed =>
       _text('workout.session_save_failed', workoutId, workoutEn);
   String get noExercises => _text('workout.no_exercises', workoutId, workoutEn);
+  String get workoutFilterAll =>
+      _text('workout.filter_all', workoutId, workoutEn);
+  String get workoutCategoryGym =>
+      _text('workout.category_gym', workoutId, workoutEn);
+  String get workoutCategoryFitness =>
+      _text('workout.category_fitness', workoutId, workoutEn);
+  String get workoutCategoryHome =>
+      _text('workout.category_home', workoutId, workoutEn);
+  String get workoutCategoryCardio =>
+      _text('workout.category_cardio', workoutId, workoutEn);
+  String get workoutCategoryCore =>
+      _text('workout.category_core', workoutId, workoutEn);
+  String get workoutCategoryGeneral =>
+      _text('workout.category_general', workoutId, workoutEn);
+  String get workoutCategory =>
+      _text('workout.category', workoutId, workoutEn);
+  String get workoutFocus => _text('workout.focus', workoutId, workoutEn);
+  String get workoutDifficulty =>
+      _text('workout.difficulty', workoutId, workoutEn);
+  String get workoutDifficultyBeginner =>
+      _text('workout.difficulty_beginner', workoutId, workoutEn);
+  String get workoutDifficultyIntermediate =>
+      _text('workout.difficulty_intermediate', workoutId, workoutEn);
+  String get workoutDifficultyAdvanced =>
+      _text('workout.difficulty_advanced', workoutId, workoutEn);
+  String get workoutMuscles => _text('workout.muscles', workoutId, workoutEn);
+  String get workoutEquipment =>
+      _text('workout.equipment', workoutId, workoutEn);
+  String get workoutInstructions =>
+      _text('workout.instructions', workoutId, workoutEn);
+  String get workoutTips => _text('workout.tips', workoutId, workoutEn);
+  String get workoutSetsLabel =>
+      _text('workout.sets_label', workoutId, workoutEn);
+  String get workoutRepsLabel =>
+      _text('workout.reps_label', workoutId, workoutEn);
+  String get workoutRestLabel =>
+      _text('workout.rest_label', workoutId, workoutEn);
+  String get workoutMetLabel =>
+      _text('workout.met_label', workoutId, workoutEn);
+  String get workoutExerciseDetail =>
+      _text('workout.exercise_detail', workoutId, workoutEn);
 }

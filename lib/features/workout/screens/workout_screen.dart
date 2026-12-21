@@ -8,6 +8,7 @@ import 'package:mobile/common/widgets/metric_stat_card.dart';
 import 'package:mobile/common/widgets/workout_plan_card.dart';
 import 'package:mobile/data/repositories/workout_repository.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
+import 'package:mobile/features/workout/workout_labels.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
@@ -30,6 +31,7 @@ class _WorkoutScreenState extends State<WorkoutScreen>
   WorkoutOverview? _overview;
   bool _loading = true;
   bool _error = false;
+  String _category = 'all';
 
   @override
   void didChangeDependencies() {
@@ -137,11 +139,47 @@ class _WorkoutScreenState extends State<WorkoutScreen>
         ),
       ];
     }
+    final categories = [
+      'all',
+      ...{for (final plan in overview.plans) plan.category},
+    ];
+    final plans = _category == 'all'
+        ? overview.plans
+        : overview.plans
+              .where((plan) => plan.category == _category)
+              .toList(growable: false);
     return [
-      for (final plan in overview.plans) ...[
+      Material(
+        type: MaterialType.transparency,
+        child: SizedBox(
+          height: 42,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final category in categories)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(
+                      category == 'all'
+                          ? l10n.workoutFilterAll
+                          : workoutCategoryLabel(category, l10n),
+                    ),
+                    selected: _category == category,
+                    onSelected: (_) => setState(() => _category = category),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      for (final plan in plans) ...[
         WorkoutPlanCard(
           title: plan.title,
           subtitle: plan.description,
+          categoryLabel: workoutCategoryLabel(plan.category, l10n),
+          focusLabel: plan.focus,
           durationLabel: '${plan.durationMinutes} ${l10n.minutes}',
           exerciseLabel: '${plan.exercises.length} ${l10n.exercises}',
           isFeatured: plan.isFeatured,

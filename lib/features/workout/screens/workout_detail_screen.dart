@@ -4,7 +4,10 @@ import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/data/models/cached_result.dart';
 import 'package:mobile/features/workout/models/workout_models.dart';
+import 'package:mobile/features/workout/workout_labels.dart';
 import 'package:mobile/localization/app_localizations.dart';
+
+import 'exercise_detail_screen.dart';
 
 /// Workout checklist for one plan. Records the finished session through the
 /// workout repository (queued offline when the network is down).
@@ -129,6 +132,22 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              Chip(
+                avatar: const Icon(Icons.category_outlined, size: 16),
+                label: Text(workoutCategoryLabel(plan.category, l10n)),
+              ),
+              if (plan.focus.isNotEmpty)
+                Chip(
+                  avatar: const Icon(Icons.my_location_outlined, size: 16),
+                  label: Text(plan.focus),
+                ),
+            ],
+          ),
           const SizedBox(height: 22),
           LinearProgressIndicator(
             value: _completed.length / exercises.length,
@@ -143,9 +162,17 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
                 key: ValueKey(item.$1),
                 title: item.$2.name,
                 detail: item.$2.detail,
+                metadata: _exerciseMetadata(plan.exercises[item.$1], l10n),
                 complete: _completed.contains(item.$1),
                 completeLabel: l10n.completedExercise,
                 markLabel: l10n.markComplete,
+                onDetails: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ExerciseDetailScreen(
+                      exercise: plan.exercises[item.$1],
+                    ),
+                  ),
+                ),
                 onChanged: (value) {
                   setState(() {
                     if (value) {
@@ -174,6 +201,17 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
       ),
     );
   }
+
+  static String _exerciseMetadata(
+    ExerciseModel exercise,
+    AppLocalizations l10n,
+  ) {
+    return [
+      if (exercise.primaryMuscles.isNotEmpty) exercise.primaryMuscles,
+      if (exercise.equipment.isNotEmpty) exercise.equipment,
+      workoutDifficultyLabel(exercise.difficulty, l10n),
+    ].join(' · ');
+  }
 }
 
 class _ExerciseChecklistTile extends StatelessWidget {
@@ -181,27 +219,49 @@ class _ExerciseChecklistTile extends StatelessWidget {
     super.key,
     required this.title,
     required this.detail,
+    required this.metadata,
     required this.complete,
     required this.completeLabel,
     required this.markLabel,
     required this.onChanged,
+    required this.onDetails,
   });
 
   final String title;
   final String detail;
+  final String metadata;
   final bool complete;
   final String completeLabel;
   final String markLabel;
   final ValueChanged<bool> onChanged;
+  final VoidCallback onDetails;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Card(
       child: CheckboxListTile(
         value: complete,
         onChanged: (value) => onChanged(value ?? false),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text(complete ? completeLabel : '$detail • $markLabel'),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(complete ? completeLabel : '$detail • $markLabel'),
+            if (metadata.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                metadata,
+                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+        secondary: IconButton(
+          tooltip: AppLocalizations.of(context).workoutExerciseDetail,
+          icon: const Icon(Icons.info_outline),
+          onPressed: onDetails,
+        ),
         controlAffinity: ListTileControlAffinity.leading,
       ),
     );

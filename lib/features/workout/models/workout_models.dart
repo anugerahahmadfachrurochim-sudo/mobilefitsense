@@ -7,6 +7,12 @@ class ExerciseModel {
     required this.repetitions,
     this.durationSeconds,
     this.restSeconds = 60,
+    this.category = 'strength',
+    this.primaryMuscles = '',
+    this.equipment = '',
+    this.difficulty = 'beginner',
+    this.tips = '',
+    this.metValue,
   });
 
   final String id;
@@ -16,6 +22,12 @@ class ExerciseModel {
   final int repetitions;
   final int? durationSeconds;
   final int restSeconds;
+  final String category;
+  final String primaryMuscles;
+  final String equipment;
+  final String difficulty;
+  final String tips;
+  final double? metValue;
 
   factory ExerciseModel.fromJson(Map<String, dynamic> json) {
     return ExerciseModel(
@@ -26,6 +38,12 @@ class ExerciseModel {
       repetitions: (json['repetitions'] as num?)?.toInt() ?? 0,
       durationSeconds: (json['durationSeconds'] as num?)?.toInt(),
       restSeconds: (json['restSeconds'] as num?)?.toInt() ?? 60,
+      category: json['category'] as String? ?? 'strength',
+      primaryMuscles: json['primaryMuscles'] as String? ?? '',
+      equipment: json['equipment'] as String? ?? '',
+      difficulty: json['difficulty'] as String? ?? 'beginner',
+      tips: json['tips'] as String? ?? '',
+      metValue: (json['metValue'] as num?)?.toDouble(),
     );
   }
 
@@ -37,6 +55,12 @@ class ExerciseModel {
     'repetitions': repetitions,
     if (durationSeconds != null) 'durationSeconds': durationSeconds,
     'restSeconds': restSeconds,
+    'category': category,
+    'primaryMuscles': primaryMuscles,
+    'equipment': equipment,
+    'difficulty': difficulty,
+    'tips': tips,
+    if (metValue != null) 'metValue': metValue,
   };
 }
 
@@ -49,6 +73,8 @@ class WorkoutPlanModel {
     required this.exercises,
     this.level = 'beginner',
     this.isFeatured = false,
+    this.category = 'general',
+    this.focus = '',
   });
 
   final String id;
@@ -58,6 +84,8 @@ class WorkoutPlanModel {
   final List<ExerciseModel> exercises;
   final String level;
   final bool isFeatured;
+  final String category;
+  final String focus;
 
   factory WorkoutPlanModel.fromJson(Map<String, dynamic> json) {
     final exercises = json['exercises'];
@@ -74,6 +102,8 @@ class WorkoutPlanModel {
           : const [],
       level: json['level'] as String? ?? 'beginner',
       isFeatured: json['isFeatured'] as bool? ?? false,
+      category: json['category'] as String? ?? 'general',
+      focus: json['focus'] as String? ?? '',
     );
   }
 
@@ -85,6 +115,8 @@ class WorkoutPlanModel {
     'exercises': exercises.map((item) => item.toJson()).toList(),
     'level': level,
     'isFeatured': isFeatured,
+    'category': category,
+    'focus': focus,
   };
 }
 
