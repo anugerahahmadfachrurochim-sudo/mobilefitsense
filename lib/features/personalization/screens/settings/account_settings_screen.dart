@@ -20,6 +20,17 @@ class AccountSettingsScreen extends StatelessWidget {
   final User? user;
   final SettingsContentRepositoryBuilder? contentLoader;
 
+  /// The signed-in Google/Firebase account, even when the caller did not pass
+  /// it down to this screen.
+  User? get _account {
+    if (user != null) return user;
+    try {
+      return FirebaseAuth.instance.currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Lets a phone on the same network point at the PC's backend without a
   /// rebuild. The value is read again on the next launch.
   Future<void> _editServerAddress(BuildContext context) async {
@@ -104,7 +115,7 @@ class AccountSettingsScreen extends StatelessWidget {
                   icon: Icons.edit_outlined,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => EditProfileScreen(user: user),
+                      builder: (_) => EditProfileScreen(user: _account),
                     ),
                   ),
                 ),
@@ -125,7 +136,7 @@ class AccountSettingsScreen extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(user?.email ?? '—'),
+                            Text(_account?.email ?? '—'),
                             if (email.body != null) ...[
                               const SizedBox(height: 6),
                               Text(

@@ -356,7 +356,7 @@ class _HomeContentState extends State<_HomeContent>
           ),
           const SizedBox(height: 4),
           Text(
-            '${widget.name} 👋',
+            widget.name,
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1),
           ),
@@ -439,7 +439,7 @@ class _HomeLoadedContent extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '$name 👋',
+          name,
           style: Theme.of(context).textTheme.headlineMedium
               ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -1),
         ),
