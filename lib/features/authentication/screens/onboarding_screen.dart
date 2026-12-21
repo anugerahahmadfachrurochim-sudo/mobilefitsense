@@ -8,7 +8,6 @@ import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 import 'package:mobile/data/repositories/settings_content_repository.dart';
 import 'package:mobile/data/services/auth_service.dart';
-import 'package:mobile/data/services/device_settings_service.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/helpers/profile_route.dart';
@@ -86,17 +85,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _termsRecognizer.dispose();
     _privacyRecognizer.dispose();
     super.dispose();
-  }
-
-  /// Opens Android's add-account screen filtered to Google, so a new account
-  /// can be registered before signing in.
-  Future<void> _openAccountSettings() async {
-    final opened = await const DeviceSettingsService().addGoogleAccount();
-    if (!mounted || opened) return;
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.addGoogleAccountFailed)),
-    );
   }
 
   /// Slide-up sheet with the Google account already available on the device.
@@ -466,19 +454,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       borderRadius: BorderRadius.circular(18),
                                     ),
                                   ),
-                                ),
-                              ),
-                              TextButton.icon(
-                                onPressed: _isLoading
-                                    ? null
-                                    : _openAccountSettings,
-                                icon: const Icon(
-                                  Icons.person_add_alt_1_outlined,
-                                  size: 18,
-                                ),
-                                label: Text(l10n.addGoogleAccount),
-                                style: TextButton.styleFrom(
-                                  foregroundColor: Colors.white,
                                 ),
                               ),
                               const SizedBox(height: 14),

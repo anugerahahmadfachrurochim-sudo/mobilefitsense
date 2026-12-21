@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
 import '../../../../data/models/settings_content.dart';
+import '../../../../data/services/device_settings_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -15,6 +16,17 @@ class AccountSettingsScreen extends StatelessWidget {
 
   final User? user;
   final SettingsContentRepositoryBuilder? contentLoader;
+
+  /// Opens Android's add-account screen filtered to Google. The app cannot
+  /// register a Google account itself; the system owns that flow.
+  Future<void> _openAccountSettings(BuildContext context) async {
+    final opened = await const DeviceSettingsService().addGoogleAccount();
+    if (!context.mounted || opened) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.addGoogleAccountFailed)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +104,18 @@ class AccountSettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: AppSizes.small),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.person_add_alt_1_outlined),
+                    title: Text(
+                      AppLocalizations.of(context).addGoogleAccount,
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openAccountSettings(context),
                   ),
                 ),
                 const SizedBox(height: AppSizes.small),
