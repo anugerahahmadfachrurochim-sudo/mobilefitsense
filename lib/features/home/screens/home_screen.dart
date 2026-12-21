@@ -194,14 +194,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: Text(email.isEmpty ? l10n.signedInAs : email),
               ),
               const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: () => Navigator.pop(context, 'add'),
-                icon: Image.asset(
-                  'assets/icons/images/google/google.png',
-                  width: 20,
-                  height: 20,
-                ),
-                label: Text(l10n.addAnotherAccount),
+              ListTile(
+                onTap: () => Navigator.pop(context, 'add'),
+                leading: const Icon(Icons.person_add_alt_1_outlined),
+                title: Text(l10n.addAnotherAccount),
               ),
               TextButton.icon(
                 onPressed: () => Navigator.pop(context, 'profile'),
