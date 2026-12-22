@@ -377,44 +377,45 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                 ),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 46,
-                                child: FilledButton.icon(
-                                  onPressed: _isLoading
-                                      ? null
-                                      : _continueWithGoogle,
-                                  icon: _isLoading
-                                      ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
+                              Center(
+                                child: SizedBox(
+                                  height: 46,
+                                  child: FilledButton.icon(
+                                    onPressed: _isLoading
+                                        ? null
+                                        : _continueWithGoogle,
+                                    icon: _isLoading
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          )
+                                        : Image.asset(
+                                            'assets/icons/images/google/google.png',
+                                            width: 18,
+                                            height: 18,
                                           ),
-                                        )
-                                      : Image.asset(
-                                          'assets/icons/images/google/google.png',
-                                          width: 18,
-                                          height: 18,
-                                        ),
-                                  label: Text(
-                                    _isLoading
-                                        ? l10n.connecting
-                                        : l10n.continueWithGoogle,
-                                  ),
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: FitSenseTheme.orange,
-                                    foregroundColor: Colors.white,
-                                    minimumSize: const Size(48, 46),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 18,
+                                    label: Text(
+                                      _isLoading
+                                          ? l10n.connecting
+                                          : l10n.continueWithGoogle,
                                     ),
-                                    textStyle: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: FitSenseTheme.orange,
+                                      foregroundColor: Colors.white,
+                                      minimumSize: const Size(48, 46),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 22,
+                                      ),
+                                      textStyle: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
                                     ),
                                   ),
                                 ),
