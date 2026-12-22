@@ -16,4 +16,5 @@ export 'insights/insights.dart';
 export 'nutrition/nutrition.dart';
 export 'personalization/personalization.dart';
 export 'progress/progress.dart';
+export 'security/security.dart';
 export 'workout/workout.dart';

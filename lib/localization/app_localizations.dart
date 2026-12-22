@@ -23,6 +23,7 @@ part 'onboarding.dart';
 part 'profile.dart';
 part 'progress.dart';
 part 'safety.dart';
+part 'security.dart';
 part 'settings.dart';
 part 'states.dart';
 part 'activity_sync.dart';

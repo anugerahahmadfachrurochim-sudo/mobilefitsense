@@ -15,6 +15,7 @@ import '../data/repositories/nutrition_repository.dart';
 import '../data/repositories/notification_repository.dart';
 import '../data/repositories/personalization_repository.dart';
 import '../data/repositories/progress_repository.dart';
+import '../data/repositories/session_repository.dart';
 import '../data/repositories/repository_support.dart';
 import '../data/repositories/settings_content_repository.dart';
 import '../data/repositories/workout_repository.dart';
@@ -186,6 +187,9 @@ class AppBindings {
 
   NotificationRepository get notificationRepository =>
       NotificationRepository(apiClient: apiClient);
+
+  SessionRepository get sessionRepository =>
+      SessionRepository(apiClient: apiClient);
 
   BodyMetricsRepository get bodyMetricsRepository => BodyMetricsRepository(
     apiClient: apiClient,

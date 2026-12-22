@@ -13,6 +13,8 @@ import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/theme/theme_picker.dart';
 import '../edit_profile/edit_profile_screen.dart';
+import '../../../security/screens/private_device_screen.dart';
+import '../../../security/screens/secure_session_screen.dart';
 import 'privacy_security_screen.dart';
 import 'settings_content_widgets.dart';
 
@@ -254,14 +256,24 @@ class AccountSettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentCard(
-            item: security,
-            icon: Icons.lock_outline,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PrivacySecurityScreen(user: user),
-              ),
-            ),
-          ),
+                  item: security,
+                  icon: Icons.lock_outline,
+                  onPointTap: (index) {
+                    if (index == 0) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PrivateDeviceScreen(),
+                        ),
+                      );
+                    } else if (index == 1) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SecureSessionScreen(),
+                        ),
+                      );
+                    }
+                  },
+                ),
                 const SizedBox(height: AppSizes.large),
               ],
             ),

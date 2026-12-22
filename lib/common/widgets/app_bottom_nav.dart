@@ -50,7 +50,7 @@ class AppBottomNav extends StatelessWidget {
       // whole bottom strip instead of hugging its top edge.
       padding: EdgeInsets.fromLTRB(16, 0, 16, inset * 0.5),
       child: SizedBox(
-        height: 56,
+        height: 42,
         child: Row(
           children: [
             for (var index = 0; index < items.length; index++)

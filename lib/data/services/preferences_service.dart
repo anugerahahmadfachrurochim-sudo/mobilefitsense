@@ -8,6 +8,7 @@ class PreferencesService {
   static const themeModeKey = 'fitsense_theme_mode';
   static const localeKey = 'fitsense_locale';
   static const apiBaseUrlKey = 'fitsense_api_base_url';
+  static const deviceIdKey = 'fitsense_device_id';
   static const notificationWorkoutKey = 'fitsense_notify_workout';
   static const notificationHealthKey = 'fitsense_notify_health';
   static const notificationInsightsKey = 'fitsense_notify_insights';
@@ -49,6 +50,17 @@ class PreferencesService {
     final prefs = await SharedPreferences.getInstance();
     final value = prefs.getString(apiBaseUrlKey)?.trim();
     return value == null || value.isEmpty ? null : value;
+  }
+
+  /// Stable id for this installation, used to register its session.
+  Future<String> loadOrCreateDeviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    final existing = prefs.getString(deviceIdKey);
+    if (existing != null && existing.isNotEmpty) return existing;
+    final created =
+        'device_${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
+    await prefs.setString(deviceIdKey, created);
+    return created;
   }
 
   Future<void> saveApiBaseUrl(String? value) async {
