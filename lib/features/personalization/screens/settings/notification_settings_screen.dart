@@ -5,6 +5,8 @@ import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/preferences_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../notifications/screens/health_notification_screen.dart';
+import '../../../notifications/screens/notification_controls_screen.dart';
 import 'settings_content_widgets.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
@@ -122,7 +124,24 @@ class _NotificationSettingsScreenState
             padding: AppSizes.pagePadding,
             child: Column(
               children: [
-                SettingsContentHero(item: hero),
+                SettingsContentHero(
+                  item: hero,
+                  onPointTap: (index) {
+                    if (index == 0) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NotificationControlsScreen(),
+                        ),
+                      );
+                    } else if (index == 1) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HealthNotificationScreen(),
+                        ),
+                      );
+                    }
+                  },
+                ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentSwitch(
                   item: master,

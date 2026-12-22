@@ -69,6 +69,17 @@ const Map<String, String> settingsId = {
   'settings.server_address': 'Alamat server',
   'settings.server_address_saved':
       'Tersimpan. Mulai ulang aplikasi untuk menerapkan.',
+  'settings.notification_controls': 'Kontrol notifikasi',
+  'settings.notification_controls_body':
+      'Switch di halaman ini disimpan lokal di perangkat. Notifikasi dari server tetap mengikuti pengaturan sistem dan push.',
+  'settings.notification_unread_count': '{count} notifikasi belum dibaca',
+  'settings.notification_mark_all': 'Tandai semua',
+  'settings.notification_open_inbox': 'Kotak masuk',
+  'settings.notification_recent': 'Notifikasi terbaru',
+  'settings.notification_health_title': 'Notifikasi kesehatan',
+  'settings.notification_health_body':
+      'Peringatan kesehatan hanya membantu mengingatkan peninjauan data; bukan diagnosis dan bukan pengganti layanan medis.',
+  'settings.notification_no_alerts': 'Belum ada peringatan kesehatan.',
 };
 
 const Map<String, String> settingsEn = {
@@ -140,6 +151,17 @@ const Map<String, String> settingsEn = {
   'settings.notifications_deleted': 'Notification deleted.',
   'settings.server_address': 'Server address',
   'settings.server_address_saved': 'Saved. Restart the app to apply.',
+  'settings.notification_controls': 'Notification controls',
+  'settings.notification_controls_body':
+      'The switches on this page are stored locally on the device. Server notifications still follow the system and push settings.',
+  'settings.notification_unread_count': '{count} unread notifications',
+  'settings.notification_mark_all': 'Mark all',
+  'settings.notification_open_inbox': 'Inbox',
+  'settings.notification_recent': 'Recent notifications',
+  'settings.notification_health_title': 'Health notifications',
+  'settings.notification_health_body':
+      'Health alerts only help you remember to review your data; they are not a diagnosis and not a replacement for medical care.',
+  'settings.notification_no_alerts': 'No health alerts yet.',
 };
 
 extension SettingsText on AppLocalizations {
@@ -258,4 +280,24 @@ extension SettingsText on AppLocalizations {
       _text('settings.server_address', settingsId, settingsEn);
   String get serverAddressSaved =>
       _text('settings.server_address_saved', settingsId, settingsEn);
+  String get notificationControls =>
+      _text('settings.notification_controls', settingsId, settingsEn);
+  String get notificationControlsBody =>
+      _text('settings.notification_controls_body', settingsId, settingsEn);
+  String notificationUnreadCount(int count) => _format(
+    _text('settings.notification_unread_count', settingsId, settingsEn),
+    {'count': '$count'},
+  );
+  String get notificationMarkAll =>
+      _text('settings.notification_mark_all', settingsId, settingsEn);
+  String get notificationOpenInbox =>
+      _text('settings.notification_open_inbox', settingsId, settingsEn);
+  String get notificationRecent =>
+      _text('settings.notification_recent', settingsId, settingsEn);
+  String get notificationHealthTitle =>
+      _text('settings.notification_health_title', settingsId, settingsEn);
+  String get notificationHealthBody =>
+      _text('settings.notification_health_body', settingsId, settingsEn);
+  String get notificationNoAlerts =>
+      _text('settings.notification_no_alerts', settingsId, settingsEn);
 }
