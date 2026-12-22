@@ -377,10 +377,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     ),
                                   ),
                                 ),
-                              Center(
-                                child: SizedBox(
-                                  height: 45,
-                                  child: FilledButton.icon(
+                              SizedBox(
+                                width: double.infinity,
+                                height: 45,
+                                child: FilledButton.icon(
                                     onPressed: _isLoading
                                         ? null
                                         : _continueWithGoogle,
@@ -418,7 +418,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       ),
                                     ),
                                   ),
-                                ),
                               ),
                               const SizedBox(height: 14),
                               Center(
