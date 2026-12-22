@@ -215,10 +215,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
-              Text(
-                item?.body ?? fallbackBody,
-                style: const TextStyle(height: 1.45),
-              ),
+              for (final paragraph in (item?.body ?? fallbackBody)
+                  .split('\n')
+                  .map((value) => value.trim())
+                  .where((value) => value.isNotEmpty))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    paragraph,
+                    textAlign: TextAlign.justify,
+                    style: const TextStyle(height: 1.5),
+                  ),
+                ),
               for (final (index, point)
                   in (item?.points ?? const []).indexed) ...[
                 const SizedBox(height: 14),
@@ -241,7 +249,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                          if (point.body.isNotEmpty) Text(point.body),
+                          if (point.body.isNotEmpty)
+                            Text(
+                              point.body,
+                              textAlign: TextAlign.justify,
+                              style: const TextStyle(height: 1.45),
+                            ),
                         ],
                       ),
                     ),
