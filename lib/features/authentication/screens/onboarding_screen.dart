@@ -379,7 +379,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               Center(
                                 child: SizedBox(
-                                  height: 46,
+                                  height: 50,
                                   child: FilledButton.icon(
                                     onPressed: _isLoading
                                         ? null
@@ -394,8 +394,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           )
                                         : Image.asset(
                                             'assets/icons/images/google/google.png',
-                                            width: 18,
-                                            height: 18,
+                                            width: 20,
+                                            height: 20,
                                           ),
                                     label: Text(
                                       _isLoading
@@ -405,12 +405,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     style: FilledButton.styleFrom(
                                       backgroundColor: FitSenseTheme.orange,
                                       foregroundColor: Colors.white,
-                                      minimumSize: const Size(48, 46),
+                                      minimumSize: const Size(48, 50),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 22,
+                                        horizontal: 32,
                                       ),
                                       textStyle: const TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                       ),
                                       shape: RoundedRectangleBorder(
