@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/localization/app_localizations.dart';
@@ -8,6 +9,7 @@ import 'package:mobile/utils/locale/reload_on_locale.dart';
 import '../controllers/notification_controls_controller.dart';
 import '../models/app_notification.dart';
 import '../models/notification_feed.dart';
+import 'notification_detail_screen.dart';
 import 'notifications_screen.dart';
 
 /// What the notification switches control, plus the live server inbox.
@@ -42,6 +44,21 @@ class _NotificationControlsScreenState extends State<NotificationControlsScreen>
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _openDetail(AppNotification item) async {
+    final repository =
+        AppBindingsScope.maybeOf(context)?.notificationRepository;
+    if (repository == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => NotificationDetailScreen(
+          notification: item,
+          repository: repository,
+        ),
+      ),
+    );
+    if (mounted) await _controller.load();
   }
 
   @override
@@ -144,6 +161,7 @@ class _NotificationControlsScreenState extends State<NotificationControlsScreen>
                 for (final AppNotification item in feed.items.take(5)) ...[
                   Card(
                     child: ListTile(
+                      onTap: () => _openDetail(item),
                       leading: const Icon(Icons.notifications_none_outlined),
                       title: Text(item.title),
                       subtitle: Text(
@@ -151,9 +169,16 @@ class _NotificationControlsScreenState extends State<NotificationControlsScreen>
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      trailing: item.isRead
-                          ? const Icon(Icons.mark_email_read_outlined)
-                          : const Icon(Icons.circle, size: 10),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          item.isRead
+                              ? const Icon(Icons.mark_email_read_outlined)
+                              : const Icon(Icons.circle, size: 10),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
