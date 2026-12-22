@@ -89,18 +89,37 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
               ],
             );
           }
-          return _AssessmentView(assessment: assessment, header: metadata);
+          return _AssessmentView(
+            assessment: assessment,
+            header: metadata,
+            modelRecommendations: _modelRecommendations(screening),
+          );
         },
       ),
     );
   }
 }
 
+/// Recommendations produced by the model registry (already localized).
+List<String> _modelRecommendations(HealthScreeningResult screening) {
+  final raw = screening.intelligence.models['recommendations'];
+  if (raw is! List) return const [];
+  return [
+    for (final entry in raw)
+      if (entry is Map && entry['text'] is String) entry['text'] as String,
+  ];
+}
+
 class _AssessmentView extends StatelessWidget {
-  const _AssessmentView({required this.assessment, this.header});
+  const _AssessmentView({
+    required this.assessment,
+    this.header,
+    this.modelRecommendations = const [],
+  });
 
   final HealthAssessment assessment;
   final Widget? header;
+  final List<String> modelRecommendations;
 
   @override
   Widget build(BuildContext context) {
@@ -254,18 +273,28 @@ class _AssessmentView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final item in assessment.recommendations)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.check_circle_outline, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(item)),
-                      ],
+                if ({...assessment.recommendations, ...modelRecommendations}
+                    .isEmpty)
+                  Text(
+                    l10n.mlNoRecommendations,
+                    style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                  )
+                else
+                  for (final item in {
+                    ...assessment.recommendations,
+                    ...modelRecommendations,
+                  })
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.check_circle_outline, size: 18),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(item)),
+                        ],
+                      ),
                     ),
-                  ),
               ],
             ),
           ),
