@@ -5,7 +5,8 @@ String workoutCategoryLabel(String category, AppLocalizations l10n) =>
     switch (category) {
       'gym' => l10n.gymTitle,
       'fitness' => l10n.fitnessTitle,
-      'workout' || 'home' => l10n.workoutCategoryHome,
+      'workout' => l10n.workoutCategoryWorkout,
+      'home' => l10n.workoutCategoryHome,
       'cardio' => l10n.workoutCategoryCardio,
       'core' => l10n.workoutCategoryCore,
       _ => l10n.workoutCategoryGeneral,

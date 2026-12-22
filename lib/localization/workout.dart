@@ -25,6 +25,7 @@ const Map<String, String> workoutId = {
   'workout.no_exercises': 'Belum ada gerakan untuk rencana ini.',
   'workout.filter_all': 'Semua',
   'workout.category_home': 'Rumahan',
+  'workout.category_workout': 'Latihan Fisik',
   'workout.category_cardio': 'Kardio',
   'workout.category_core': 'Inti tubuh',
   'workout.category_general': 'Umum',
@@ -80,6 +81,7 @@ const Map<String, String> workoutEn = {
   'workout.no_exercises': 'No exercises in this plan yet.',
   'workout.filter_all': 'All',
   'workout.category_home': 'Home',
+  'workout.category_workout': 'Workout',
   'workout.category_cardio': 'Cardio',
   'workout.category_core': 'Core',
   'workout.category_general': 'General',
@@ -153,6 +155,8 @@ extension WorkoutText on AppLocalizations {
       _text('workout.filter_all', workoutId, workoutEn);
   String get workoutCategoryHome =>
       _text('workout.category_home', workoutId, workoutEn);
+  String get workoutCategoryWorkout =>
+      _text('workout.category_workout', workoutId, workoutEn);
   String get workoutCategoryCardio =>
       _text('workout.category_cardio', workoutId, workoutEn);
   String get workoutCategoryCore =>
