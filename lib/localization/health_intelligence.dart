@@ -72,7 +72,7 @@ const Map<String, String> healthIntelligenceId = {
       'Data sudah lama dan mungkin tidak mewakili kondisi saat ini.',
   'health_intelligence.fitness': 'Fitness',
   'health_intelligence.gym': 'Gym',
-  'health_intelligence.home_workout': 'Workout di rumah',
+  'health_intelligence.home_workout': 'Latihan Fisik di rumah',
   'health_intelligence.status_ok': 'Berhasil dianalisis',
   'health_intelligence.status_insufficient': 'Data belum cukup',
   'health_intelligence.status_stale': 'Data lama',

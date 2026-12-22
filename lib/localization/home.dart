@@ -20,7 +20,7 @@ const Map<String, String> homeId = {
   'home.kcal_burned': 'kalori terbakar',
   'home.bpm_average': 'rata-rata bpm',
   'home.active_minutes': 'menit aktif',
-  'home.workouts': 'latihan',
+  'home.workouts': 'latihan fisik',
   'home.first_insight': 'Insight pertamamu',
   'home.complete_workout':
       'Selesaikan latihan untuk membuka rekomendasi personal.',

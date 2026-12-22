@@ -8,7 +8,7 @@ const Map<String, String> goalsId = {
   'goals.daily_calorie_target': 'Target kalori harian',
   'goals.daily_active_minutes': 'Menit aktif harian',
   'goals.daily_step_target': 'Target langkah harian',
-  'goals.weekly_workout_target': 'Target workout mingguan',
+  'goals.weekly_workout_target': 'Target latihan fisik mingguan',
   'goals.target_weight_label': 'Berat target (kg)',
   'goals.save_goals': 'Simpan target',
   'goals.saved': 'Target berhasil disimpan.',

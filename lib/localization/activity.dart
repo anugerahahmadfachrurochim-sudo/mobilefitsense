@@ -17,7 +17,7 @@ const Map<String, String> activityId = {
   'activity.outdoor_running': 'Lari luar ruang',
   'activity.fitness': 'Fitness',
   'activity.gym': 'Gym',
-  'activity.home_workout': 'Latihan',
+  'activity.home_workout': 'Latihan Fisik',
   'activity.duration_invalid': 'Durasi harus 1–1440 menit.',
   'activity.calories_invalid': 'Masukkan jumlah kalori yang valid.',
   'activity.start_sport': 'Mulai olahraga',

@@ -6,9 +6,9 @@ const Map<String, String> navigationId = {
   'navigation.profile': 'Profil',
   'navigation.menu': 'Menu',
   'navigation.health_menu': 'Kesehatan',
-  'navigation.training_menu': 'Latihan',
+  'navigation.training_menu': 'Latihan Fisik',
   'navigation.account_menu': 'Akun',
-  'navigation.your_workouts': 'Latihanmu',
+  'navigation.your_workouts': 'Latihan Fisikmu',
   'navigation.plans_sessions':
       'Rencana dan sesi latihan akan tersedia di sini.',
   'navigation.your_progress': 'Progresmu',
