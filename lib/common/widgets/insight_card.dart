@@ -40,7 +40,7 @@ class InsightCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -57,10 +57,10 @@ class InsightCard extends StatelessWidget {
                   Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               Text(summary, style: const TextStyle(height: 1.45)),
               if (evidence != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 Text(
                   evidence!,
                   style: TextStyle(
@@ -70,11 +70,17 @@ class InsightCard extends StatelessWidget {
                 ),
               ],
               if (actionLabel != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     onPressed: onAction,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 36),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      visualDensity: VisualDensity.compact,
+                    ),
                     child: Text(actionLabel!),
                   ),
                 ),

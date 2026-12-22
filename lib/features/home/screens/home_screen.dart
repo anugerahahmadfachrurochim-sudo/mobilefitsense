@@ -842,9 +842,9 @@ class _HomeLoadedContent extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
             ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               leading: Icon(Icons.favorite_border, color: scheme.error),

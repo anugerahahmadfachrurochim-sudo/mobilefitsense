@@ -24,7 +24,7 @@ class MetricStatCard extends StatelessWidget {
     final iconColor = accent ?? colors.primary;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -35,7 +35,7 @@ class MetricStatCard extends StatelessWidget {
                   iconWidget ??
                   Icon(icon ?? Icons.insights, size: 19, color: iconColor),
             ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 8),
             Text(
               value,
               maxLines: 1,
