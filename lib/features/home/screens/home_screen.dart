@@ -701,10 +701,10 @@ class _HomeLoadedContent extends StatelessWidget {
                   icon: Icons.local_fire_department_outlined,
                   value: home.caloriesBurned.toStringAsFixed(0),
                   label: l10n.kcalBurned,
-                  tint: Color(0xFFFFE8D2),
+                  tint: const Color(0xFFFFE8D2),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: MetricStatCard(
                   icon: Icons.favorite_border,
@@ -712,12 +712,12 @@ class _HomeLoadedContent extends StatelessWidget {
                       ? '--'
                       : '${home.averageHeartRate}',
                   label: l10n.bpmAverage,
-                  tint: Color(0xFFFFE0E7),
+                  tint: const Color(0xFFFFE0E7),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(
@@ -725,16 +725,16 @@ class _HomeLoadedContent extends StatelessWidget {
                   icon: Icons.directions_run_outlined,
                   value: '${home.activeMinutes}',
                   label: l10n.activeMinutes,
-                  tint: Color(0xFFE2F4FF),
+                  tint: const Color(0xFFE2F4FF),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 6),
               Expanded(
                 child: MetricStatCard(
                   icon: Icons.flag_outlined,
                   value: '${home.completedWorkouts}',
                   label: l10n.workouts,
-                  tint: Color(0xFFE9FBC4),
+                  tint: const Color(0xFFE9FBC4),
                 ),
               ),
             ],
