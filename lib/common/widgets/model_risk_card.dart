@@ -26,11 +26,10 @@ class ModelRiskCard extends StatelessWidget {
       rows.add(
         ListTile(
           dense: true,
-          title: Text(label),
-          trailing: Text(
-            display,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
+          title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          // Long interpretations live in the subtitle: a trailing widget
+          // would squeeze the title to a single character per line.
+          subtitle: Text(display),
         ),
       );
     }

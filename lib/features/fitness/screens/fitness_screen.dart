@@ -233,7 +233,11 @@ class _BodyProfileCard extends StatelessWidget {
                     children: [
                       if (profile.bmi != null)
                         Text(
-                          '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
+                          [
+                            '${l10n.bmiLabel}: ${profile.bmi!.toStringAsFixed(1)}',
+                            if (profile.bmiCategory != null)
+                              bmiCategoryLabel(profile.bmiCategory, l10n),
+                          ].join(' · '),
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       if (profile.idealMinKg != null &&
@@ -283,6 +287,20 @@ class _BodyProfileCard extends StatelessWidget {
                       label: Text(
                         '${profile.proteinTargetG} g '
                         '${l10n.workoutProteinShort}',
+                      ),
+                    ),
+                  if (profile.maxHeartRate != null)
+                    Chip(
+                      avatar: const Icon(Icons.favorite_outline, size: 16),
+                      label: Text(
+                        '${l10n.workoutMaxHeartRate}: ${profile.maxHeartRate}',
+                      ),
+                    ),
+                  if (profile.waterTargetMl != null)
+                    Chip(
+                      avatar: const Icon(Icons.water_drop_outlined, size: 16),
+                      label: Text(
+                        '${l10n.workoutWaterTarget}: ${profile.waterTargetMl} ml',
                       ),
                     ),
                 ],

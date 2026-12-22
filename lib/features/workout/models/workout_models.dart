@@ -219,19 +219,27 @@ class BodyProfileModel {
     this.heightCm,
     this.weightKg,
     this.bmi,
+    this.bmiCategory,
     this.idealMinKg,
     this.idealMaxKg,
     this.goal,
+    this.bmr,
     this.maintenanceCalories,
     this.recommendedCalories,
     this.proteinTargetG,
+    this.maxHeartRate,
+    this.waterTargetMl,
   });
 
   final double? heightCm;
   final double? weightKg;
   final double? bmi;
+  final String? bmiCategory;
   final double? idealMinKg;
   final double? idealMaxKg;
+  final int? bmr;
+  final int? maxHeartRate;
+  final int? waterTargetMl;
 
   /// Automatic goal id derived from BMI: `lose_weight`, `gain_weight`, or
   /// `build_muscle`.
@@ -245,12 +253,16 @@ class BodyProfileModel {
       heightCm: (json['heightCm'] as num?)?.toDouble(),
       weightKg: (json['weightKg'] as num?)?.toDouble(),
       bmi: (json['bmi'] as num?)?.toDouble(),
+      bmiCategory: json['bmiCategory'] as String?,
       idealMinKg: (json['idealMinKg'] as num?)?.toDouble(),
       idealMaxKg: (json['idealMaxKg'] as num?)?.toDouble(),
       goal: json['goal'] as String?,
+      bmr: (json['bmr'] as num?)?.toInt(),
       maintenanceCalories: (json['maintenanceCalories'] as num?)?.toInt(),
       recommendedCalories: (json['recommendedCalories'] as num?)?.toInt(),
       proteinTargetG: (json['proteinTargetG'] as num?)?.toInt(),
+      maxHeartRate: (json['maxHeartRate'] as num?)?.toInt(),
+      waterTargetMl: (json['waterTargetMl'] as num?)?.toInt(),
     );
   }
 }

@@ -19,6 +19,16 @@ String workoutGoalLabel(String? goal, AppLocalizations l10n) => switch (goal) {
   _ => l10n.workoutGoalUnknown,
 };
 
+/// Localized label for a backend BMI category id.
+String bmiCategoryLabel(String? category, AppLocalizations l10n) =>
+    switch (category) {
+      'underweight' => l10n.riskLow,
+      'ideal' => l10n.statusGood,
+      'overweight' => l10n.statusAttention,
+      'obese' => l10n.statusWarning,
+      _ => '',
+    };
+
 /// Localized label for a backend difficulty id.
 String workoutDifficultyLabel(String difficulty, AppLocalizations l10n) =>
     switch (difficulty) {

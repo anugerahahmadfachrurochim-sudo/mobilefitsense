@@ -53,6 +53,8 @@ const Map<String, String> workoutId = {
   'workout.goal_build_muscle': 'Bangun otot',
   'workout.goal_unknown': 'Tujuan belum diketahui',
   'workout.protein_short': 'protein',
+  'workout.max_heart_rate': 'Detak maks',
+  'workout.water_target': 'Target air',
 };
 
 const Map<String, String> workoutEn = {
@@ -106,6 +108,8 @@ const Map<String, String> workoutEn = {
   'workout.goal_build_muscle': 'Build muscle',
   'workout.goal_unknown': 'Goal unknown',
   'workout.protein_short': 'protein',
+  'workout.max_heart_rate': 'Max heart rate',
+  'workout.water_target': 'Water target',
 };
 
 extension WorkoutText on AppLocalizations {
@@ -202,4 +206,8 @@ extension WorkoutText on AppLocalizations {
       _text('workout.goal_unknown', workoutId, workoutEn);
   String get workoutProteinShort =>
       _text('workout.protein_short', workoutId, workoutEn);
+  String get workoutMaxHeartRate =>
+      _text('workout.max_heart_rate', workoutId, workoutEn);
+  String get workoutWaterTarget =>
+      _text('workout.water_target', workoutId, workoutEn);
 }
