@@ -379,7 +379,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               Center(
                                 child: SizedBox(
-                                  height: 50,
+                                  height: 45,
                                   child: FilledButton.icon(
                                     onPressed: _isLoading
                                         ? null
@@ -405,7 +405,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     style: FilledButton.styleFrom(
                                       backgroundColor: FitSenseTheme.orange,
                                       foregroundColor: Colors.white,
-                                      minimumSize: const Size(48, 50),
+                                      minimumSize: const Size(48, 45),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 32,
                                       ),
