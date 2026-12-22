@@ -379,7 +379,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 ),
                               SizedBox(
                                 width: double.infinity,
-                                height: 56,
+                                height: 46,
                                 child: FilledButton.icon(
                                   onPressed: _isLoading
                                       ? null
@@ -394,8 +394,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         )
                                       : Image.asset(
                                           'assets/icons/images/google/google.png',
-                                          width: 22,
-                                          height: 22,
+                                          width: 18,
+                                          height: 18,
                                         ),
                                   label: Text(
                                     _isLoading
@@ -405,8 +405,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   style: FilledButton.styleFrom(
                                     backgroundColor: FitSenseTheme.orange,
                                     foregroundColor: Colors.white,
+                                    minimumSize: const Size(48, 46),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                    ),
+                                    textStyle: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(18),
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
                                   ),
                                 ),
