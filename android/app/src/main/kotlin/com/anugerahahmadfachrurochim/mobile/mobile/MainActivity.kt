@@ -33,6 +33,29 @@ class MainActivity : FlutterFragmentActivity() {
                             }
                         }
                     }
+                    "openNotificationSettings" -> {
+                        try {
+                            startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                            result.success(true)
+                        } catch (error: Exception) {
+                            result.error("notification_settings_failed", error.message, null)
+                        }
+                    }
+                    "openBatteryOptimization" -> {
+                        try {
+                            startActivity(
+                                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                            result.success(true)
+                        } catch (error: Exception) {
+                            result.error("battery_settings_failed", error.message, null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

@@ -5,8 +5,14 @@ import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/preferences_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../notifications/screens/battery_optimization_screen.dart';
+import '../../../notifications/screens/connection_status_screen.dart';
+import '../../../notifications/screens/emergency_guidance_screen.dart';
 import '../../../notifications/screens/health_notification_screen.dart';
 import '../../../notifications/screens/notification_controls_screen.dart';
+import '../../../notifications/screens/notification_permission_screen.dart';
+import '../../../notifications/screens/quiet_hours_screen.dart';
+import '../../../security/screens/secure_session_screen.dart';
 import 'settings_content_widgets.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
@@ -78,6 +84,10 @@ class _NotificationSettingsScreenState
     } catch (_) {
       // The preference is local convenience data; do not block the screen.
     }
+  }
+
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 
   @override
@@ -211,16 +221,32 @@ class _NotificationSettingsScreenState
                 SettingsContentCard(
                   item: delivery,
                   icon: Icons.settings_suggest_outlined,
+                  onPointTap: (index) => _open(
+                    context,
+                    switch (index) {
+                      0 => const NotificationPermissionScreen(),
+                      1 => const BatteryOptimizationScreen(),
+                      _ => const ConnectionStatusScreen(),
+                    },
+                  ),
                 ),
                 const SizedBox(height: AppSizes.small),
                 SettingsContentCard(
                   item: quietHours,
                   icon: Icons.bedtime_outlined,
+                  onPointTap: (index) => _open(
+                    context,
+                    index == 0
+                        ? const QuietHoursScreen()
+                        : const EmergencyGuidanceScreen(),
+                  ),
                 ),
                 const SizedBox(height: AppSizes.small),
                 SettingsContentCard(
                   item: storage,
                   icon: Icons.phone_android_outlined,
+                  onPointTap: (_) =>
+                      _open(context, const SecureSessionScreen()),
                 ),
                 const SizedBox(height: AppSizes.small),
                 AppCard(

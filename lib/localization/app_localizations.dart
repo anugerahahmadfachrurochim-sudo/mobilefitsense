@@ -18,6 +18,7 @@ part 'history.dart';
 part 'home.dart';
 part 'insights.dart';
 part 'navigation.dart';
+part 'notifications.dart';
 part 'nutrition.dart';
 part 'onboarding.dart';
 part 'profile.dart';

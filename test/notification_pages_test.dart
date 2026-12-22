@@ -3,9 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/notifications/models/app_notification.dart';
 import 'package:mobile/features/notifications/models/notification_feed.dart';
+import 'package:mobile/features/notifications/screens/connection_status_screen.dart';
+import 'package:mobile/features/notifications/screens/emergency_guidance_screen.dart';
 import 'package:mobile/features/notifications/screens/health_notification_screen.dart';
 import 'package:mobile/features/notifications/screens/notification_controls_screen.dart';
+import 'package:mobile/features/notifications/screens/quiet_hours_screen.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   Widget app(Widget child) => MaterialApp(
@@ -74,5 +78,33 @@ void main() {
     expect(find.text('Detak jantung tinggi'), findsOneWidget);
     expect(find.text('102 bpm'), findsOneWidget);
     expect(find.text('Bukan diagnosis.'), findsOneWidget);
+  });
+
+  testWidgets('connection page reports the backend state', (tester) async {
+    await tester.pumpWidget(app(const ConnectionStatusScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Koneksi'), findsOneWidget);
+    expect(find.text('Backend tidak terjangkau.'), findsOneWidget);
+    expect(find.text('Periksa lagi'), findsOneWidget);
+  });
+
+  testWidgets('quiet hours page shows both ends', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(app(const QuietHoursScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jam tenang'), findsOneWidget);
+    expect(find.text('Mulai'), findsOneWidget);
+    expect(find.text('Selesai'), findsOneWidget);
+    expect(find.text('22:00'), findsOneWidget);
+    expect(find.text('07:00'), findsOneWidget);
+  });
+
+  testWidgets('emergency page shows the emergency numbers', (tester) async {
+    await tester.pumpWidget(app(const EmergencyGuidanceScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Darurat: 112 · Ambulans: 119'), findsOneWidget);
   });
 }

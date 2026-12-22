@@ -10,9 +10,18 @@ class DeviceSettingsService {
   static const _channel = MethodChannel('fitsense/device_settings');
 
   /// Returns true when the account settings screen was opened.
-  Future<bool> addGoogleAccount() async {
+  Future<bool> addGoogleAccount() => _invoke('addGoogleAccount');
+
+  /// Opens this app's notification settings.
+  Future<bool> openNotificationSettings() =>
+      _invoke('openNotificationSettings');
+
+  /// Opens the system battery-optimization list.
+  Future<bool> openBatteryOptimization() => _invoke('openBatteryOptimization');
+
+  Future<bool> _invoke(String method) async {
     try {
-      final opened = await _channel.invokeMethod<bool>('addGoogleAccount');
+      final opened = await _channel.invokeMethod<bool>(method);
       return opened ?? false;
     } on PlatformException {
       return false;

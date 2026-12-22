@@ -1,0 +1,113 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:mobile/data/services/preferences_service.dart';
+import 'package:mobile/localization/app_localizations.dart';
+
+/// Quiet-hours window stored on this device.
+class QuietHoursScreen extends StatefulWidget {
+  const QuietHoursScreen({super.key, this.preferences});
+
+  final PreferencesService? preferences;
+
+  @override
+  State<QuietHoursScreen> createState() => _QuietHoursScreenState();
+}
+
+class _QuietHoursScreenState extends State<QuietHoursScreen> {
+  late final PreferencesService _preferences =
+      widget.preferences ?? PreferencesService();
+  TimeOfDay _start = const TimeOfDay(hour: 22, minute: 0);
+  TimeOfDay _end = const TimeOfDay(hour: 7, minute: 0);
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final saved = await _preferences.loadQuietHours();
+    if (!mounted) return;
+    setState(() {
+      if (saved != null) {
+        _start = TimeOfDay(hour: saved.$1 ~/ 60, minute: saved.$1 % 60);
+        _end = TimeOfDay(hour: saved.$2 ~/ 60, minute: saved.$2 % 60);
+      }
+      _loaded = true;
+    });
+  }
+
+  Future<void> _pick({required bool start}) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: start ? _start : _end,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      if (start) {
+        _start = picked;
+      } else {
+        _end = picked;
+      }
+    });
+    await _preferences.saveQuietHours(
+      _start.hour * 60 + _start.minute,
+      _end.hour * 60 + _end.minute,
+    );
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.notifQuietSaved)));
+  }
+
+  String _label(TimeOfDay time) =>
+      '${time.hour.toString().padLeft(2, '0')}:'
+      '${time.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.notifQuietTitle)),
+      body: !_loaded
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+              children: [
+                Text(
+                  l10n.notifQuietBody,
+                  style: const TextStyle(height: 1.5),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.bedtime_outlined),
+                        title: Text(l10n.notifQuietStart),
+                        trailing: Text(
+                          _label(_start),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        onTap: () => _pick(start: true),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.wb_sunny_outlined),
+                        title: Text(l10n.notifQuietEnd),
+                        trailing: Text(
+                          _label(_end),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        onTap: () => _pick(start: false),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+    );
+  }
+}

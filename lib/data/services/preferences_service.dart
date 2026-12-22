@@ -9,6 +9,8 @@ class PreferencesService {
   static const localeKey = 'fitsense_locale';
   static const apiBaseUrlKey = 'fitsense_api_base_url';
   static const deviceIdKey = 'fitsense_device_id';
+  static const quietHoursStartKey = 'fitsense_quiet_start';
+  static const quietHoursEndKey = 'fitsense_quiet_end';
   static const notificationWorkoutKey = 'fitsense_notify_workout';
   static const notificationHealthKey = 'fitsense_notify_health';
   static const notificationInsightsKey = 'fitsense_notify_insights';
@@ -50,6 +52,21 @@ class PreferencesService {
     final prefs = await SharedPreferences.getInstance();
     final value = prefs.getString(apiBaseUrlKey)?.trim();
     return value == null || value.isEmpty ? null : value;
+  }
+
+  /// Quiet-hours window in minutes since midnight, or null when unset.
+  Future<(int, int)?> loadQuietHours() async {
+    final prefs = await SharedPreferences.getInstance();
+    final start = prefs.getInt(quietHoursStartKey);
+    final end = prefs.getInt(quietHoursEndKey);
+    if (start == null || end == null) return null;
+    return (start, end);
+  }
+
+  Future<void> saveQuietHours(int startMinutes, int endMinutes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(quietHoursStartKey, startMinutes);
+    await prefs.setInt(quietHoursEndKey, endMinutes);
   }
 
   /// Stable id for this installation, used to register its session.
