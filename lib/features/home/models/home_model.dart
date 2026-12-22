@@ -8,6 +8,15 @@ class HomeModel {
     required this.averageHeartRate,
     required this.consistencyPercent,
     required this.insights,
+    this.streakDays = 0,
+    this.caloriesConsumed = 0,
+    this.calorieTarget = 2000,
+    this.activeMinuteTarget = 30,
+    this.weeklyWorkoutTarget = 3,
+    this.weightKg,
+    this.heightCm,
+    this.lastWorkoutTitle,
+    this.lastWorkoutAt,
   });
 
   final DateTime date;
@@ -18,6 +27,24 @@ class HomeModel {
   final int averageHeartRate;
   final int consistencyPercent;
   final List<InsightModel> insights;
+  final int streakDays;
+  final double caloriesConsumed;
+  final int calorieTarget;
+  final int activeMinuteTarget;
+  final int weeklyWorkoutTarget;
+  final double? weightKg;
+  final double? heightCm;
+  final String? lastWorkoutTitle;
+  final DateTime? lastWorkoutAt;
+
+  /// BMI from the latest weight and profile height, or null.
+  double? get bmi {
+    final weight = weightKg;
+    final height = heightCm;
+    if (weight == null || height == null || height <= 0) return null;
+    final meters = height / 100;
+    return weight / (meters * meters);
+  }
 
   factory HomeModel.fromJson(Map<String, dynamic> json) {
     return HomeModel(
@@ -28,6 +55,15 @@ class HomeModel {
       activeDays: (json['activeDays'] as num?)?.toInt() ?? 0,
       averageHeartRate: (json['averageHeartRate'] as num?)?.toInt() ?? 0,
       consistencyPercent: (json['consistencyPercent'] as num?)?.toInt() ?? 0,
+      streakDays: (json['streakDays'] as num?)?.toInt() ?? 0,
+      caloriesConsumed: (json['caloriesConsumed'] as num?)?.toDouble() ?? 0,
+      calorieTarget: (json['calorieTarget'] as num?)?.toInt() ?? 2000,
+      activeMinuteTarget: (json['activeMinuteTarget'] as num?)?.toInt() ?? 30,
+      weeklyWorkoutTarget: (json['weeklyWorkoutTarget'] as num?)?.toInt() ?? 3,
+      weightKg: (json['weightKg'] as num?)?.toDouble(),
+      heightCm: (json['heightCm'] as num?)?.toDouble(),
+      lastWorkoutTitle: json['lastWorkoutTitle'] as String?,
+      lastWorkoutAt: DateTime.tryParse(json['lastWorkoutAt'] as String? ?? ''),
       insights: ((json['insights'] as List<dynamic>?) ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(InsightModel.fromJson)
