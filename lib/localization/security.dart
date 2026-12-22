@@ -19,6 +19,8 @@ const Map<String, String> securityId = {
   'security.session_revoked': 'Sesi dicabut.',
   'security.no_sessions': 'Belum ada sesi tercatat.',
   'security.sign_out': 'Keluar dari akun',
+  'security.session_detail': 'Detail sesi',
+  'security.session_created': 'Dibuat',
 };
 
 const Map<String, String> securityEn = {
@@ -38,6 +40,8 @@ const Map<String, String> securityEn = {
   'security.session_revoked': 'Session revoked.',
   'security.no_sessions': 'No sessions recorded yet.',
   'security.sign_out': 'Sign out',
+  'security.session_detail': 'Session details',
+  'security.session_created': 'Created',
 };
 
 extension SecurityText on AppLocalizations {
@@ -64,4 +68,8 @@ extension SecurityText on AppLocalizations {
   String get noSessions => _text('security.no_sessions', securityId, securityEn);
   String get securitySignOut =>
       _text('security.sign_out', securityId, securityEn);
+  String get securitySessionDetail =>
+      _text('security.session_detail', securityId, securityEn);
+  String get sessionCreated =>
+      _text('security.session_created', securityId, securityEn);
 }

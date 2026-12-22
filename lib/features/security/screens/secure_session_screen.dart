@@ -9,6 +9,7 @@ import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import '../controllers/security_controller.dart';
 import '../models/security_models.dart';
+import 'session_detail_screen.dart';
 
 /// Every active device session, with the current one marked and the others
 /// revocable.
@@ -42,6 +43,24 @@ class _SecureSessionScreenState extends State<SecureSessionScreen>
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _openDetail(UserSessionModel session, bool current) async {
+    final l10n = AppLocalizations.of(context);
+    final revoked = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => SessionDetailScreen(
+          session: session,
+          isCurrent: current,
+          revoker: _controller.revoke,
+        ),
+      ),
+    );
+    if (revoked == true && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.sessionRevoked)));
+    }
   }
 
   Future<void> _revoke(UserSessionModel session) async {
@@ -126,6 +145,7 @@ class _SecureSessionScreenState extends State<SecureSessionScreen>
                 final current = index == 0;
                 return Card(
                   child: ListTile(
+                    onTap: () => _openDetail(session, current),
                     leading: Icon(
                       current
                           ? Icons.phone_android_outlined

@@ -43,6 +43,13 @@ void main() {
     expect(find.text('Perangkat ini'), findsOneWidget);
     // Only the other session can be revoked.
     expect(find.byIcon(Icons.logout), findsOneWidget);
+
+    await tester.tap(find.text('Windows'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Detail sesi'), findsOneWidget);
+    expect(find.text('192.168.1.5'), findsOneWidget);
+    expect(find.text('Cabut sesi'), findsOneWidget);
   });
 
   testWidgets('private device screen shows the device and sign-out', (
