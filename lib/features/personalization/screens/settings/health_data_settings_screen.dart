@@ -6,10 +6,15 @@ import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../body_metrics/screens/body_metrics_screen.dart';
 import '../../../goals/screens/goals_screen.dart';
+import '../../../health/screens/data_quality_screen.dart';
 import '../../../health/screens/health_summary_screen.dart';
+import '../../../health/screens/log_health_measurement_screen.dart';
+import '../../../health/screens/recording_hub_screen.dart';
 import '../../../health_intelligence/screens/health_assessment_screen.dart';
 import '../../../health_intelligence/screens/symptom_checker_screen.dart';
+import '../../../history/screens/history_screen.dart';
 import '../../../nutrition/screens/nutrition_screen.dart';
+import '../edit_profile/edit_profile_screen.dart';
 import 'settings_content_widgets.dart';
 
 class HealthDataSettingsScreen extends StatelessWidget {
@@ -56,11 +61,27 @@ class HealthDataSettingsScreen extends StatelessWidget {
             padding: AppSizes.pagePadding,
             child: Column(
               children: [
-                SettingsContentHero(item: hero),
+                SettingsContentHero(
+                  item: hero,
+                  onPointTap: (index) => _open(
+                    context,
+                    switch (index) {
+                      0 => const LogHealthMeasurementScreen(),
+                      1 => const DataQualityScreen(),
+                      _ => const HealthAssessmentScreen(),
+                    },
+                  ),
+                ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentCard(
                   item: center,
                   icon: Icons.health_and_safety_outlined,
+                  onPointTap: (index) => _open(
+                    context,
+                    index == 0
+                        ? const RecordingHubScreen()
+                        : const HistoryScreen(),
+                  ),
                 ),
                 const SizedBox(height: AppSizes.small),
                 _HealthActionCard(
@@ -102,6 +123,14 @@ class HealthDataSettingsScreen extends StatelessWidget {
                 SettingsContentCard(
                   item: quality,
                   icon: Icons.fact_check_outlined,
+                  onPointTap: (index) => _open(
+                    context,
+                    switch (index) {
+                      0 => const EditProfileScreen(),
+                      1 => const HealthSummaryScreen(),
+                      _ => const DataQualityScreen(),
+                    },
+                  ),
                 ),
                 const SizedBox(height: AppSizes.large),
               ],

@@ -17,6 +17,14 @@ const Map<String, String> healthId = {
   'health.sync_sent': 'Data kesehatan terkirim ke FitSense.',
   'health.sync_send_failed': 'Gagal mengirim data ke FitSense.',
   'health.sync_empty': 'Belum ada data kesehatan hari ini.',
+  'health.data_quality_title': 'Kualitas data',
+  'health.data_quality_body':
+      'Hasil di bawah berasal dari layanan ML dan aturan FitSense. Kualitas data rendah berarti hasilnya terbatas, bukan diagnosis.',
+  'health.model_version': 'Versi model',
+  'health.rule_version': 'Versi aturan',
+  'health.recording_title': 'Pencatatan',
+  'health.recording_body':
+      'Masukkan data pada domain yang sesuai agar riwayat tetap terstruktur.',
   'health.resting_heart_rate': 'Denyut nadi istirahat',
   'health.last_measured': 'Terakhir diukur',
   'health.source': 'Sumber data',
@@ -75,6 +83,14 @@ const Map<String, String> healthEn = {
   'health.sync_sent': 'Health data sent to FitSense.',
   'health.sync_send_failed': 'Failed to send data to FitSense.',
   'health.sync_empty': 'No health data today.',
+  'health.data_quality_title': 'Data quality',
+  'health.data_quality_body':
+      'The result below comes from the FitSense ML and rules service. Low data quality means a limited result, not a diagnosis.',
+  'health.model_version': 'Model version',
+  'health.rule_version': 'Rule version',
+  'health.recording_title': 'Recording',
+  'health.recording_body':
+      'Enter data in the right domain so the history stays structured.',
   'health.resting_heart_rate': 'Resting heart rate',
   'health.last_measured': 'Last measured',
   'health.source': 'Data source',
@@ -206,4 +222,16 @@ extension HealthText on AppLocalizations {
   String get healthSyncSendFailed =>
       _text('health.sync_send_failed', healthId, healthEn);
   String get healthSyncEmpty => _text('health.sync_empty', healthId, healthEn);
+  String get healthDataQualityTitle =>
+      _text('health.data_quality_title', healthId, healthEn);
+  String get healthDataQualityBody =>
+      _text('health.data_quality_body', healthId, healthEn);
+  String get healthModelVersion =>
+      _text('health.model_version', healthId, healthEn);
+  String get healthRuleVersion =>
+      _text('health.rule_version', healthId, healthEn);
+  String get healthRecordingTitle =>
+      _text('health.recording_title', healthId, healthEn);
+  String get healthRecordingBody =>
+      _text('health.recording_body', healthId, healthEn);
 }
