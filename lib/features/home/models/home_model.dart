@@ -64,12 +64,23 @@ class HomeModel {
       heightCm: (json['heightCm'] as num?)?.toDouble(),
       lastWorkoutTitle: json['lastWorkoutTitle'] as String?,
       lastWorkoutAt: DateTime.tryParse(json['lastWorkoutAt'] as String? ?? ''),
-      insights: ((json['insights'] as List<dynamic>?) ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(InsightModel.fromJson)
-          .toList(growable: false),
+      insights: _uniqueInsights(
+        ((json['insights'] as List<dynamic>?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(InsightModel.fromJson),
+      ),
     );
   }
+}
+
+/// Daily rule runs can store the same insight several times; keep one per
+/// title so the UI never shows duplicates.
+List<InsightModel> _uniqueInsights(Iterable<InsightModel> items) {
+  final seen = <String>{};
+  return [
+    for (final item in items)
+      if (seen.add(item.title)) item,
+  ];
 }
 
 DateTime _requiredDate(Object? value) {

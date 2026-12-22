@@ -55,11 +55,14 @@ class InsightFeedModel {
   factory InsightFeedModel.fromJson(Object? json) {
     final source = json is Map<String, dynamic> ? json['items'] : json;
     if (source is! List) return const InsightFeedModel();
+    final seen = <String>{};
     return InsightFeedModel(
-      items: source
-          .whereType<Map<String, dynamic>>()
-          .map(InsightItem.fromJson)
-          .toList(growable: false),
+      items: [
+        for (final item in source.whereType<Map<String, dynamic>>().map(
+          InsightItem.fromJson,
+        ))
+          if (seen.add(item.title)) item,
+      ],
     );
   }
 }

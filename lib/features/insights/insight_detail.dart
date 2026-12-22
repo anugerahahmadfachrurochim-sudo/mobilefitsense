@@ -7,6 +7,7 @@ import 'models/insight_models.dart';
 EntityDetailScreen insightDetail(InsightItem item, AppLocalizations l10n) {
   return EntityDetailScreen(
     title: item.title,
+    singleSurface: true,
     sections: [
       DetailSection(title: l10n.personalInsights, text: item.summary),
       if (item.evidence.isNotEmpty)
