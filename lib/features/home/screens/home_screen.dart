@@ -704,7 +704,7 @@ class _HomeLoadedContent extends StatelessWidget {
                   tint: Color(0xFFFFE8D2),
                 ),
               ),
-              SizedBox(width: 12),
+              SizedBox(width: 8),
               Expanded(
                 child: MetricStatCard(
                   icon: Icons.favorite_border,
@@ -717,7 +717,7 @@ class _HomeLoadedContent extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -728,7 +728,7 @@ class _HomeLoadedContent extends StatelessWidget {
                   tint: Color(0xFFE2F4FF),
                 ),
               ),
-              SizedBox(width: 12),
+              SizedBox(width: 8),
               Expanded(
                 child: MetricStatCard(
                   icon: Icons.flag_outlined,
