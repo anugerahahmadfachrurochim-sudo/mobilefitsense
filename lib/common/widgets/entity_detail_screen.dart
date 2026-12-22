@@ -68,11 +68,10 @@ class EntityDetailScreen extends StatelessWidget {
           if (singleSurface)
             Card(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var index = 0; index < sections.length; index++) ...[
-                    if (index > 0) const Divider(height: 1),
-                    _SectionBody(section: sections[index]),
-                  ],
+                  for (final section in sections)
+                    _SectionBody(section: section),
                 ],
               ),
             )

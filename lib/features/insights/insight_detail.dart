@@ -1,3 +1,4 @@
+import 'package:mobile/common/models/insight_priority.dart';
 import 'package:mobile/common/widgets/entity_detail_screen.dart';
 import 'package:mobile/localization/app_localizations.dart';
 
@@ -20,7 +21,19 @@ EntityDetailScreen insightDetail(InsightItem item, AppLocalizations l10n) {
           title: l10n.insightRecommendedActions,
           text: item.recommendedActions.map((entry) => '• $entry').join('\n'),
         ),
-      DetailSection(title: l10n.insightPriority, text: item.priority.name),
+      DetailSection(
+        title: l10n.insightPriority,
+        items: [
+          DetailItem(
+            label: l10n.insightPriority,
+            value: switch (item.priority) {
+              InsightPriority.high => l10n.riskHigh,
+              InsightPriority.low => l10n.riskLow,
+              InsightPriority.normal => l10n.riskModerate,
+            },
+          ),
+        ],
+      ),
       if (item.disclaimer.isNotEmpty)
         DetailSection(title: l10n.insightDisclaimer, text: item.disclaimer),
     ],
