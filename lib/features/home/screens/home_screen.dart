@@ -680,7 +680,7 @@ class _HomeLoadedContent extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 16),
           FitSenseSectionHeader(
             title: l10n.yourMetrics,
             actionLabel: l10n.seeAll,
@@ -798,7 +798,7 @@ class _HomeLoadedContent extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
           FitSenseSectionHeader(
             title: l10n.personalInsights,
             actionLabel: l10n.seeAll,
