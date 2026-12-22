@@ -122,9 +122,8 @@ class AccountSettingsScreen extends StatelessWidget {
     if (value == null || !context.mounted) return;
     await PreferencesService().saveApiBaseUrl(value);
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.serverAddressSaved)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.serverAddressSaved)));
   }
 
   /// Opens Android's add-account screen filtered to Google. The app cannot
@@ -133,9 +132,8 @@ class AccountSettingsScreen extends StatelessWidget {
     final opened = await const DeviceSettingsService().addGoogleAccount();
     if (!context.mounted || opened) return;
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.addGoogleAccountFailed)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.addGoogleAccountFailed)));
   }
 
   @override
@@ -224,9 +222,7 @@ class AccountSettingsScreen extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   child: ListTile(
                     leading: const Icon(Icons.person_add_alt_1_outlined),
-                    title: Text(
-                      AppLocalizations.of(context).addGoogleAccount,
-                    ),
+                    title: Text(AppLocalizations.of(context).addGoogleAccount),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _openAccountSettings(context),
                   ),
@@ -257,7 +253,15 @@ class AccountSettingsScreen extends StatelessWidget {
                   onTap: () => showFitSenseThemePicker(context),
                 ),
                 const SizedBox(height: AppSizes.medium),
-                SettingsContentCard(item: security, icon: Icons.lock_outline),
+                SettingsContentCard(
+            item: security,
+            icon: Icons.lock_outline,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PrivacySecurityScreen(user: user),
+              ),
+            ),
+          ),
                 const SizedBox(height: AppSizes.large),
               ],
             ),

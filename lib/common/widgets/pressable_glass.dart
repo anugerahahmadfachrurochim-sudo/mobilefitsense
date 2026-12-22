@@ -4,6 +4,9 @@ import 'glass_card.dart';
 
 /// Frosted card that reacts to touch like a physical glass surface: it
 /// scales down slightly and glows on press, with no ink splash or grey box.
+///
+/// A card without [onTap] is not interactive at all: it does not react to
+/// touches, so only the parts that really do something respond.
 class PressableGlass extends StatefulWidget {
   const PressableGlass({
     super.key,
@@ -33,6 +36,19 @@ class _PressableGlassState extends State<PressableGlass> {
 
   @override
   Widget build(BuildContext context) {
+    final card = Material(
+      type: MaterialType.transparency,
+      child: GlassCard(
+        padding: widget.padding,
+        radius: widget.radius,
+        margin: widget.margin,
+        onTap: widget.onTap,
+        child: widget.child,
+      ),
+    );
+    if (widget.onTap == null) {
+      return card;
+    }
     return Listener(
       onPointerDown: (_) => _setPressed(true),
       onPointerUp: (_) => _setPressed(false),
@@ -43,7 +59,6 @@ class _PressableGlassState extends State<PressableGlass> {
         curve: Curves.easeOut,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          margin: widget.margin,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
             boxShadow: _pressed
@@ -55,15 +70,7 @@ class _PressableGlassState extends State<PressableGlass> {
                   ]
                 : const [],
           ),
-          child: Material(
-            type: MaterialType.transparency,
-            child: GlassCard(
-              padding: widget.padding,
-              radius: widget.radius,
-              onTap: widget.onTap,
-              child: widget.child,
-            ),
-          ),
+          child: card,
         ),
       ),
     );
