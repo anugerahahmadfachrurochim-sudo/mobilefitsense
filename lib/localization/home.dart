@@ -7,7 +7,7 @@ const Map<String, String> homeId = {
   'home.good_afternoon': 'Selamat siang,',
   'home.good_evening': 'Selamat sore,',
   'home.good_night': 'Selamat malam,',
-  'home.workouts_title': 'Latihan',
+  'home.workouts_title': 'Workout',
   'home.search_hint': 'Cari fitur atau insight…',
   'home.search_features': 'Fitur',
   'home.search_no_results': 'Tidak ada hasil untuk "{query}".',

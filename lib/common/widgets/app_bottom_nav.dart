@@ -30,11 +30,15 @@ class AppBottomNav extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
+    this.onLongPress,
   });
 
   final List<AppBottomNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+
+  /// Long-press handler per item, for shortcuts such as the account sheet.
+  final ValueChanged<int>? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,12 @@ class AppBottomNav extends StatelessWidget {
                     HapticFeedback.lightImpact();
                     onSelected(index);
                   },
+                  onLongPress: onLongPress == null
+                      ? null
+                      : () {
+                          HapticFeedback.mediumImpact();
+                          onLongPress!(index);
+                        },
                 ),
               ),
           ],
@@ -80,6 +90,7 @@ class _NavButton extends StatelessWidget {
     required this.activeColor,
     required this.idleColor,
     required this.onTap,
+    this.onLongPress,
   });
 
   final AppBottomNavItem item;
@@ -87,6 +98,7 @@ class _NavButton extends StatelessWidget {
   final Color activeColor;
   final Color idleColor;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +117,7 @@ class _NavButton extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
+        onLongPress: onLongPress,
         child: Center(
           child: AnimatedScale(
             scale: 1,

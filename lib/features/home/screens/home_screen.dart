@@ -40,9 +40,7 @@ import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
 import 'package:mobile/data/models/account_identity.dart';
-import 'package:mobile/data/services/auth_service.dart';
 import 'package:mobile/data/services/device_settings_service.dart';
-import 'package:mobile/data/services/saved_accounts_service.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 import 'package:mobile/data/repositories/notification_repository.dart';
@@ -120,29 +118,14 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Index of the profile/avatar item in the bottom navigation.
   static const _profileIndex = 4;
 
-  DateTime? _lastAvatarTap;
-
-  /// One tap on the avatar opens the account sheet; a double tap switches
-  /// account instead. The sheet is delayed briefly to tell them apart.
   void _onNavSelected(int index) {
-    if (index != _profileIndex) {
-      setState(() => _selectedIndex = index);
-      return;
-    }
-    final now = DateTime.now();
-    final last = _lastAvatarTap;
-    if (last != null &&
-        now.difference(last) < const Duration(milliseconds: 300)) {
-      _lastAvatarTap = null;
-      _signInAnotherAccount();
-      return;
-    }
-    _lastAvatarTap = now;
-    Future<void>.delayed(const Duration(milliseconds: 300), () {
-      if (!mounted || _lastAvatarTap != now) return;
-      _lastAvatarTap = null;
-      _showAccountSheet();
-    });
+    setState(() => _selectedIndex = index);
+  }
+
+  /// Long-press on the avatar opens the account sheet; a normal tap opens
+  /// the profile tab.
+  void _onNavLongPress(int index) {
+    if (index == _profileIndex) _showAccountSheet();
   }
 
   /// Firebase sometimes has no email on the user; the backend profile does.
@@ -208,12 +191,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
-    if (!mounted || action == null) return;
-    if (action == 'add') {
-      await _addGoogleAccount();
-    } else {
-      await _signInAnotherAccount();
-    }
+    if (!mounted || action != 'add') return;
+    await _addGoogleAccount();
   }
 
   /// Opens Android's Google account screen instead of a browser tab.
@@ -224,38 +203,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.addGoogleAccountFailed)),
     );
-  }
-
-  /// Runs the Google account picker again and moves the app to the chosen
-  /// account, so adding and switching use the same real flow.
-  Future<void> _signInAnotherAccount() async {
-    final l10n = AppLocalizations.of(context);
-    final bindings = AppBindingsScope.maybeOf(context);
-    final authService = bindings?.authService ?? AuthService();
-    try {
-      // Device Google UI only: no browser tab.
-      final account = await authService.signInWithGoogleAccount();
-      final user = account.credential.user;
-      if (user == null || !mounted) return;
-      await SavedAccountsService().add(
-        SavedAccount(
-          uid: user.uid,
-          email: account.email ?? user.email ?? '',
-          displayName: account.displayName ?? user.displayName ?? '',
-          photoUrl: account.photoUrl ?? user.photoURL ?? '',
-        ),
-      );
-      if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(builder: (_) => HomeScreen(user: user)),
-        (route) => false,
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.loginFailed)));
-    }
   }
 
   Future<void> _loadNotifications() async {
@@ -359,6 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: AppBottomNav(
         selectedIndex: _selectedIndex,
         onSelected: _onNavSelected,
+        onLongPress: _onNavLongPress,
         items: [
           AppBottomNavItem(
             icon: Icons.grid_view_outlined,
