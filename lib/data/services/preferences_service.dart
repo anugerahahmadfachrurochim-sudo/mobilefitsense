@@ -11,6 +11,7 @@ class PreferencesService {
   static const deviceIdKey = 'fitsense_device_id';
   static const quietHoursStartKey = 'fitsense_quiet_start';
   static const quietHoursEndKey = 'fitsense_quiet_end';
+  static const quietHoursEnabledKey = 'fitsense_quiet_enabled';
   static const notificationWorkoutKey = 'fitsense_notify_workout';
   static const notificationHealthKey = 'fitsense_notify_health';
   static const notificationInsightsKey = 'fitsense_notify_insights';
@@ -67,6 +68,30 @@ class PreferencesService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(quietHoursStartKey, startMinutes);
     await prefs.setInt(quietHoursEndKey, endMinutes);
+  }
+
+  Future<bool> loadQuietHoursEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(quietHoursEnabledKey) ?? false;
+  }
+
+  Future<void> saveQuietHoursEnabled(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(quietHoursEnabledKey, value);
+  }
+
+  /// True when the switch is on and [now] falls inside the saved window.
+  Future<bool> isQuietHoursActive({DateTime? now}) async {
+    if (!await loadQuietHoursEnabled()) return false;
+    final window = await loadQuietHours();
+    if (window == null) return false;
+    final moment = now ?? DateTime.now();
+    final minutes = moment.hour * 60 + moment.minute;
+    final (start, end) = window;
+    if (start == end) return false;
+    return start < end
+        ? minutes >= start && minutes < end
+        : minutes >= start || minutes < end;
   }
 
   /// Stable id for this installation, used to register its session.

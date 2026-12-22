@@ -42,6 +42,7 @@ import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/services/auth_service.dart';
 import 'package:mobile/data/services/device_settings_service.dart';
+import 'package:mobile/data/services/preferences_service.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 import 'package:mobile/data/repositories/notification_repository.dart';
@@ -86,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _avatarUrl;
   bool _profileLoadStarted = false;
   List<AppNotification> _notifications = const [];
+  bool _quietHours = false;
   bool _notificationsLoadStarted = false;
   bool _bannerDismissed = false;
 
@@ -250,7 +252,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (repository == null) return;
     try {
       final feed = await repository.list(unreadOnly: true);
-      if (mounted) setState(() => _notifications = feed.items);
+      final quiet = await PreferencesService().isQuietHoursActive();
+      if (mounted) {
+        setState(() {
+          _notifications = feed.items;
+          _quietHours = quiet;
+        });
+      }
     } catch (_) {
       // The bell simply stays empty when the inbox cannot be reached.
     }
@@ -328,7 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            if (_notifications.isNotEmpty && !_bannerDismissed)
+            if (_notifications.isNotEmpty && !_bannerDismissed && !_quietHours)
               Positioned(
                 top: 8,
                 left: 0,

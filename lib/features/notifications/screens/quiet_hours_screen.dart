@@ -18,6 +18,7 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
       widget.preferences ?? PreferencesService();
   TimeOfDay _start = const TimeOfDay(hour: 22, minute: 0);
   TimeOfDay _end = const TimeOfDay(hour: 7, minute: 0);
+  bool _enabled = false;
   bool _loaded = false;
 
   @override
@@ -28,12 +29,14 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
 
   Future<void> _load() async {
     final saved = await _preferences.loadQuietHours();
+    final enabled = await _preferences.loadQuietHoursEnabled();
     if (!mounted) return;
     setState(() {
       if (saved != null) {
         _start = TimeOfDay(hour: saved.$1 ~/ 60, minute: saved.$1 % 60);
         _end = TimeOfDay(hour: saved.$2 ~/ 60, minute: saved.$2 % 60);
       }
+      _enabled = enabled;
       _loaded = true;
     });
   }
@@ -82,26 +85,40 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
                 ),
                 const SizedBox(height: 20),
                 Card(
+                  child: SwitchListTile(
+                    value: _enabled,
+                    onChanged: (value) async {
+                      setState(() => _enabled = value);
+                      await _preferences.saveQuietHoursEnabled(value);
+                    },
+                    secondary: const Icon(Icons.do_not_disturb_on_outlined),
+                    title: Text(l10n.notifQuietEnabled),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
                   child: Column(
                     children: [
                       ListTile(
+                        enabled: _enabled,
                         leading: const Icon(Icons.bedtime_outlined),
                         title: Text(l10n.notifQuietStart),
                         trailing: Text(
                           _label(_start),
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
-                        onTap: () => _pick(start: true),
+                        onTap: _enabled ? () => _pick(start: true) : null,
                       ),
                       const Divider(height: 1),
                       ListTile(
+                        enabled: _enabled,
                         leading: const Icon(Icons.wb_sunny_outlined),
                         title: Text(l10n.notifQuietEnd),
                         trailing: Text(
                           _label(_end),
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
-                        onTap: () => _pick(start: false),
+                        onTap: _enabled ? () => _pick(start: false) : null,
                       ),
                     ],
                   ),

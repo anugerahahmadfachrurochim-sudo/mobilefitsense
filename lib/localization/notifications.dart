@@ -23,6 +23,7 @@ const Map<String, String> notificationsId = {
   'notif.quiet_start': 'Mulai',
   'notif.quiet_end': 'Selesai',
   'notif.quiet_saved': 'Jam tenang disimpan.',
+  'notif.quiet_enabled': 'Aktifkan jam tenang',
   'notif.emergency_title': 'Tetap waspada',
   'notif.emergency_body':
       'Untuk kondisi darurat, hubungi layanan darurat secara langsung.',
@@ -51,6 +52,7 @@ const Map<String, String> notificationsEn = {
   'notif.quiet_start': 'Start',
   'notif.quiet_end': 'End',
   'notif.quiet_saved': 'Quiet hours saved.',
+  'notif.quiet_enabled': 'Enable quiet hours',
   'notif.emergency_title': 'Stay alert',
   'notif.emergency_body':
       'In an emergency, contact emergency services directly.',
@@ -92,6 +94,8 @@ extension NotificationsText on AppLocalizations {
       _text('notif.quiet_end', notificationsId, notificationsEn);
   String get notifQuietSaved =>
       _text('notif.quiet_saved', notificationsId, notificationsEn);
+  String get notifQuietEnabled =>
+      _text('notif.quiet_enabled', notificationsId, notificationsEn);
   String get notifEmergencyTitle =>
       _text('notif.emergency_title', notificationsId, notificationsEn);
   String get notifEmergencyBody =>

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/notifications/models/app_notification.dart';
 import 'package:mobile/features/notifications/models/notification_feed.dart';
+import 'package:mobile/data/services/preferences_service.dart';
 import 'package:mobile/features/notifications/screens/connection_status_screen.dart';
 import 'package:mobile/features/notifications/screens/emergency_guidance_screen.dart';
 import 'package:mobile/features/notifications/screens/health_notification_screen.dart';
@@ -95,10 +96,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Jam tenang'), findsOneWidget);
+    expect(find.text('Aktifkan jam tenang'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsOneWidget);
     expect(find.text('Mulai'), findsOneWidget);
     expect(find.text('Selesai'), findsOneWidget);
     expect(find.text('22:00'), findsOneWidget);
     expect(find.text('07:00'), findsOneWidget);
+  });
+
+  test('quiet hours window wraps midnight and follows the switch', () async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = PreferencesService();
+    await preferences.saveQuietHours(22 * 60, 7 * 60);
+    await preferences.saveQuietHoursEnabled(true);
+
+    expect(
+      await preferences.isQuietHoursActive(now: DateTime(2026, 12, 22, 23)),
+      isTrue,
+    );
+    expect(
+      await preferences.isQuietHoursActive(now: DateTime(2026, 12, 22, 6)),
+      isTrue,
+    );
+    expect(
+      await preferences.isQuietHoursActive(now: DateTime(2026, 12, 22, 12)),
+      isFalse,
+    );
+
+    await preferences.saveQuietHoursEnabled(false);
+    expect(
+      await preferences.isQuietHoursActive(now: DateTime(2026, 12, 22, 23)),
+      isFalse,
+    );
   });
 
   testWidgets('emergency page shows the emergency numbers', (tester) async {
