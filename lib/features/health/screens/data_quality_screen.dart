@@ -7,6 +7,7 @@ import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
+import '../../health_intelligence/intelligence_labels.dart';
 import '../../health_intelligence/models/health_intelligence_models.dart';
 import '../controllers/data_quality_controller.dart';
 
@@ -117,19 +118,109 @@ class _DataQualityScreenState extends State<DataQualityScreen>
                   const SizedBox(height: 12),
                   _SystemsCard(assessment: assessment, l10n: l10n),
                 ],
-                if (assessment.recommendations.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  _RecommendationsCard(
-                    recommendations: assessment.recommendations,
-                    title: l10n.recommendations,
-                  ),
-                ],
+              ],
+              const SizedBox(height: 12),
+              _RiskCard(models: intelligence.models, l10n: l10n),
+              if (_recommendations(result).isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _RecommendationsCard(
+                  recommendations: _recommendations(result),
+                  title: l10n.recommendations,
+                ),
               ],
             ],
           );
         },
       ),
     );
+  }
+}
+
+/// Rules recommendations plus the ones the model registry produced.
+List<String> _recommendations(HealthScreeningResult result) {
+  final items = <String>[
+    ...?result.assessment?.recommendations,
+  ];
+  final raw = result.intelligence.models['recommendations'];
+  if (raw is List) {
+    for (final entry in raw) {
+      if (entry is Map && entry['text'] is String) {
+        items.add(entry['text'] as String);
+      }
+    }
+  }
+  return items.toSet().toList(growable: false);
+}
+
+class _RiskCard extends StatelessWidget {
+  const _RiskCard({required this.models, required this.l10n});
+
+  final Map<String, dynamic> models;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final predictions = models['predictions'];
+    if (predictions is! Map<String, dynamic>) return const SizedBox.shrink();
+    final rows = <Widget>[];
+    for (final entry in predictions.entries) {
+      final value = entry.value;
+      if (value is! Map) continue;
+      final label = _label(entry.key);
+      final display = _value(value);
+      if (label == null || display == null) continue;
+      rows.add(
+        ListTile(
+          dense: true,
+          title: Text(label),
+          trailing: Text(
+            display,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+      );
+    }
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Text(
+              l10n.riskPrediction,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          ...rows,
+        ],
+      ),
+    );
+  }
+
+  String? _label(String key) => switch (key) {
+    'cardiovascularScreening' => l10n.cardiovascularRisk,
+    'metabolicScreening' => l10n.diabetesRisk,
+    'symptomRisk' => l10n.symptomChecker,
+    'intensity' => l10n.mlIntensity,
+    'fitness' => l10n.mlScore,
+    'calories' => l10n.calories,
+    'caloriesNeural' => l10n.mlNeuralCalories,
+    _ => null,
+  };
+
+  String? _value(Map value) {
+    final interpretation = value['interpretation'];
+    if (interpretation is String && interpretation.isNotEmpty) {
+      return interpretation;
+    }
+    final labelText = value['labelText'];
+    if (labelText is String && labelText.isNotEmpty) return labelText;
+    final label = value['label'];
+    if (label != null) return '$label';
+    final number = value['value'];
+    if (number is num) return number.round().toString();
+    return null;
   }
 }
 
@@ -257,10 +348,8 @@ class _SystemsCard extends StatelessWidget {
             if (index > 0) const Divider(height: 1),
             AppExpansionTile(
               leading: const Icon(Icons.monitor_heart_outlined),
-              title: Text(system.organ),
-              subtitle: Text(
-                '${system.system} · ${_statusLabel(system.status)}',
-              ),
+              title: Text(organSystemLabel(l10n, system.system)),
+              subtitle: Text(organStatusLabel(l10n, system.status)),
               childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
               children: [
                 for (final signal in system.signals)
@@ -281,12 +370,6 @@ class _SystemsCard extends StatelessWidget {
     );
   }
 
-  String _statusLabel(String status) => switch (status) {
-    'good' => l10n.statusGood,
-    'attention' => l10n.statusAttention,
-    'warning' => l10n.statusWarning,
-    _ => l10n.notMeasuredYet,
-  };
 }
 
 class _RecommendationsCard extends StatelessWidget {

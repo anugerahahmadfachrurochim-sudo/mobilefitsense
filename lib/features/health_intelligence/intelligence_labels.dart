@@ -13,6 +13,45 @@ String intelligenceStatusLabel(AppLocalizations l10n, String status) {
   };
 }
 
+/// Human label for a backend organ-system id (`mental_health` ->
+/// "Kesehatan mental" / "Mental health"), never the raw key.
+String organSystemLabel(AppLocalizations l10n, String system) {
+  final normalized = system.trim().toLowerCase();
+  const known = {
+    'cardiovascular',
+    'respiratory',
+    'metabolic',
+    'neurological',
+    'digestive',
+    'musculoskeletal',
+    'renal',
+    'endocrine',
+    'hematologic',
+    'immune',
+    'mental_health',
+    'skin',
+  };
+  if (known.contains(normalized)) return l10n.organLabel(normalized);
+  final words = normalized
+      .split(RegExp(r'[_\s]+'))
+      .where((word) => word.isNotEmpty)
+      .map((word) => word[0].toUpperCase() + word.substring(1));
+  return words.isEmpty ? normalized : words.join(' ');
+}
+
+/// Localized organ status: `signal`, `reference`, or `insufficient`.
+String organStatusLabel(AppLocalizations l10n, String status) {
+  return switch (status) {
+    'signal' => l10n.statusAttention,
+    'reference' => l10n.statusGood,
+    'insufficient' => l10n.intelligenceInsufficientData,
+    'good' => l10n.statusGood,
+    'attention' => l10n.statusAttention,
+    'warning' => l10n.statusWarning,
+    _ => l10n.intelligenceInsufficientData,
+  };
+}
+
 String intelligenceQualityLabel(AppLocalizations l10n, String quality) {
   return switch (quality) {
     'high' => l10n.qualityHigh,

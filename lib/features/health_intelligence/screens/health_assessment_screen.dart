@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../localization/app_localizations.dart';
+import '../intelligence_labels.dart';
 import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
@@ -215,10 +216,8 @@ class _AssessmentView extends StatelessWidget {
                   if (index > 0) const Divider(height: 1),
                   AppExpansionTile(
                     leading: Icon(_systemIcon(system.system)),
-                    title: Text(system.organ),
-                    subtitle: Text(
-                      '${system.system} · ${_statusLabel(system.status, l10n)}',
-                    ),
+                    title: Text(organSystemLabel(l10n, system.system)),
+                    subtitle: Text(organStatusLabel(l10n, system.status)),
                     childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
                     children: [
                       for (final signal in system.signals)
@@ -296,23 +295,16 @@ class _AssessmentView extends StatelessWidget {
     };
   }
 
-  static String _statusLabel(String status, AppLocalizations l10n) {
-    return switch (status) {
-      'good' => l10n.statusGood,
-      'attention' => l10n.statusAttention,
-      'warning' => l10n.statusWarning,
-      _ => l10n.notMeasuredYet,
-    };
-  }
-
   static IconData _systemIcon(String system) {
     return switch (system) {
-      'Kardiovaskular' || 'Cardiovascular' => Icons.favorite_outline,
-      'Metabolik' || 'Metabolic' => Icons.bloodtype_outlined,
-      'Pernapasan' || 'Respiratory' => Icons.air,
-      'Urinaria' || 'Urinary' => Icons.water_drop_outlined,
-      'Hepatobilier' || 'Hepatobiliary' => Icons.science_outlined,
-      'Muskuloskeletal' || 'Musculoskeletal' => Icons.accessibility_new,
+      'cardiovascular' => Icons.favorite_outline,
+      'metabolic' || 'endocrine' => Icons.bloodtype_outlined,
+      'respiratory' => Icons.air,
+      'renal' => Icons.water_drop_outlined,
+      'digestive' => Icons.restaurant_outlined,
+      'musculoskeletal' => Icons.accessibility_new,
+      'mental_health' || 'neurological' => Icons.psychology_outlined,
+      'immune' || 'hematologic' => Icons.shield_outlined,
       _ => Icons.monitor_heart_outlined,
     };
   }
