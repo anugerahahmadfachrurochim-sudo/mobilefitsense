@@ -19,6 +19,7 @@ export 'widgets/health_alert_card.dart';
 export 'widgets/insight_card.dart';
 export 'widgets/loading_skeleton.dart';
 export 'widgets/metric_stat_card.dart';
+export 'widgets/model_risk_card.dart';
 export 'widgets/offline_notice.dart';
 export 'widgets/pressable_glass.dart';
 export 'widgets/progress_ring.dart';

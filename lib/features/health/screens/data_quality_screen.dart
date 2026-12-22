@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/common/widgets/app_expansion_tile.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/intelligence_metadata_card.dart';
+import 'package:mobile/common/widgets/model_risk_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
@@ -120,7 +121,7 @@ class _DataQualityScreenState extends State<DataQualityScreen>
                 ],
               ],
               const SizedBox(height: 12),
-              _RiskCard(models: intelligence.models, l10n: l10n),
+              ModelRiskCard(models: intelligence.models),
               if (_recommendations(result).isNotEmpty) ...[
                 const SizedBox(height: 12),
                 _RecommendationsCard(
@@ -137,92 +138,10 @@ class _DataQualityScreenState extends State<DataQualityScreen>
 }
 
 /// Rules recommendations plus the ones the model registry produced.
-List<String> _recommendations(HealthScreeningResult result) {
-  final items = <String>[
-    ...?result.assessment?.recommendations,
-  ];
-  final raw = result.intelligence.models['recommendations'];
-  if (raw is List) {
-    for (final entry in raw) {
-      if (entry is Map && entry['text'] is String) {
-        items.add(entry['text'] as String);
-      }
-    }
-  }
-  return items.toSet().toList(growable: false);
-}
-
-class _RiskCard extends StatelessWidget {
-  const _RiskCard({required this.models, required this.l10n});
-
-  final Map<String, dynamic> models;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final predictions = models['predictions'];
-    if (predictions is! Map<String, dynamic>) return const SizedBox.shrink();
-    final rows = <Widget>[];
-    for (final entry in predictions.entries) {
-      final value = entry.value;
-      if (value is! Map) continue;
-      final label = _label(entry.key);
-      final display = _value(value);
-      if (label == null || display == null) continue;
-      rows.add(
-        ListTile(
-          dense: true,
-          title: Text(label),
-          trailing: Text(
-            display,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
-      );
-    }
-    if (rows.isEmpty) return const SizedBox.shrink();
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Text(
-              l10n.riskPrediction,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-          ...rows,
-        ],
-      ),
-    );
-  }
-
-  String? _label(String key) => switch (key) {
-    'cardiovascularScreening' => l10n.cardiovascularRisk,
-    'metabolicScreening' => l10n.diabetesRisk,
-    'symptomRisk' => l10n.symptomChecker,
-    'intensity' => l10n.mlIntensity,
-    'fitness' => l10n.mlScore,
-    'calories' => l10n.calories,
-    'caloriesNeural' => l10n.mlNeuralCalories,
-    _ => null,
-  };
-
-  String? _value(Map value) {
-    final interpretation = value['interpretation'];
-    if (interpretation is String && interpretation.isNotEmpty) {
-      return interpretation;
-    }
-    final labelText = value['labelText'];
-    if (labelText is String && labelText.isNotEmpty) return labelText;
-    final label = value['label'];
-    if (label != null) return '$label';
-    final number = value['value'];
-    if (number is num) return number.round().toString();
-    return null;
-  }
-}
+List<String> _recommendations(HealthScreeningResult result) => {
+  ...?result.assessment?.recommendations,
+  ...modelRecommendations(result.intelligence),
+}.toList(growable: false);
 
 class _BmiCard extends StatelessWidget {
   const _BmiCard({required this.assessment, required this.l10n});

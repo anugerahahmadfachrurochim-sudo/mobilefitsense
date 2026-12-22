@@ -61,6 +61,16 @@ String intelligenceQualityLabel(AppLocalizations l10n, String quality) {
   };
 }
 
+/// Recommendations produced by the model registry, already localized.
+List<String> modelRecommendations(IntelligenceResult intelligence) {
+  final raw = intelligence.models['recommendations'];
+  if (raw is! List) return const [];
+  return [
+    for (final entry in raw)
+      if (entry is Map && entry['text'] is String) entry['text'] as String,
+  ];
+}
+
 String intelligenceSourceLabel(AppLocalizations l10n, String source) {
   return switch (source) {
     'manual' => l10n.sourceManual,

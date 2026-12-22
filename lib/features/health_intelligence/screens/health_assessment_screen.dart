@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
+import '../../../common/widgets/model_risk_card.dart';
+import '../../health/screens/health_sync_screen.dart';
+import '../../health/screens/log_health_measurement_screen.dart';
 import '../../../localization/app_localizations.dart';
 import '../intelligence_labels.dart';
 import '../../../utils/locale/reload_on_locale.dart';
@@ -92,7 +95,8 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
           return _AssessmentView(
             assessment: assessment,
             header: metadata,
-            modelRecommendations: _modelRecommendations(screening),
+            models: screening.intelligence.models,
+            modelRecommendations: modelRecommendations(screening.intelligence),
           );
         },
       ),
@@ -100,25 +104,17 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
   }
 }
 
-/// Recommendations produced by the model registry (already localized).
-List<String> _modelRecommendations(HealthScreeningResult screening) {
-  final raw = screening.intelligence.models['recommendations'];
-  if (raw is! List) return const [];
-  return [
-    for (final entry in raw)
-      if (entry is Map && entry['text'] is String) entry['text'] as String,
-  ];
-}
-
 class _AssessmentView extends StatelessWidget {
   const _AssessmentView({
     required this.assessment,
     this.header,
+    this.models = const {},
     this.modelRecommendations = const [],
   });
 
   final HealthAssessment assessment;
   final Widget? header;
+  final Map<String, dynamic> models;
   final List<String> modelRecommendations;
 
   @override
@@ -209,6 +205,58 @@ class _AssessmentView extends StatelessWidget {
               : '${assessment.bodyTemperature.value} °C',
           detail: assessment.bodyTemperature.category,
         ),
+        if (assessment.heartRate.latestBpm == null ||
+            assessment.bloodPressure.value == null ||
+            assessment.bloodGlucose.value == null ||
+            assessment.oxygenSaturation.value == null ||
+            assessment.bodyTemperature.value == null) ...[
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.mlCompleteDataTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(l10n.mlCompleteDataBody),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  const LogHealthMeasurementScreen(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.add),
+                          label: Text(l10n.addMeasurement),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const HealthSyncScreen(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.sync),
+                          label: Text(l10n.healthSync),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         Text(
           l10n.riskPrediction,
@@ -218,6 +266,7 @@ class _AssessmentView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         for (final risk in assessment.risks) _RiskCard(risk: risk),
+        ModelRiskCard(models: models),
         const SizedBox(height: 20),
         Text(
           l10n.organSystems,
@@ -355,14 +404,21 @@ class _VitalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Machine placeholders such as "unknown" are not shown as if they were
+    // a measured category.
+    final shownDetail = detail == null ||
+            detail!.isEmpty ||
+            detail == 'unknown'
+        ? null
+        : detail;
     return Card(
       child: ListTile(
         leading: CircleAvatar(child: Icon(icon)),
         title: Text(label),
-        subtitle: detail == null || detail!.isEmpty
+        subtitle: shownDetail == null
             ? null
             : Text(
-                detail!,
+                shownDetail,
                 style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
               ),
         trailing: Text(
