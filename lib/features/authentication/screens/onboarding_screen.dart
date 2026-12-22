@@ -186,15 +186,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     String fallbackBody,
   ) {
     final l10n = AppLocalizations.of(context);
-    showDialog<void>(
+    showModalBottomSheet<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(item?.title ?? fallbackTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.6,
+          minChildSize: 0.35,
+          maxChildSize: 0.95,
+          builder: (context, scrollController) => ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             children: [
+              Text(
+                item?.title ?? fallbackTitle,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
               if (item?.subtitle != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
@@ -203,7 +215,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
-              Text(item?.body ?? fallbackBody),
+              Text(
+                item?.body ?? fallbackBody,
+                style: const TextStyle(height: 1.45),
+              ),
               for (final (index, point)
                   in (item?.points ?? const []).indexed) ...[
                 const SizedBox(height: 14),
@@ -233,15 +248,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ],
                 ),
               ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed: () => Navigator.pop(sheetContext),
+                child: Text(l10n.close),
+              ),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.close),
-          ),
-        ],
       ),
     );
   }
