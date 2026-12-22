@@ -40,6 +40,7 @@ import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/common/widgets/progress_ring.dart';
 import 'package:mobile/common/widgets/standalone_tab_scaffold.dart';
 import 'package:mobile/data/models/account_identity.dart';
+import 'package:mobile/data/services/auth_service.dart';
 import 'package:mobile/data/services/device_settings_service.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
@@ -118,14 +119,52 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Index of the profile/avatar item in the bottom navigation.
   static const _profileIndex = 4;
 
+  Timer? _avatarTapTimer;
+
+  /// One tap on the avatar opens the profile tab, two taps switch account.
+  /// The first tap waits briefly so a second one can cancel it.
   void _onNavSelected(int index) {
-    setState(() => _selectedIndex = index);
+    if (index != _profileIndex) {
+      setState(() => _selectedIndex = index);
+      return;
+    }
+    if (_avatarTapTimer?.isActive ?? false) {
+      _avatarTapTimer!.cancel();
+      _avatarTapTimer = null;
+      _signInAnotherAccount();
+      return;
+    }
+    _avatarTapTimer = Timer(const Duration(milliseconds: 300), () {
+      _avatarTapTimer = null;
+      if (mounted) setState(() => _selectedIndex = _profileIndex);
+    });
   }
 
-  /// Long-press on the avatar opens the account sheet; a normal tap opens
-  /// the profile tab.
+  /// Long-press on the avatar opens the account sheet.
   void _onNavLongPress(int index) {
     if (index == _profileIndex) _showAccountSheet();
+  }
+
+  /// Runs the Google account picker and moves the app to the chosen account.
+  Future<void> _signInAnotherAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final authService =
+        AppBindingsScope.maybeOf(context)?.authService ?? AuthService();
+    try {
+      final account = await authService.signInWithGoogleAccount();
+      final user = account.credential.user;
+      if (user == null || !mounted) return;
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => HomeScreen(user: user)),
+        (route) => false,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.loginFailed)));
+    }
   }
 
   /// Firebase sometimes has no email on the user; the backend profile does.
