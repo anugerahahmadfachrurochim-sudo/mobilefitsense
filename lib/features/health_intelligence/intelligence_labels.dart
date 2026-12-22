@@ -42,11 +42,14 @@ String intelligenceSourceLabel(AppLocalizations l10n, String source) {
 String intelligenceLimitationLabel(AppLocalizations l10n, String key) {
   return switch (key) {
     'limitation_screening_not_diagnosis' => l10n.limitationNotDiagnosis,
-    'limitation_organ_systems_inferred' => l10n.limitationOrganInferred,
+    'limitation_organ_systems_inferred' ||
+    'limitation_organ_inferred' => l10n.limitationOrganInferred,
     'limitation_user_supplied_data' => l10n.limitationUserData,
     'limitation_ml_not_validated_medical' => l10n.limitationMlNotValidated,
     'limitation_stale_data' => l10n.intelligenceStaleData,
-    _ => l10n.intelligenceLimitations,
+    'fitness_signal_not_medical_diagnosis' => l10n.limitationNotDiagnosis,
+    'activity_requires_supported_activity_kind' => l10n.limitationActivityKind,
+    _ => l10n.limitationOther,
   };
 }
 

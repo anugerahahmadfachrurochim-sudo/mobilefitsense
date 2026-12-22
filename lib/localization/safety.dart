@@ -15,6 +15,9 @@ const Map<String, String> safetyId = {
       'Kualitas hasil bergantung pada data yang dimasukkan.',
   'safety.limitation_ml_not_validated':
       'Model ML medis belum divalidasi secara independen.',
+  'safety.limitation_activity_kind':
+      'Sebagian hasil aktivitas terbatas karena jenis olahraga belum didukung.',
+  'safety.limitation_other': 'Ada batasan tambahan dari layanan analisis.',
 };
 
 const Map<String, String> safetyEn = {
@@ -29,6 +32,9 @@ const Map<String, String> safetyEn = {
   'safety.limitation_user_data': 'Result quality depends on the data entered.',
   'safety.limitation_ml_not_validated':
       'Medical ML models have not been independently validated.',
+  'safety.limitation_activity_kind':
+      'Some activity results are limited because this sport is not supported yet.',
+  'safety.limitation_other': 'There are additional limits from the analysis service.',
 };
 
 extension SafetyText on AppLocalizations {
@@ -46,4 +52,8 @@ extension SafetyText on AppLocalizations {
       _text('safety.limitation_user_data', safetyId, safetyEn);
   String get limitationMlNotValidated =>
       _text('safety.limitation_ml_not_validated', safetyId, safetyEn);
+  String get limitationActivityKind =>
+      _text('safety.limitation_activity_kind', safetyId, safetyEn);
+  String get limitationOther =>
+      _text('safety.limitation_other', safetyId, safetyEn);
 }
