@@ -394,8 +394,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                           )
                                         : Image.asset(
                                             'assets/icons/images/google/google.png',
-                                            width: 20,
-                                            height: 20,
+                                            width: 17,
+                                            height: 17,
                                           ),
                                     label: Text(
                                       _isLoading
@@ -410,7 +410,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         horizontal: 32,
                                       ),
                                       textStyle: const TextStyle(
-                                        fontSize: 15,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
                                       shape: RoundedRectangleBorder(
