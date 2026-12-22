@@ -5,7 +5,7 @@ part of 'app_localizations.dart';
 const Map<String, String> insightsId = {
   'insights.personal_insights': 'Insight personal',
   'insights.recovery_check_in': 'Recovery check-in',
-  'insights.view_detail': 'Lihat detail',
+  'insights.view_detail': 'Lihat semua',
   'insights.insight_disclaimer':
       'Bukan diagnosis medis. Gunakan sebagai panduan kebiasaan.',
   'insights.evidence': 'Bukti',

@@ -225,7 +225,7 @@ void main() {
 
     expect(find.text('Insight personal'), findsOneWidget);
     expect(find.text('Recovery check-in'), findsOneWidget);
-    expect(find.text('Lihat detail'), findsOneWidget);
+    expect(find.text('Lihat semua'), findsOneWidget);
   });
 
   testWidgets('workout detail screen shows exercise checklist', (tester) async {
