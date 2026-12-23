@@ -149,6 +149,26 @@ void main() {
     expect(find.textContaining('Lengkapi field'), findsOneWidget);
   });
 
+  testWidgets('help FAQ page links to the matching settings screen', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: HelpAboutScreen()));
+
+    final faq = find.text('Bagaimana cara mengubah profil?');
+    await tester.ensureVisible(faq);
+    await tester.tap(faq);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HelpDetailScreen), findsOneWidget);
+    final action = find.widgetWithText(FilledButton, 'Akun');
+    expect(action, findsOneWidget);
+
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountSettingsScreen), findsOneWidget);
+  });
+
   testWidgets('help points open the backend-provided point', (tester) async {
     Future<SettingsContentPage> loader({
       required String page,

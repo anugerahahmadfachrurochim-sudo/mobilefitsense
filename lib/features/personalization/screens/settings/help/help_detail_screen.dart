@@ -4,6 +4,7 @@ import '../../../../../common/widgets/app_card.dart';
 import '../../../../../localization/app_localizations.dart';
 import '../../../../../utils/constants/app_sizes.dart';
 import '../settings_content_widgets.dart';
+import 'help_topics.dart';
 
 /// One help page, driven by the backend settings catalog.
 ///
@@ -44,6 +45,7 @@ class HelpDetailScreen extends StatelessWidget {
         final title = point?.title ?? item?.title ?? fallbackTitle;
         final body =
             point?.body ?? item?.body ?? item?.subtitle ?? fallbackBody;
+        final topic = helpTopicFor(itemId, pointIndex);
         final l10n = AppLocalizations.of(context);
         return Scaffold(
           appBar: AppBar(title: Text(l10n.settings)),
@@ -66,6 +68,18 @@ class HelpDetailScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              if (topic != null) ...[
+                const SizedBox(height: AppSizes.medium),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => topic.destination(),
+                    ),
+                  ),
+                  icon: Icon(topic.icon),
+                  label: Text(topic.label(l10n)),
+                ),
+              ],
             ],
           ),
         );
