@@ -8,7 +8,7 @@ import 'package:mobile/features/personalization/screens/settings/help/help_about
 import 'package:mobile/features/personalization/screens/settings/help/help_detail_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_faq_screen.dart';
 import 'package:mobile/features/notifications/screens/connection_status_screen.dart';
-import 'package:mobile/features/personalization/screens/settings/help/help_support_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/support/support_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy_security_screen.dart';

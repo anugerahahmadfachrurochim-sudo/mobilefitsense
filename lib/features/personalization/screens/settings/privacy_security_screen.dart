@@ -15,7 +15,7 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../security/screens/secure_session_screen.dart';
 import '../../services/data_export_service.dart';
 import 'health_data_settings_screen.dart';
-import 'help/help_support_screen.dart';
+import 'help/support/support_screen.dart';
 import 'settings_content_widgets.dart';
 
 typedef DeleteAccountAction = Future<void> Function();

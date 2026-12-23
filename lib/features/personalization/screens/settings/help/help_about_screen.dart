@@ -9,8 +9,8 @@ import '../../../../../utils/constants/app_sizes.dart';
 import '../licenses_screen.dart';
 import '../settings_content_widgets.dart';
 import 'help_detail_screen.dart';
-import 'help_support_screen.dart';
 import 'help_topics.dart';
+import 'support/support_screen.dart';
 
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key, this.contentLoader});

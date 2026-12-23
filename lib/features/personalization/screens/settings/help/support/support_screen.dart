@@ -1,16 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../../common/widgets/app_card.dart';
-import '../../../../../data/models/settings_content.dart';
-import '../../../../../localization/app_localizations.dart';
-import '../../../../../utils/constants/app_sizes.dart';
-import '../../../../notifications/screens/connection_status_screen.dart';
-import '../health_data_settings_screen.dart';
-import '../settings_content_widgets.dart';
+import '../../../../../../bindings/app_bindings.dart';
+import '../../../../../../common/widgets/app_card.dart';
+import '../../../../../../data/models/settings_content.dart';
+import '../../../../../../data/models/support_models.dart';
+import '../../../../../../localization/app_localizations.dart';
+import '../../../../../../utils/constants/app_sizes.dart';
+import '../../../../../notifications/screens/connection_status_screen.dart';
+import '../../health_data_settings_screen.dart';
+import '../../settings_content_widgets.dart';
+import 'support_form.dart';
 
-/// Support information from the backend help catalog, with the address ready
-/// to copy into a mail app.
+/// Support information from the backend help catalog, the address to copy,
+/// and a form that stores a support message in the backend database.
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({super.key, this.contentLoader});
 
@@ -35,6 +38,15 @@ class HelpSupportScreen extends StatelessWidget {
         ),
       );
     }
+  }
+
+  /// Stores the message through the backend repository.
+  Future<void> _submit(BuildContext context, SupportRequestInput input) async {
+    final repository = AppBindingsScope.maybeOf(context)?.supportRepository;
+    if (repository == null) {
+      throw StateError('Support repository is unavailable.');
+    }
+    await repository.submit(input);
   }
 
   static String _emailFor(SettingsContentItem item) {
@@ -151,6 +163,12 @@ class HelpSupportScreen extends StatelessWidget {
                       );
                     },
                   ),
+                ),
+              ),
+              const SizedBox(height: AppSizes.medium),
+              AppCard(
+                child: SupportForm(
+                  onSubmit: (input) => _submit(context, input),
                 ),
               ),
             ],

@@ -6,7 +6,7 @@ import '../notification_settings_screen.dart';
 import '../privacy_security_screen.dart';
 import '../settings_content_widgets.dart';
 import 'help_faq_screen.dart';
-import 'help_support_screen.dart';
+import 'support/support_screen.dart';
 
 /// A real screen attached to a help topic.
 enum HelpTopic { account, notifications, privacy, faq, support }

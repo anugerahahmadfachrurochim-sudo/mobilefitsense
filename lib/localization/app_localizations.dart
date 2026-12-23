@@ -29,6 +29,7 @@ part 'safety.dart';
 part 'security.dart';
 part 'settings.dart';
 part 'states.dart';
+part 'support.dart';
 part 'activity_sync.dart';
 part 'workout.dart';
 

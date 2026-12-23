@@ -18,6 +18,7 @@ import '../data/repositories/progress_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/repository_support.dart';
 import '../data/repositories/settings_content_repository.dart';
+import '../data/repositories/support_repository.dart';
 import '../data/repositories/workout_repository.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/cache_service.dart';
@@ -50,7 +51,8 @@ class AppBindings {
     final resolvedCache = cacheService ?? CacheService();
     // Cached server payloads are localized, so the cache follows the language
     // that produced them. The closure reads the current locale at call time.
-    resolvedCache.localeProvider = () => resolvedApiClient.localeProvider?.call();
+    resolvedCache.localeProvider = () =>
+        resolvedApiClient.localeProvider?.call();
     final resolvedSync = syncService ?? SyncService();
     final resolvedUid = uidProvider ?? _firebaseUid;
     return AppBindings._(
@@ -190,6 +192,9 @@ class AppBindings {
 
   SessionRepository get sessionRepository =>
       SessionRepository(apiClient: apiClient);
+
+  SupportRepository get supportRepository =>
+      SupportRepository(apiClient: apiClient);
 
   BodyMetricsRepository get bodyMetricsRepository => BodyMetricsRepository(
     apiClient: apiClient,
