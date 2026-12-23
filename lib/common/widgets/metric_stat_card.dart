@@ -9,6 +9,7 @@ class MetricStatCard extends StatelessWidget {
     this.iconWidget,
     this.tint,
     this.accent,
+    this.square = false,
   });
 
   final String value;
@@ -18,14 +19,19 @@ class MetricStatCard extends StatelessWidget {
   final Color? tint;
   final Color? accent;
 
+  /// Renders the card at a 1:1 width-to-height ratio.
+  final bool square;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final iconColor = accent ?? colors.primary;
-    return Card(
+    final card = Card(
+      margin: square ? EdgeInsets.zero : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -61,5 +67,6 @@ class MetricStatCard extends StatelessWidget {
         ),
       ),
     );
+    return square ? AspectRatio(aspectRatio: 1, child: card) : card;
   }
 }

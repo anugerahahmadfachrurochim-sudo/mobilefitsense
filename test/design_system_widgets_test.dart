@@ -25,14 +25,37 @@ void main() {
     expect(tester.getTopRight(find.text('See all')).dx, 800);
   });
 
-  testWidgets('metric card renders value, label, and icon', (tester) async {
+  testWidgets('metric card renders value, label, and icon as a square', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
-          body: MetricStatCard(
-            value: '640',
-            label: 'Calories',
-            icon: Icons.local_fire_department_outlined,
+          body: ListView(
+            padding: const EdgeInsets.all(24),
+            children: const [
+              Row(
+                children: [
+                  Expanded(
+                    child: MetricStatCard(
+                      value: '640',
+                      label: 'Calories',
+                      icon: Icons.local_fire_department_outlined,
+                      square: true,
+                    ),
+                  ),
+                  SizedBox(width: 6),
+                  Expanded(
+                    child: MetricStatCard(
+                      value: '72',
+                      label: 'bpm average',
+                      icon: Icons.favorite_border,
+                      square: true,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -41,6 +64,10 @@ void main() {
     expect(find.text('640'), findsOneWidget);
     expect(find.text('Calories'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      final size = tester.getSize(find.byType(Card).at(i));
+      expect(size.width, closeTo(size.height, 0.01));
+    }
   });
 
   testWidgets('insight card chevron opens the insight detail', (tester) async {
