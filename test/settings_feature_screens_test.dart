@@ -7,8 +7,8 @@ import 'package:mobile/features/personalization/screens/settings/account_setting
 import 'package:mobile/features/personalization/screens/settings/help/help_about_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_detail_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_faq_screen.dart';
-import 'package:mobile/features/notifications/screens/connection_status_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/support/support_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/support/technical/technical_issue_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy/privacy_detail_screen.dart';
@@ -383,7 +383,7 @@ void main() {
     await tester.tap(find.text('Masalah teknis'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(ConnectionStatusScreen), findsOneWidget);
+    expect(find.byType(TechnicalIssueScreen), findsOneWidget);
   });
 
   testWidgets('settings hub navigates to separate feature screens', (

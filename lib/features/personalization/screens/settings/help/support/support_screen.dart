@@ -7,10 +7,10 @@ import '../../../../../../data/models/settings_content.dart';
 import '../../../../../../data/models/support_models.dart';
 import '../../../../../../localization/app_localizations.dart';
 import '../../../../../../utils/constants/app_sizes.dart';
-import '../../../../../notifications/screens/connection_status_screen.dart';
 import '../../health_data_settings_screen.dart';
 import '../../settings_content_widgets.dart';
 import 'support_form.dart';
+import 'technical/technical_issue_screen.dart';
 
 /// Support information from the backend help catalog, the address to copy,
 /// and a form that stores a support message in the backend database.
@@ -27,7 +27,7 @@ class HelpSupportScreen extends StatelessWidget {
   void _openPoint(BuildContext context, int index) {
     if (index == 0) {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const ConnectionStatusScreen()),
+        MaterialPageRoute<void>(builder: (_) => const TechnicalIssueScreen()),
       );
       return;
     }

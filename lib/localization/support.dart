@@ -20,6 +20,11 @@ const Map<String, String> supportId = {
   'support.subject_required': 'Subjek wajib diisi.',
   'support.message_required': 'Pesan wajib diisi.',
   'support.message_too_short': 'Pesan minimal 10 karakter.',
+  'support.diagnostics': 'Diagnostik perangkat',
+  'support.platform': 'Platform',
+  'support.app_version': 'Versi aplikasi',
+  'support.copy_diagnostics': 'Salin diagnostik',
+  'support.diagnostics_copied': 'Diagnostik disalin ke clipboard.',
 };
 
 const Map<String, String> supportEn = {
@@ -40,6 +45,11 @@ const Map<String, String> supportEn = {
   'support.subject_required': 'Subject is required.',
   'support.message_required': 'Message is required.',
   'support.message_too_short': 'Message must be at least 10 characters.',
+  'support.diagnostics': 'Device diagnostics',
+  'support.platform': 'Platform',
+  'support.app_version': 'App version',
+  'support.copy_diagnostics': 'Copy diagnostics',
+  'support.diagnostics_copied': 'Diagnostics copied to clipboard.',
 };
 
 extension SupportText on AppLocalizations {
@@ -70,4 +80,13 @@ extension SupportText on AppLocalizations {
       _text('support.message_required', supportId, supportEn);
   String get supportMessageTooShort =>
       _text('support.message_too_short', supportId, supportEn);
+  String get supportDiagnostics =>
+      _text('support.diagnostics', supportId, supportEn);
+  String get supportPlatform => _text('support.platform', supportId, supportEn);
+  String get supportAppVersion =>
+      _text('support.app_version', supportId, supportEn);
+  String get supportCopyDiagnostics =>
+      _text('support.copy_diagnostics', supportId, supportEn);
+  String get supportDiagnosticsCopied =>
+      _text('support.diagnostics_copied', supportId, supportEn);
 }

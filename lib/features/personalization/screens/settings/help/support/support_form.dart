@@ -12,9 +12,16 @@ import '../../../../../../utils/constants/app_sizes.dart';
 /// The parent owns delivery (the backend repository), so the form stays
 /// testable without Firebase or HTTP.
 class SupportForm extends StatefulWidget {
-  const SupportForm({super.key, required this.onSubmit});
+  const SupportForm({
+    super.key,
+    required this.onSubmit,
+    this.initialCategory = 'general',
+    this.showCategory = true,
+  });
 
   final Future<void> Function(SupportRequestInput input) onSubmit;
+  final String initialCategory;
+  final bool showCategory;
 
   @override
   State<SupportForm> createState() => _SupportFormState();
@@ -24,7 +31,7 @@ class _SupportFormState extends State<SupportForm> {
   final _formKey = GlobalKey<FormState>();
   final _subject = TextEditingController();
   final _message = TextEditingController();
-  String _category = 'general';
+  late String _category = widget.initialCategory;
   bool _sending = false;
 
   @override
@@ -76,23 +83,25 @@ class _SupportFormState extends State<SupportForm> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: AppSizes.small),
-          AppSelectField<String>(
-            label: l10n.supportCategory,
-            value: _category,
-            searchHint: l10n.search,
-            noResultsLabel: l10n.noResults,
-            options: [
-              AppOption(value: 'general', label: l10n.supportCategoryGeneral),
-              AppOption(
-                value: 'technical',
-                label: l10n.supportCategoryTechnical,
-              ),
-              AppOption(value: 'data', label: l10n.supportCategoryData),
-              AppOption(value: 'account', label: l10n.supportCategoryAccount),
-            ],
-            onChanged: (value) => setState(() => _category = value),
-          ),
+          if (widget.showCategory) ...[
+            const SizedBox(height: AppSizes.small),
+            AppSelectField<String>(
+              label: l10n.supportCategory,
+              value: _category,
+              searchHint: l10n.search,
+              noResultsLabel: l10n.noResults,
+              options: [
+                AppOption(value: 'general', label: l10n.supportCategoryGeneral),
+                AppOption(
+                  value: 'technical',
+                  label: l10n.supportCategoryTechnical,
+                ),
+                AppOption(value: 'data', label: l10n.supportCategoryData),
+                AppOption(value: 'account', label: l10n.supportCategoryAccount),
+              ],
+              onChanged: (value) => setState(() => _category = value),
+            ),
+          ],
           const SizedBox(height: AppSizes.small),
           AppTextField(
             controller: _subject,
