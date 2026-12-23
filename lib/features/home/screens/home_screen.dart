@@ -7,6 +7,7 @@ import 'package:mobile/data/models/api_failure.dart';
 import 'package:mobile/data/models/async_controller.dart';
 import 'package:mobile/data/models/cached_result.dart';
 import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/widgets/app_sheets.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
@@ -212,43 +213,38 @@ class _HomeScreenState extends State<HomeScreen> {
     final email = await _resolveAccountEmail();
     if (!mounted) return;
     final name = (widget.user.displayName ?? '').trim();
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppSheet<String>(
       context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.accountSheetTitle,
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.accountSheetTitle,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              leading: ProfileAvatar(
+                avatarUrl: _resolvedAvatar,
+                radius: 20,
+                fallbackIcon: Icons.person_outline,
               ),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: ProfileAvatar(
-                  avatarUrl: _resolvedAvatar,
-                  radius: 20,
-                  fallbackIcon: Icons.person_outline,
-                ),
-                title: Text(
-                  name.isNotEmpty
-                      ? name
-                      : (email.isEmpty ? l10n.appName : email),
-                ),
-                subtitle: Text(email.isEmpty ? l10n.signedInAs : email),
+              title: Text(
+                name.isNotEmpty ? name : (email.isEmpty ? l10n.appName : email),
               ),
-              const SizedBox(height: 8),
-              ListTile(
-                onTap: () => Navigator.pop(context, 'add'),
-                leading: const Icon(Icons.person_add_alt_1_outlined),
-                title: Text(l10n.addAnotherAccount),
-              ),
-            ],
-          ),
+              subtitle: Text(email.isEmpty ? l10n.signedInAs : email),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              onTap: () => Navigator.pop(context, 'add'),
+              leading: const Icon(Icons.person_add_alt_1_outlined),
+              title: Text(l10n.addAnotherAccount),
+            ),
+          ],
         ),
       ),
     );

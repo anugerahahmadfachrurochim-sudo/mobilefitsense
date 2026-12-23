@@ -58,31 +58,28 @@ class AccountSettingsScreen extends StatelessWidget {
       return;
     }
     if (index == 1) {
-      await showModalBottomSheet<void>(
+      await showAppSheet<void>(
         context: context,
-        showDragHandle: true,
-        builder: (sheetContext) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.translate_outlined),
-                title: Text(l10n.language),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showFitSenseLanguagePicker(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.brightness_6_outlined),
-                title: Text(l10n.appearance),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showFitSenseThemePicker(context);
-                },
-              ),
-            ],
-          ),
+        builder: (sheetContext) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.translate_outlined),
+              title: Text(l10n.language),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showFitSenseLanguagePicker(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.brightness_6_outlined),
+              title: Text(l10n.appearance),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showFitSenseThemePicker(context);
+              },
+            ),
+          ],
         ),
       );
       return;

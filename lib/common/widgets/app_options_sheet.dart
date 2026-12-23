@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app_sheets.dart';
+
 class AppOption<T> {
   const AppOption({required this.value, required this.label, this.icon});
 
@@ -20,15 +22,8 @@ Future<T?> showAppOptionsSheet<T>({
   String? searchHint,
   String noResultsLabel = '',
 }) {
-  return showModalBottomSheet<T>(
+  return showAppSheet<T>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    useSafeArea: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
     builder: (context) => _SearchableOptionsSheet<T>(
       title: title,
       options: options,
