@@ -81,6 +81,63 @@ void main() {
     expect(find.text('Hapus akun'), findsOneWidget);
   });
 
+  testWidgets('privacy hero points open their controls', (tester) async {
+    Future<SettingsContentPage> loader({
+      required String page,
+      required String locale,
+    }) async {
+      return SettingsContentPage(
+        page: page,
+        locale: locale,
+        items: const [
+          SettingsContentItem(
+            key: 'privacy.hero',
+            page: 'privacy',
+            section: 'overview',
+            contentType: 'hero',
+            title: 'Privasi & keamanan',
+            points: [
+              SettingsContentPoint(
+                title: 'Minimalkan data',
+                body: 'Masukkan hanya data yang diperlukan.',
+              ),
+              SettingsContentPoint(
+                title: 'Transparan',
+                body: 'Tujuan penggunaan data dijelaskan.',
+              ),
+              SettingsContentPoint(
+                title: 'Bisa ditinjau',
+                body: 'Minta salinan datamu kapan saja.',
+              ),
+            ],
+          ),
+          SettingsContentItem(
+            key: 'privacy.policy',
+            page: 'privacy',
+            section: 'documents',
+            contentType: 'document',
+            title: 'Kebijakan privasi',
+            body: 'Isi kebijakan privasi dari backend.',
+          ),
+        ],
+      );
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(home: PrivacySecurityScreen(contentLoader: loader)),
+    );
+    await tester.pumpAndSettle();
+
+    final point = find.text('Transparan');
+    await tester.ensureVisible(point);
+    await tester.tap(point);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.text('Isi kebijakan privasi dari backend.'), findsOneWidget);
+  });
+
   testWidgets('privacy screen reports reauthentication failures distinctly', (
     tester,
   ) async {

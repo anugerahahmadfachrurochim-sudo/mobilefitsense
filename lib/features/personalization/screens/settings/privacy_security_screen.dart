@@ -12,7 +12,10 @@ import '../../../../common/widgets/app_sheets.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
+import '../../../security/screens/secure_session_screen.dart';
 import '../../services/data_export_service.dart';
+import 'health_data_settings_screen.dart';
+import 'help/help_support_screen.dart';
 import 'settings_content_widgets.dart';
 
 typedef DeleteAccountAction = Future<void> Function();
@@ -126,6 +129,42 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
 
   static String _two(int value) => value.toString().padLeft(2, '0');
 
+  /// Each hero point opens the control it describes.
+  Future<void> _openHeroPoint(
+    BuildContext context,
+    int index,
+    SettingsContentItem policy,
+  ) async {
+    if (index == 0) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const HealthDataSettingsScreen(),
+        ),
+      );
+      return;
+    }
+    if (index == 1) {
+      await _showDocument(context, policy);
+      return;
+    }
+    if (index == 2) await _exportData();
+  }
+
+  /// Each security point opens the related security surface.
+  void _openSecurityPoint(BuildContext context, int index) {
+    if (index == 0) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const SecureSessionScreen()),
+      );
+      return;
+    }
+    if (index == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const HelpSupportScreen()),
+      );
+    }
+  }
+
   Future<void> _deleteAccount() async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showAppConfirmSheet(
@@ -212,7 +251,10 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
             padding: AppSizes.pagePadding,
             child: Column(
               children: [
-                SettingsContentHero(item: hero),
+                SettingsContentHero(
+                  item: hero,
+                  onPointTap: (index) => _openHeroPoint(context, index, policy),
+                ),
                 const SizedBox(height: AppSizes.medium),
                 _PrivacyActionCard(
                   item: location,
@@ -268,6 +310,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                 SettingsContentCard(
                   item: security,
                   icon: Icons.shield_outlined,
+                  onPointTap: (index) => _openSecurityPoint(context, index),
                 ),
                 const SizedBox(height: AppSizes.large),
               ],
