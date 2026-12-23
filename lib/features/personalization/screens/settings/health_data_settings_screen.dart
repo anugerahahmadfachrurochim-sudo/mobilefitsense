@@ -56,21 +56,20 @@ class HealthDataSettingsScreen extends StatelessWidget {
             content.item('health.quality') ?? fallback.item('health.quality')!;
 
         return Scaffold(
-          appBar: AppBar(title: Text(AppLocalizations.of(context).healthMenu)),
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context).settingsHealthData),
+          ),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,
             child: Column(
               children: [
                 SettingsContentHero(
                   item: hero,
-                  onPointTap: (index) => _open(
-                    context,
-                    switch (index) {
-                      0 => const LogHealthMeasurementScreen(),
-                      1 => const DataQualityScreen(),
-                      _ => const HealthAssessmentScreen(),
-                    },
-                  ),
+                  onPointTap: (index) => _open(context, switch (index) {
+                    0 => const LogHealthMeasurementScreen(),
+                    1 => const DataQualityScreen(),
+                    _ => const HealthAssessmentScreen(),
+                  }),
                 ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentCard(
@@ -123,14 +122,11 @@ class HealthDataSettingsScreen extends StatelessWidget {
                 SettingsContentCard(
                   item: quality,
                   icon: Icons.fact_check_outlined,
-                  onPointTap: (index) => _open(
-                    context,
-                    switch (index) {
-                      0 => const EditProfileScreen(),
-                      1 => const HealthSummaryScreen(),
-                      _ => const DataQualityScreen(),
-                    },
-                  ),
+                  onPointTap: (index) => _open(context, switch (index) {
+                    0 => const EditProfileScreen(),
+                    1 => const HealthSummaryScreen(),
+                    _ => const DataQualityScreen(),
+                  }),
                 ),
                 const SizedBox(height: AppSizes.large),
               ],

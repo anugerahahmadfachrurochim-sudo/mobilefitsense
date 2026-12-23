@@ -59,7 +59,7 @@ void main() {
       const MaterialApp(home: HealthDataSettingsScreen()),
     );
 
-    expect(find.text('Kesehatan & data'), findsOneWidget);
+    expect(find.text('Kesehatan & data'), findsNWidgets(2));
     expect(find.text('Pusat data kesehatan'), findsOneWidget);
     expect(find.text('Data tubuh'), findsOneWidget);
     expect(find.text('Riwayat pengukuran'), findsOneWidget);

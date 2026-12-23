@@ -12,6 +12,7 @@ const Map<String, String> settingsId = {
   'settings.fill_required': 'Field ini wajib diisi.',
   'settings.choose_gender': 'Pilih gender',
   'settings.notifications': 'Notifikasi',
+  'settings.health_data': 'Kesehatan & data',
   'settings.privacy': 'Privasi dan keamanan',
   'settings.help_center': 'Pusat bantuan',
   'settings.subtitle': 'Akun, notifikasi, privasi, dan bantuan',
@@ -91,6 +92,7 @@ const Map<String, String> settingsEn = {
   'settings.fill_required': 'This field is required.',
   'settings.choose_gender': 'Choose gender',
   'settings.notifications': 'Notifications',
+  'settings.health_data': 'Health & data',
   'settings.privacy': 'Privacy and security',
   'settings.help_center': 'Help center',
   'settings.subtitle': 'Account, notifications, privacy, and help',
@@ -180,6 +182,8 @@ extension SettingsText on AppLocalizations {
   String get notifications =>
       _text('settings.notifications', settingsId, settingsEn);
   String get privacy => _text('settings.privacy', settingsId, settingsEn);
+  String get settingsHealthData =>
+      _text('settings.health_data', settingsId, settingsEn);
   String get helpCenter =>
       _text('settings.help_center', settingsId, settingsEn);
   String get settingsSubtitle =>
