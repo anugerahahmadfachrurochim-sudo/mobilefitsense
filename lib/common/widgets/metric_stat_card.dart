@@ -29,48 +29,77 @@ class MetricStatCard extends StatelessWidget {
     final card = Card(
       margin: square ? EdgeInsets.zero : null,
       child: Padding(
-        // Square Home cards sit slightly below center so the value and label
-        // read lower inside the tile.
+        // Square Home cards sit slightly below center so the value reads
+        // lower, while the label stays pinned to the bottom edge.
         padding: square
             ? const EdgeInsets.fromLTRB(12, 32, 12, 12)
             : const EdgeInsets.all(12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: tint ?? colors.secondaryContainer,
-                  child:
-                      iconWidget ??
-                      Icon(icon ?? Icons.insights, size: 19, color: iconColor),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+        child: square
+            ? Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _iconAvatar(context, iconColor),
+                          const SizedBox(width: 8),
+                          Flexible(child: _valueText(context)),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: colors.onSurfaceVariant),
-            ),
-          ],
-        ),
+                  _labelText(colors),
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _iconAvatar(context, iconColor),
+                      const SizedBox(width: 8),
+                      Flexible(child: _valueText(context)),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _labelText(colors),
+                ],
+              ),
       ),
     );
     return square ? AspectRatio(aspectRatio: 1, child: card) : card;
+  }
+
+  Widget _iconAvatar(BuildContext context, Color iconColor) {
+    final colors = Theme.of(context).colorScheme;
+    return CircleAvatar(
+      radius: 18,
+      backgroundColor: tint ?? colors.secondaryContainer,
+      child:
+          iconWidget ??
+          Icon(icon ?? Icons.insights, size: 19, color: iconColor),
+    );
+  }
+
+  Widget _valueText(BuildContext context) {
+    return Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.headlineSmall
+          ?.copyWith(fontWeight: FontWeight.w600),
+    );
+  }
+
+  Widget _labelText(ColorScheme colors) {
+    return Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: colors.onSurfaceVariant),
+    );
   }
 }

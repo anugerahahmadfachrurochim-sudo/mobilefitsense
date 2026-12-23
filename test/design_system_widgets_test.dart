@@ -82,6 +82,16 @@ void main() {
         )
         .dy;
     expect(contentCenterY, closeTo(cardCenterY + 10, 0.5));
+
+    final cardFinder = find.descendant(
+      of: firstCard,
+      matching: find.byType(Card),
+    );
+    final cardBottom = tester.getBottomLeft(cardFinder).dy;
+    final cardCenterX = tester.getCenter(cardFinder).dx;
+    final labelFinder = find.text('Calories');
+    expect(tester.getBottomLeft(labelFinder).dy, closeTo(cardBottom - 12, 0.5));
+    expect(tester.getCenter(labelFinder).dx, closeTo(cardCenterX, 0.5));
   });
 
   testWidgets('insight card chevron opens the insight detail', (tester) async {
