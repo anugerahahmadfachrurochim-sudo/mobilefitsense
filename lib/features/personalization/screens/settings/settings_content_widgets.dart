@@ -132,6 +132,7 @@ class SettingsContentCard extends StatelessWidget {
     this.emphasized = false,
     this.onPointTap,
     this.trailing,
+    this.onHeaderTap,
   });
 
   final SettingsContentItem item;
@@ -145,6 +146,10 @@ class SettingsContentCard extends StatelessWidget {
   /// action on the card is running.
   final Widget? trailing;
 
+  /// Taps the title row only, leaving the card background inert. Use this when
+  /// the card also contains independently tappable points.
+  final VoidCallback? onHeaderTap;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -157,30 +162,7 @@ class SettingsContentCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: accent, size: emphasized ? 28 : 22),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: emphasized
-                          ? FontWeight.w600
-                          : FontWeight.w600,
-                      color: destructive ? accent : null,
-                    ),
-                  ),
-                ),
-                if (trailing != null)
-                  trailing!
-                else if (onTap != null)
-                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
-              ],
-            ),
+            _header(context, colors, accent),
             if (item.subtitle != null) ...[
               const SizedBox(height: 6),
               Text(
@@ -227,6 +209,37 @@ class SettingsContentCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _header(BuildContext context, ColorScheme colors, Color accent) {
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (icon != null) ...[
+          Icon(icon, color: accent, size: emphasized ? 28 : 22),
+          const SizedBox(width: 12),
+        ],
+        Expanded(
+          child: Text(
+            item.title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: destructive ? accent : null,
+            ),
+          ),
+        ),
+        if (trailing != null)
+          trailing!
+        else if (onTap != null || onHeaderTap != null)
+          Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+      ],
+    );
+    if (onHeaderTap == null) return header;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onHeaderTap,
+      child: header,
     );
   }
 }

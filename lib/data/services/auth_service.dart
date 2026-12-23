@@ -85,6 +85,18 @@ class AuthService {
     return (await signInWithGoogleAccount()).credential;
   }
 
+  /// Refreshes the Firebase session so recent-login-gated actions can run.
+  Future<void> reauthenticate() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final googleUser = await _authenticate();
+    final googleAuth = googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(
+      idToken: googleAuth.idToken,
+    );
+    await user.reauthenticateWithCredential(credential);
+  }
+
   Future<void> signOut() async {
     await Future.wait([_auth.signOut(), _googleSignIn.signOut()]);
   }

@@ -48,6 +48,7 @@ const Map<String, String> settingsId = {
   'settings.delete_account_failed': 'Akun belum bisa dihapus. Periksa koneksi atau hubungi dukungan jika masalah berlanjut.',
   'settings.delete_account_reauth_required': 'Sesi keamanan sudah kedaluwarsa. Masuk kembali untuk mengonfirmasi identitas, lalu coba hapus akun lagi.',
   'settings.delete_account_success': 'Akun berhasil dihapus.',
+  'settings.reauth_success': 'Sesi login diperbarui.',
   'settings.support_and_about': 'Bantuan & tentang',
   'settings.help_center_body': 'Butuh bantuan? Kirim pertanyaan ke support@fitsense.app dan kami akan membantu.',
   'settings.licenses': 'Lisensi open source',
@@ -70,15 +71,13 @@ const Map<String, String> settingsId = {
   'settings.server_address_saved':
       'Tersimpan. Mulai ulang aplikasi untuk menerapkan.',
   'settings.notification_controls': 'Kontrol notifikasi',
-  'settings.notification_controls_body':
-      'Switch di halaman ini disimpan lokal di perangkat. Notifikasi dari server tetap mengikuti pengaturan sistem dan push.',
+  'settings.notification_controls_body': 'Switch di halaman ini disimpan lokal di perangkat. Notifikasi dari server tetap mengikuti pengaturan sistem dan push.',
   'settings.notification_unread_count': '{count} notifikasi belum dibaca',
   'settings.notification_mark_all': 'Tandai semua',
   'settings.notification_open_inbox': 'Kotak masuk',
   'settings.notification_recent': 'Notifikasi terbaru',
   'settings.notification_health_title': 'Notifikasi kesehatan',
-  'settings.notification_health_body':
-      'Peringatan kesehatan hanya membantu mengingatkan peninjauan data; bukan diagnosis dan bukan pengganti layanan medis.',
+  'settings.notification_health_body': 'Peringatan kesehatan hanya membantu mengingatkan peninjauan data; bukan diagnosis dan bukan pengganti layanan medis.',
   'settings.notification_no_alerts': 'Belum ada peringatan kesehatan.',
 };
 
@@ -130,6 +129,7 @@ const Map<String, String> settingsEn = {
   'settings.delete_account_failed': 'The account could not be deleted. Check your connection or contact support if the problem continues.',
   'settings.delete_account_reauth_required': 'For security, sign in again to confirm your identity, then try deleting the account again.',
   'settings.delete_account_success': 'Account deleted.',
+  'settings.reauth_success': 'Sign-in session refreshed.',
   'settings.support_and_about': 'Support & about',
   'settings.help_center_body':
       'Need help? Email support@fitsense.app and we will help.',
@@ -152,15 +152,13 @@ const Map<String, String> settingsEn = {
   'settings.server_address': 'Server address',
   'settings.server_address_saved': 'Saved. Restart the app to apply.',
   'settings.notification_controls': 'Notification controls',
-  'settings.notification_controls_body':
-      'The switches on this page are stored locally on the device. Server notifications still follow the system and push settings.',
+  'settings.notification_controls_body': 'The switches on this page are stored locally on the device. Server notifications still follow the system and push settings.',
   'settings.notification_unread_count': '{count} unread notifications',
   'settings.notification_mark_all': 'Mark all',
   'settings.notification_open_inbox': 'Inbox',
   'settings.notification_recent': 'Recent notifications',
   'settings.notification_health_title': 'Health notifications',
-  'settings.notification_health_body':
-      'Health alerts only help you remember to review your data; they are not a diagnosis and not a replacement for medical care.',
+  'settings.notification_health_body': 'Health alerts only help you remember to review your data; they are not a diagnosis and not a replacement for medical care.',
   'settings.notification_no_alerts': 'No health alerts yet.',
 };
 
@@ -244,6 +242,8 @@ extension SettingsText on AppLocalizations {
       _text('settings.delete_account_reauth_required', settingsId, settingsEn);
   String get settingsDeleteAccountSuccess =>
       _text('settings.delete_account_success', settingsId, settingsEn);
+  String get settingsReauthSuccess =>
+      _text('settings.reauth_success', settingsId, settingsEn);
   String get settingsSupportAndAbout =>
       _text('settings.support_and_about', settingsId, settingsEn);
   String get settingsHelpCenterBody =>

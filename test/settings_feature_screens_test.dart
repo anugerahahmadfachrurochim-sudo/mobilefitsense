@@ -11,6 +11,7 @@ import 'package:mobile/features/notifications/screens/connection_status_screen.d
 import 'package:mobile/features/personalization/screens/settings/help/support/support_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/privacy/privacy_detail_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy_security_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -137,6 +138,72 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
     expect(find.byIcon(Icons.close), findsOneWidget);
     expect(find.text('Isi kebijakan privasi dari backend.'), findsOneWidget);
+  });
+
+  testWidgets('privacy deletion points open their own page', (tester) async {
+    Future<SettingsContentPage> loader({
+      required String page,
+      required String locale,
+    }) async {
+      return SettingsContentPage(
+        page: page,
+        locale: locale,
+        items: const [
+          SettingsContentItem(
+            key: 'privacy.hero',
+            page: 'privacy',
+            section: 'overview',
+            contentType: 'hero',
+            title: 'Privasi & keamanan',
+          ),
+          SettingsContentItem(
+            key: 'privacy.delete',
+            page: 'privacy',
+            section: 'data',
+            contentType: 'destructive',
+            title: 'Hapus akun',
+            subtitle: 'Hapus akun Firebase dan data terkait.',
+            points: [
+              SettingsContentPoint(
+                title: 'Sebelum menghapus',
+                body: 'Ekspor dulu.',
+              ),
+              SettingsContentPoint(
+                title: 'Login ulang',
+                body: 'Masuk kembali.',
+              ),
+              SettingsContentPoint(
+                title: 'Tidak dapat dibatalkan',
+                body: 'Pastikan keputusan.',
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(home: PrivacySecurityScreen(contentLoader: loader)),
+    );
+    await tester.pumpAndSettle();
+
+    final point = find.text('Tidak dapat dibatalkan');
+    await tester.scrollUntilVisible(
+      point,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(point);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PrivacyDetailScreen), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PrivacyDetailScreen),
+        matching: find.text('Hapus akun'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('privacy screen reports reauthentication failures distinctly', (

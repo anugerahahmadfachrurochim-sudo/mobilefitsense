@@ -10,12 +10,14 @@ import '../../../../bindings/app_bindings.dart';
 import '../../../../common/widgets/app_card.dart';
 import '../../../../common/widgets/app_sheets.dart';
 import '../../../../data/models/settings_content.dart';
+import '../../../../data/services/auth_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../security/screens/secure_session_screen.dart';
 import '../../services/data_export_service.dart';
 import 'health_data_settings_screen.dart';
 import 'help/support/support_screen.dart';
+import 'privacy/privacy_detail_screen.dart';
 import 'settings_content_widgets.dart';
 
 typedef DeleteAccountAction = Future<void> Function();
@@ -165,6 +167,70 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
     }
   }
 
+  /// Each deletion point opens its own page with the matching control.
+  void _openDeletePoint(
+    BuildContext context,
+    SettingsContentItem item,
+    int index,
+  ) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final point = index >= 0 && index < item.points.length
+        ? item.points[index]
+        : null;
+    final action = switch (index) {
+      0 => FilledButton.icon(
+        onPressed: _exportData,
+        icon: const Icon(Icons.download_outlined),
+        label: Text(l10n.settingsExportData),
+      ),
+      1 => FilledButton.icon(
+        onPressed: () => _refreshLogin(context),
+        icon: const Icon(Icons.login),
+        label: Text(l10n.continueWithGoogle),
+      ),
+      2 => FilledButton.icon(
+        onPressed: _deleteAccount,
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.error,
+          foregroundColor: colors.onError,
+        ),
+        icon: const Icon(Icons.delete_forever_outlined),
+        label: Text(l10n.settingsDeleteAccount),
+      ),
+      _ => null,
+    };
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PrivacyDetailScreen(
+          itemId: item.key,
+          pointIndex: index,
+          fallbackTitle: point?.title ?? item.title,
+          fallbackBody: point?.body ?? item.body ?? item.subtitle ?? '',
+          contentLoader: widget.contentLoader,
+          action: action,
+        ),
+      ),
+    );
+  }
+
+  /// Re-runs the Google sign-in so Firebase accepts a recent-login action.
+  Future<void> _refreshLogin(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final auth = AppBindingsScope.maybeOf(context)?.authService;
+      await (auth ?? AuthService()).reauthenticate();
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsReauthSuccess)),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsDeleteAccountReauthRequired)),
+      );
+    }
+  }
+
   Future<void> _deleteAccount() async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showAppConfirmSheet(
@@ -284,7 +350,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                   item: delete,
                   icon: Icons.delete_forever_outlined,
                   destructive: true,
-                  onTap: _deleting ? null : _deleteAccount,
+                  onHeaderTap: _deleting ? null : _deleteAccount,
                   trailing: _deleting
                       ? const SizedBox(
                           width: 22,
@@ -292,9 +358,8 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : null,
-                  onPointTap: (index) {
-                    if (index == 0) _exportData();
-                  },
+                  onPointTap: (index) =>
+                      _openDeletePoint(context, delete, index),
                 ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentCard(
