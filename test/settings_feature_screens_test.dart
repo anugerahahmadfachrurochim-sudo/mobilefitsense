@@ -7,6 +7,7 @@ import 'package:mobile/features/personalization/screens/settings/account_setting
 import 'package:mobile/features/personalization/screens/settings/help/help_about_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_detail_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_faq_screen.dart';
+import 'package:mobile/features/notifications/screens/connection_status_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_support_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
@@ -274,6 +275,48 @@ void main() {
     expect(find.text('support@fitsense.app'), findsOneWidget);
     expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
     expect(find.text('Salin email'), findsOneWidget);
+  });
+
+  testWidgets('support checklist points open their screens', (tester) async {
+    Future<SettingsContentPage> loader({
+      required String page,
+      required String locale,
+    }) async {
+      return SettingsContentPage(
+        page: page,
+        locale: locale,
+        items: const [
+          SettingsContentItem(
+            key: 'help.support',
+            page: 'help',
+            section: 'support',
+            contentType: 'item',
+            title: 'Hubungi dukungan',
+            body: 'Email support@fitsense.app.',
+            points: [
+              SettingsContentPoint(
+                title: 'Masalah teknis',
+                body: 'Sertakan langkah reproduksi.',
+              ),
+              SettingsContentPoint(
+                title: 'Masalah data',
+                body: 'Sertakan jenis data.',
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(home: HelpSupportScreen(contentLoader: loader)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Masalah teknis'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ConnectionStatusScreen), findsOneWidget);
   });
 
   testWidgets('settings hub navigates to separate feature screens', (

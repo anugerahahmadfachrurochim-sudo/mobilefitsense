@@ -5,6 +5,8 @@ import '../../../../../common/widgets/app_card.dart';
 import '../../../../../data/models/settings_content.dart';
 import '../../../../../localization/app_localizations.dart';
 import '../../../../../utils/constants/app_sizes.dart';
+import '../../../../notifications/screens/connection_status_screen.dart';
+import '../health_data_settings_screen.dart';
 import '../settings_content_widgets.dart';
 
 /// Support information from the backend help catalog, with the address ready
@@ -17,6 +19,23 @@ class HelpSupportScreen extends StatelessWidget {
   static const fallbackEmail = 'support@fitsense.app';
 
   static final _emailPattern = RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+');
+
+  /// Each checklist point opens the surface it talks about.
+  void _openPoint(BuildContext context, int index) {
+    if (index == 0) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const ConnectionStatusScreen()),
+      );
+      return;
+    }
+    if (index == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const HealthDataSettingsScreen(),
+        ),
+      );
+    }
+  }
 
   static String _emailFor(SettingsContentItem item) {
     final text = [
@@ -63,41 +82,52 @@ class HelpSupportScreen extends StatelessWidget {
                     ],
                     for (final (index, point) in support.points.indexed) ...[
                       const SizedBox(height: AppSizes.small),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 11,
-                            backgroundColor: colors.primaryContainer,
-                            child: Text(
-                              '${index + 1}',
-                              style: TextStyle(
-                                color: colors.onPrimaryContainer,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  point.title,
-                                  style: const TextStyle(
+                      InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _openPoint(context, index),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              CircleAvatar(
+                                radius: 11,
+                                backgroundColor: colors.primaryContainer,
+                                child: Text(
+                                  '${index + 1}',
+                                  style: TextStyle(
+                                    color: colors.onPrimaryContainer,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                if (point.body.isNotEmpty)
-                                  Text(
-                                    point.body,
-                                    style: const TextStyle(height: 1.35),
-                                  ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      point.title,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    if (point.body.isNotEmpty)
+                                      Text(
+                                        point.body,
+                                        style: const TextStyle(height: 1.35),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ],
