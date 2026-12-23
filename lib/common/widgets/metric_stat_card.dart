@@ -107,7 +107,7 @@ class MetricStatCard extends StatelessWidget {
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.labelLarge?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
+        color: theme.colorScheme.onSurface,
         fontSize: 15,
         fontWeight: FontWeight.w600,
         height: 1.2,
