@@ -29,7 +29,11 @@ class MetricStatCard extends StatelessWidget {
     final card = Card(
       margin: square ? EdgeInsets.zero : null,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        // Square Home cards sit slightly below center so the value and label
+        // read lower inside the tile.
+        padding: square
+            ? const EdgeInsets.fromLTRB(12, 32, 12, 12)
+            : const EdgeInsets.all(12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

@@ -65,9 +65,23 @@ void main() {
     expect(find.text('Calories'), findsOneWidget);
     expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
     for (var i = 0; i < 2; i++) {
-      final size = tester.getSize(find.byType(Card).at(i));
-      expect(size.width, closeTo(size.height, 0.01));
+      final cardFinder = find.byType(MetricStatCard).at(i);
+      final cardSize = tester.getSize(
+        find.descendant(of: cardFinder, matching: find.byType(Card)),
+      );
+      expect(cardSize.width, closeTo(cardSize.height, 0.01));
     }
+
+    final firstCard = find.byType(MetricStatCard).first;
+    final cardCenterY = tester
+        .getCenter(find.descendant(of: firstCard, matching: find.byType(Card)))
+        .dy;
+    final contentCenterY = tester
+        .getCenter(
+          find.descendant(of: firstCard, matching: find.byType(Column)).first,
+        )
+        .dy;
+    expect(contentCenterY, closeTo(cardCenterY + 10, 0.5));
   });
 
   testWidgets('insight card chevron opens the insight detail', (tester) async {
