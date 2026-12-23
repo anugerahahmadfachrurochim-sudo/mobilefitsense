@@ -123,7 +123,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: HelpAboutScreen()));
 
-    expect(find.text('Bantuan & tentang'), findsOneWidget);
+    expect(find.text('Bantuan & tentang'), findsNWidgets(2));
     expect(find.text('Pusat bantuan'), findsOneWidget);
     expect(find.text('Pertanyaan yang sering ditanyakan'), findsOneWidget);
     expect(find.text('Lisensi open source'), findsOneWidget);
@@ -144,7 +144,7 @@ void main() {
         of: find.byType(HelpDetailScreen),
         matching: find.text('Bagaimana cara mengubah profil?'),
       ),
-      findsOneWidget,
+      findsWidgets,
     );
     expect(find.textContaining('Lengkapi field'), findsOneWidget);
   });
@@ -209,7 +209,7 @@ void main() {
         of: find.byType(HelpDetailScreen),
         matching: find.text('Jawaban cepat'),
       ),
-      findsOneWidget,
+      findsWidgets,
     );
     expect(find.text('Buka pertanyaan yang sesuai.'), findsOneWidget);
   });

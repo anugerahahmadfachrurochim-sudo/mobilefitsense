@@ -85,7 +85,9 @@ class HelpAboutScreen extends StatelessWidget {
             content.item('help.version') ?? fallback.item('help.version')!;
 
         return Scaffold(
-          appBar: AppBar(title: Text(AppLocalizations.of(context).settings)),
+          appBar: AppBar(
+            title: Text(AppLocalizations.of(context).settingsSupportAndAbout),
+          ),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,
             child: Column(

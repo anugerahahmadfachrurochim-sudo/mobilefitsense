@@ -48,7 +48,9 @@ class HelpDetailScreen extends StatelessWidget {
         final topic = helpTopicFor(itemId, pointIndex);
         final l10n = AppLocalizations.of(context);
         return Scaffold(
-          appBar: AppBar(title: Text(l10n.settings)),
+          appBar: AppBar(
+            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           body: ListView(
             padding: AppSizes.pagePadding,
             children: [
