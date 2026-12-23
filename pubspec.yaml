@@ -83,6 +83,7 @@ flutter:
     - assets/images/people/
     - assets/images/food/
     - assets/logo/logo.png
+    - assets/logo/logo-foreground.png
     - assets/logo/logo-FitSense.png
     - assets/logo/logo.ico
 

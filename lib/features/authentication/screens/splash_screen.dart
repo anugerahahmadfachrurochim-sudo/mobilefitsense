@@ -60,6 +60,6 @@ class _PulseLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset('assets/logo/logo.png', width: 112, height: 112);
+    return Image.asset('assets/logo/logo-foreground.png', width: 112, height: 112);
   }
 }
