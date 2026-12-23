@@ -280,31 +280,21 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
                   onTap: _exporting ? null : _exportData,
                 ),
                 const SizedBox(height: AppSizes.small),
-                AppCard(
-                  padding: EdgeInsets.zero,
-                  child: ListTile(
-                    leading: Icon(
-                      Icons.delete_forever_outlined,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    title: Text(
-                      delete.title,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    subtitle: delete.subtitle == null
-                        ? null
-                        : Text(delete.subtitle!),
-                    trailing: _deleting
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.chevron_right),
-                    onTap: _deleting ? null : _deleteAccount,
-                  ),
+                SettingsContentCard(
+                  item: delete,
+                  icon: Icons.delete_forever_outlined,
+                  destructive: true,
+                  onTap: _deleting ? null : _deleteAccount,
+                  trailing: _deleting
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : null,
+                  onPointTap: (index) {
+                    if (index == 0) _exportData();
+                  },
                 ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentCard(

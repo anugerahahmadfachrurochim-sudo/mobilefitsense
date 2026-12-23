@@ -131,6 +131,7 @@ class SettingsContentCard extends StatelessWidget {
     this.destructive = false,
     this.emphasized = false,
     this.onPointTap,
+    this.trailing,
   });
 
   final SettingsContentItem item;
@@ -139,6 +140,10 @@ class SettingsContentCard extends StatelessWidget {
   final bool destructive;
   final bool emphasized;
   final ValueChanged<int>? onPointTap;
+
+  /// Replaces the chevron, for example with a progress indicator while an
+  /// action on the card is running.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +175,9 @@ class SettingsContentCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (onTap != null)
+                if (trailing != null)
+                  trailing!
+                else if (onTap != null)
                   Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
               ],
             ),
