@@ -49,7 +49,7 @@ class MetricStatCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  _labelText(colors),
+                  _labelText(context),
                 ],
               )
             : Column(
@@ -64,7 +64,7 @@ class MetricStatCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  _labelText(colors),
+                  _labelText(context),
                 ],
               ),
       ),
@@ -84,22 +84,33 @@ class MetricStatCard extends StatelessWidget {
   }
 
   Widget _valueText(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final empty = value.trim().isEmpty || value.trim() == '--';
     return Text(
       value,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.headlineSmall
-          ?.copyWith(fontWeight: FontWeight.w600),
+      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.5,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        color: empty ? colors.onSurfaceVariant : null,
+      ),
     );
   }
 
-  Widget _labelText(ColorScheme colors) {
+  Widget _labelText(BuildContext context) {
+    final theme = Theme.of(context);
     return Text(
       label,
       textAlign: TextAlign.center,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: colors.onSurfaceVariant),
+      style: theme.textTheme.labelLarge?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+        fontWeight: FontWeight.w500,
+        height: 1.2,
+      ),
     );
   }
 }
