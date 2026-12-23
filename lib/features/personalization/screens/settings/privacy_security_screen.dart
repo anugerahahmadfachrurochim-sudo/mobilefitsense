@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../bindings/app_bindings.dart';
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/app_sheets.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -49,23 +50,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
     }
 
     setState(() => _exporting = true);
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => AlertDialog(
-        content: Row(
-          children: [
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2.5),
-            ),
-            const SizedBox(width: 16),
-            Expanded(child: Text(l10n.settingsExportPreparing)),
-          ],
-        ),
-      ),
-    );
+    showAppLoadingSheet(context, message: l10n.settingsExportPreparing);
 
     String? json;
     try {
@@ -117,35 +102,25 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
 
   Future<void> _showExportFallback(String json) {
     final l10n = AppLocalizations.of(context);
-    return showDialog<void>(
+    return showAppDocumentSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.settingsExportData),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: SelectableText(json, style: const TextStyle(fontSize: 11)),
-          ),
+      title: l10n.settingsExportData,
+      content: SelectableText(json, style: const TextStyle(fontSize: 11)),
+      closeLabel: l10n.close,
+      actionsBuilder: (sheetContext) => [
+        TextButton(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            await Clipboard.setData(ClipboardData(text: json));
+            if (!sheetContext.mounted) return;
+            Navigator.pop(sheetContext);
+            messenger.showSnackBar(
+              SnackBar(content: Text(l10n.settingsExportCopied)),
+            );
+          },
+          child: Text(l10n.settingsExportCopy),
         ),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              await Clipboard.setData(ClipboardData(text: json));
-              if (!dialogContext.mounted) return;
-              Navigator.pop(dialogContext);
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.settingsExportCopied)),
-              );
-            },
-            child: Text(l10n.settingsExportCopy),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -153,25 +128,13 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
 
   Future<void> _deleteAccount() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.settingsDeleteAccount),
-        content: Text(l10n.settingsDeleteAccountConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            child: Text(l10n.settingsDeleteAccount),
-          ),
-        ],
-      ),
+      title: l10n.settingsDeleteAccount,
+      message: l10n.settingsDeleteAccountConfirm,
+      confirmLabel: l10n.settingsDeleteAccount,
+      cancelLabel: l10n.cancel,
+      destructive: true,
     );
     if (confirmed != true || !mounted) return;
 
@@ -316,26 +279,18 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
   }
 
   Future<void> _showDocument(BuildContext context, SettingsContentItem item) {
-    return showDialog<void>(
+    return showAppDocumentSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(item.title),
-        content: SingleChildScrollView(
-          child: Text(
-            [
-              if (item.subtitle != null) item.subtitle!,
-              if (item.body != null) item.body!,
-              for (final point in item.points) '${point.title}: ${point.body}',
-            ].join('\n\n'),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).close),
-          ),
-        ],
+      title: item.title,
+      content: Text(
+        [
+          if (item.subtitle != null) item.subtitle!,
+          if (item.body != null) item.body!,
+          for (final point in item.points) '${point.title}: ${point.body}',
+        ].join('\n\n'),
+        style: const TextStyle(height: 1.5),
       ),
+      closeLabel: AppLocalizations.of(context).close,
     );
   }
 }

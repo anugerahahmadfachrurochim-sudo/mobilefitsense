@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 
@@ -22,22 +23,13 @@ class SessionDetailScreen extends StatelessWidget {
 
   Future<void> _revoke(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.revokeSession),
-        content: Text(l10n.revokeConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.revokeSession),
-          ),
-        ],
-      ),
+      title: l10n.revokeSession,
+      message: l10n.revokeConfirm,
+      confirmLabel: l10n.revokeSession,
+      cancelLabel: l10n.cancel,
+      destructive: true,
     );
     if (confirmed != true || revoker == null) return;
     await revoker!(session.id);

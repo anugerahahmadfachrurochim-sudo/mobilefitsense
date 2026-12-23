@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../common/widgets/app_sheets.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
@@ -42,9 +43,9 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
 
   Future<void> _add() async {
     final l10n = AppLocalizations.of(context);
-    final input = await showDialog<BodyMetricInput>(
+    final input = await showAppSheet<BodyMetricInput>(
       context: context,
-      builder: (_) => const _AddBodyMetricDialog(),
+      builder: (_) => const _AddBodyMetricSheet(),
     );
     if (input == null || !mounted) return;
     try {
@@ -141,14 +142,14 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   }
 }
 
-class _AddBodyMetricDialog extends StatefulWidget {
-  const _AddBodyMetricDialog();
+class _AddBodyMetricSheet extends StatefulWidget {
+  const _AddBodyMetricSheet();
 
   @override
-  State<_AddBodyMetricDialog> createState() => _AddBodyMetricDialogState();
+  State<_AddBodyMetricSheet> createState() => _AddBodyMetricSheetState();
 }
 
-class _AddBodyMetricDialogState extends State<_AddBodyMetricDialog> {
+class _AddBodyMetricSheetState extends State<_AddBodyMetricSheet> {
   final _weight = TextEditingController();
   final _fat = TextEditingController();
   final _muscle = TextEditingController();
@@ -178,84 +179,119 @@ class _AddBodyMetricDialogState extends State<_AddBodyMetricDialog> {
       waistCm: _value(_waist),
       measuredAt: DateTime.now(),
     );
-    return AlertDialog(
-      title: Text(l10n.logBodyMetric),
-      content: SingleChildScrollView(
-        child: Builder(
-          builder: (context) {
-            final colors = Theme.of(context).colorScheme;
-            final fields = [
-              TextField(
-                controller: _weight,
-                onChanged: (_) => setState(() {}),
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.weightKg),
-              ),
-              TextField(
-                controller: _fat,
-                onChanged: (_) => setState(() {}),
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.bodyFatPercent),
-              ),
-              TextField(
-                controller: _muscle,
-                onChanged: (_) => setState(() {}),
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.muscleMassKg),
-              ),
-              TextField(
-                controller: _waist,
-                onChanged: (_) => setState(() {}),
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: l10n.waistCm),
-              ),
-            ];
-            return Theme(
-              // One shared surface: borderless fields split by thin dividers.
-              data: Theme.of(context).copyWith(
-                inputDecorationTheme: const InputDecorationTheme(
-                  filled: false,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                ),
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: .45),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: colors.outline),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var index = 0; index < fields.length; index++) ...[
-                      if (index > 0) const Divider(height: 1),
-                      fields[index],
-                    ],
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 4,
+        bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: input.hasValue
-              ? () => Navigator.pop(context, input)
-              : null,
-          child: Text(l10n.save),
-        ),
-      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.logBodyMetric,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 16),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Builder(
+                builder: (context) {
+                  final colors = Theme.of(context).colorScheme;
+                  final fields = [
+                    TextField(
+                      controller: _weight,
+                      onChanged: (_) => setState(() {}),
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l10n.weightKg),
+                    ),
+                    TextField(
+                      controller: _fat,
+                      onChanged: (_) => setState(() {}),
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l10n.bodyFatPercent,
+                      ),
+                    ),
+                    TextField(
+                      controller: _muscle,
+                      onChanged: (_) => setState(() {}),
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l10n.muscleMassKg),
+                    ),
+                    TextField(
+                      controller: _waist,
+                      onChanged: (_) => setState(() {}),
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l10n.waistCm),
+                    ),
+                  ];
+                  return Theme(
+                    // One shared surface: borderless fields split by thin dividers.
+                    data: Theme.of(context).copyWith(
+                      inputDecorationTheme: const InputDecorationTheme(
+                        filled: false,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest.withValues(
+                          alpha: .45,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: colors.outline),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < fields.length;
+                            index++
+                          ) ...[
+                            if (index > 0) const Divider(height: 1),
+                            fields[index],
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.cancel),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: input.hasValue
+                      ? () => Navigator.pop(context, input)
+                      : null,
+                  child: Text(l10n.save),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

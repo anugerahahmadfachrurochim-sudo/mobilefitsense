@@ -1,27 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
+import '../../../common/widgets/app_sheets.dart';
 import '../../../localization/app_localizations.dart';
 import '../screens/onboarding_screen.dart';
 
 /// Confirms, clears this user's local data, signs out, and returns to auth.
 Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showAppConfirmSheet(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.signOut),
-      content: Text(l10n.confirmSignOut),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text(l10n.signOut),
-        ),
-      ],
-    ),
+    title: l10n.signOut,
+    message: l10n.confirmSignOut,
+    confirmLabel: l10n.signOut,
+    cancelLabel: l10n.cancel,
+    destructive: true,
   );
   if (confirmed != true || !context.mounted) return;
 

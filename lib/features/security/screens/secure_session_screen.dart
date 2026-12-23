@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
@@ -57,43 +58,31 @@ class _SecureSessionScreenState extends State<SecureSessionScreen>
       ),
     );
     if (revoked == true && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.sessionRevoked)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.sessionRevoked)));
     }
   }
 
   Future<void> _revoke(UserSessionModel session) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.revokeSession),
-        content: Text(l10n.revokeConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.revokeSession),
-          ),
-        ],
-      ),
+      title: l10n.revokeSession,
+      message: l10n.revokeConfirm,
+      confirmLabel: l10n.revokeSession,
+      cancelLabel: l10n.cancel,
+      destructive: true,
     );
     if (confirmed != true || !mounted) return;
     try {
       await _controller.revoke(session.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.sessionRevoked)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.sessionRevoked)));
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.saveFailed)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
     }
   }
 

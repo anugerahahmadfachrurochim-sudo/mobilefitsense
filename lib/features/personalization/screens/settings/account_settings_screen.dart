@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
+import '../../../../common/widgets/app_sheets.dart';
 import '../../../../config/app_config.dart';
 import '../../../../data/models/account_identity.dart';
 import '../../../../data/models/settings_content.dart';
@@ -99,27 +100,14 @@ class AccountSettingsScreen extends StatelessWidget {
   /// rebuild. The value is read again on the next launch.
   Future<void> _editServerAddress(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: AppConfig.apiBaseUrl);
-    final value = await showDialog<String>(
+    final value = await showAppTextInputSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.serverAddress),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.url,
-          autocorrect: false,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
+      title: l10n.serverAddress,
+      initialValue: AppConfig.apiBaseUrl,
+      saveLabel: l10n.save,
+      cancelLabel: l10n.cancel,
+      keyboardType: TextInputType.url,
+      autocorrect: false,
     );
     if (value == null || !context.mounted) return;
     await PreferencesService().saveApiBaseUrl(value);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/activity_list_tile.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
@@ -246,22 +247,13 @@ class _ActivityScreenState extends State<ActivityScreen>
     ActivityRecord record,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(record.title.isEmpty ? record.kind.name : record.title),
-        content: Text(l10n.deleteConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.deleteLabel),
-          ),
-        ],
-      ),
+      title: record.title.isEmpty ? record.kind.name : record.title,
+      message: l10n.deleteConfirm,
+      confirmLabel: l10n.deleteLabel,
+      cancelLabel: l10n.cancel,
+      destructive: true,
     );
     return confirmed ?? false;
   }

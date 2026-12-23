@@ -5,6 +5,7 @@ import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
 import '../../../common/widgets/app_asset_image.dart';
 import '../../../common/widgets/app_options_sheet.dart';
+import '../../../common/widgets/app_sheets.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../utils/locale/reload_on_locale.dart';
 import '../controllers/nutrition_controller.dart';
@@ -44,9 +45,9 @@ class _NutritionScreenState extends State<NutritionScreen>
 
   Future<void> _addEntry() async {
     final l10n = AppLocalizations.of(context);
-    final input = await showDialog<NutritionEntryInput>(
+    final input = await showAppSheet<NutritionEntryInput>(
       context: context,
-      builder: (_) => const _AddNutritionDialog(),
+      builder: (_) => const _AddNutritionSheet(),
     );
     if (input == null || !mounted) return;
     try {
@@ -259,14 +260,14 @@ class _Total extends StatelessWidget {
   }
 }
 
-class _AddNutritionDialog extends StatefulWidget {
-  const _AddNutritionDialog();
+class _AddNutritionSheet extends StatefulWidget {
+  const _AddNutritionSheet();
 
   @override
-  State<_AddNutritionDialog> createState() => _AddNutritionDialogState();
+  State<_AddNutritionSheet> createState() => _AddNutritionSheetState();
 }
 
-class _AddNutritionDialogState extends State<_AddNutritionDialog> {
+class _AddNutritionSheetState extends State<_AddNutritionSheet> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _calories = TextEditingController();
@@ -293,126 +294,165 @@ class _AddNutritionDialogState extends State<_AddNutritionDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.logMeal),
-      content: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Builder(
-            builder: (context) {
-              final colors = Theme.of(context).colorScheme;
-              return Theme(
-                // One shared surface: the fields themselves are borderless
-                // and transparent, separated by thin dividers.
-                data: Theme.of(context).copyWith(
-                  inputDecorationTheme: const InputDecorationTheme(
-                    filled: false,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                  ),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest.withValues(
-                      alpha: .45,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: colors.outline),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextFormField(
-                        controller: _name,
-                        decoration: InputDecoration(labelText: l10n.mealName),
-                        validator: (value) =>
-                            (value == null || value.trim().isEmpty)
-                            ? l10n.nameRequired
-                            : null,
-                      ),
-                      const Divider(height: 1),
-                      TextFormField(
-                        controller: _calories,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: l10n.caloriesKcal,
-                        ),
-                        validator: (value) =>
-                            double.tryParse(value ?? '') == null
-                            ? l10n.invalidNumberInput
-                            : null,
-                      ),
-                      const Divider(height: 1),
-                      AppSelectField<String>(
-                        label: l10n.mealType,
-                        value: _mealType,
-                        searchHint: l10n.search,
-                        noResultsLabel: l10n.noResults,
-                        options: [
-                          AppOption(value: 'breakfast', label: l10n.breakfast),
-                          AppOption(value: 'lunch', label: l10n.lunch),
-                          AppOption(value: 'dinner', label: l10n.dinner),
-                          AppOption(value: 'snack', label: l10n.snack),
-                        ],
-                        onChanged: (value) => setState(() => _mealType = value),
-                      ),
-                      const Divider(height: 1),
-                      TextFormField(
-                        controller: _protein,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: l10n.proteinGrams,
-                        ),
-                      ),
-                      const Divider(height: 1),
-                      TextFormField(
-                        controller: _carbs,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(labelText: l10n.carbsGrams),
-                      ),
-                      const Divider(height: 1),
-                      TextFormField(
-                        controller: _fat,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(labelText: l10n.fatGrams),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 4,
+        bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (!(_formKey.currentState?.validate() ?? false)) return;
-            Navigator.pop(
-              context,
-              NutritionEntryInput(
-                name: _name.text.trim(),
-                calories: double.parse(_calories.text.trim()),
-                mealType: _mealType,
-                proteinG: _number(_protein),
-                carbsG: _number(_carbs),
-                fatG: _number(_fat),
-                consumedAt: DateTime.now(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.logMeal,
+            style: Theme.of(context).textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 16),
+          Flexible(
+            child: SingleChildScrollView(
+              child: Form(
+                key: _formKey,
+                child: Builder(
+                  builder: (context) {
+                    final colors = Theme.of(context).colorScheme;
+                    return Theme(
+                      // One shared surface: the fields themselves are borderless
+                      // and transparent, separated by thin dividers.
+                      data: Theme.of(context).copyWith(
+                        inputDecorationTheme: const InputDecorationTheme(
+                          filled: false,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                        ),
+                      ),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHighest.withValues(
+                            alpha: .45,
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: colors.outline),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextFormField(
+                              controller: _name,
+                              decoration: InputDecoration(
+                                labelText: l10n.mealName,
+                              ),
+                              validator: (value) =>
+                                  (value == null || value.trim().isEmpty)
+                                  ? l10n.nameRequired
+                                  : null,
+                            ),
+                            const Divider(height: 1),
+                            TextFormField(
+                              controller: _calories,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: l10n.caloriesKcal,
+                              ),
+                              validator: (value) =>
+                                  double.tryParse(value ?? '') == null
+                                  ? l10n.invalidNumberInput
+                                  : null,
+                            ),
+                            const Divider(height: 1),
+                            AppSelectField<String>(
+                              label: l10n.mealType,
+                              value: _mealType,
+                              searchHint: l10n.search,
+                              noResultsLabel: l10n.noResults,
+                              options: [
+                                AppOption(
+                                  value: 'breakfast',
+                                  label: l10n.breakfast,
+                                ),
+                                AppOption(value: 'lunch', label: l10n.lunch),
+                                AppOption(value: 'dinner', label: l10n.dinner),
+                                AppOption(value: 'snack', label: l10n.snack),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _mealType = value),
+                            ),
+                            const Divider(height: 1),
+                            TextFormField(
+                              controller: _protein,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: l10n.proteinGrams,
+                              ),
+                            ),
+                            const Divider(height: 1),
+                            TextFormField(
+                              controller: _carbs,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: l10n.carbsGrams,
+                              ),
+                            ),
+                            const Divider(height: 1),
+                            TextFormField(
+                              controller: _fat,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: l10n.fatGrams,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
-            );
-          },
-          child: Text(l10n.save),
-        ),
-      ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.cancel),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: () {
+                    if (!(_formKey.currentState?.validate() ?? false)) {
+                      return;
+                    }
+                    Navigator.pop(
+                      context,
+                      NutritionEntryInput(
+                        name: _name.text.trim(),
+                        calories: double.parse(_calories.text.trim()),
+                        mealType: _mealType,
+                        proteinG: _number(_protein),
+                        carbsG: _number(_carbs),
+                        fatG: _number(_fat),
+                        consumedAt: DateTime.now(),
+                      ),
+                    );
+                  },
+                  child: Text(l10n.save),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../common/widgets/app_sheets.dart';
 import '../../../data/repositories/notification_repository.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../utils/formatters/app_formatters.dart';
@@ -44,22 +45,13 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
 
   Future<void> _delete() async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppConfirmSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.notificationsDelete),
-        content: Text(_notification.title),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.notificationsDelete),
-          ),
-        ],
-      ),
+      title: l10n.notificationsDelete,
+      message: _notification.title,
+      confirmLabel: l10n.notificationsDelete,
+      cancelLabel: l10n.cancel,
+      destructive: true,
     );
     if (confirmed != true || !mounted) return;
 

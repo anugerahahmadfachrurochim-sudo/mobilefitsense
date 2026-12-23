@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../common/widgets/app_card.dart';
 import '../../../../common/widgets/app_expansion_tile.dart';
+import '../../../../common/widgets/app_sheets.dart';
 import '../../../../common/widgets/pressable_glass.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../localization/app_localizations.dart';
@@ -93,21 +94,20 @@ class HelpAboutScreen extends StatelessWidget {
                 _HelpActionCard(
                   item: version,
                   icon: Icons.info_outline,
-                  onTap: () => showAboutDialog(
-                    context: context,
-                    applicationName: AppLocalizations.of(context).appName,
-                    applicationVersion: _appVersion,
-                    applicationLegalese:
-                        '© 2026 FitSense. All rights reserved.',
-                    children: [
-                      Text(
-                        [
-                          if (version.subtitle != null) version.subtitle!,
-                          if (version.body != null) version.body!,
-                        ].join('\n\n'),
-                      ),
-                    ],
-                  ),
+                  onTap: () {
+                    final l10n = AppLocalizations.of(context);
+                    showAppAboutSheet(
+                      context: context,
+                      appName: l10n.appName,
+                      version: _appVersion,
+                      legalese: '© 2026 FitSense. All rights reserved.',
+                      closeLabel: l10n.close,
+                      body: [
+                        if (version.subtitle != null) version.subtitle!,
+                        if (version.body != null) version.body!,
+                      ].join('\n\n'),
+                    );
+                  },
                 ),
                 const SizedBox(height: AppSizes.large),
               ],
@@ -119,18 +119,11 @@ class HelpAboutScreen extends StatelessWidget {
   }
 
   Future<void> _showSupport(BuildContext context, SettingsContentItem item) {
-    return showDialog<void>(
+    return showAppInfoSheet(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(item.title),
-        content: Text(item.body ?? item.subtitle ?? ''),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(AppLocalizations.of(context).close),
-          ),
-        ],
-      ),
+      title: item.title,
+      message: item.body ?? item.subtitle ?? '',
+      closeLabel: AppLocalizations.of(context).close,
     );
   }
 }

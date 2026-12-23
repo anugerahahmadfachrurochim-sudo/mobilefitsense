@@ -7,6 +7,7 @@ import 'package:mobile/utils/constants/app_sizes.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_button.dart';
 import 'package:mobile/common/widgets/app_options_sheet.dart';
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/common/widgets/app_snackbar.dart';
 import 'package:mobile/common/widgets/app_text_field.dart';
@@ -334,12 +335,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   };
 
   Future<void> _selectBirthDate() async {
-    final selected = await showDatePicker(
+    final l10n = AppLocalizations.of(context);
+    final selected = await showAppDatePickerSheet(
       context: context,
+      title: l10n.birthDate,
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
       initialDate:
           _birthDate ?? DateTime.now().subtract(const Duration(days: 365 * 25)),
+      saveLabel: l10n.save,
+      cancelLabel: l10n.cancel,
     );
     if (selected != null) setState(() => _birthDate = selected);
   }

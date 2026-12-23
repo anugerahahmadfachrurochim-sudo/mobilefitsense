@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/data/services/preferences_service.dart';
 import 'package:mobile/localization/app_localizations.dart';
 
@@ -42,9 +43,13 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
   }
 
   Future<void> _pick({required bool start}) async {
-    final picked = await showTimePicker(
+    final l10n = AppLocalizations.of(context);
+    final picked = await showAppTimePickerSheet(
       context: context,
+      title: start ? l10n.notifQuietStart : l10n.notifQuietEnd,
       initialTime: start ? _start : _end,
+      saveLabel: l10n.save,
+      cancelLabel: l10n.cancel,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -59,10 +64,8 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
       _end.hour * 60 + _end.minute,
     );
     if (!mounted) return;
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l10n.notifQuietSaved)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.notifQuietSaved)));
   }
 
   String _label(TimeOfDay time) =>
@@ -79,10 +82,7 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               children: [
-                Text(
-                  l10n.notifQuietBody,
-                  style: const TextStyle(height: 1.5),
-                ),
+                Text(l10n.notifQuietBody, style: const TextStyle(height: 1.5)),
                 const SizedBox(height: 20),
                 Card(
                   child: SwitchListTile(

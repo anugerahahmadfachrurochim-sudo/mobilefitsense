@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/common/widgets/app_options_sheet.dart';
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
@@ -97,11 +98,15 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   ].map((value) => value.trim()).where((value) => value.isNotEmpty).join(' ');
 
   Future<void> _selectBirthDate() async {
-    final selected = await showDatePicker(
+    final l10n = AppLocalizations.of(context);
+    final selected = await showAppDatePickerSheet(
       context: context,
+      title: l10n.birthDate,
       firstDate: DateTime(1940),
       lastDate: DateTime.now().subtract(const Duration(days: 365 * 13)),
       initialDate: DateTime(2000),
+      saveLabel: l10n.save,
+      cancelLabel: l10n.cancel,
     );
     if (selected != null) setState(() => _birthDate = selected);
   }
