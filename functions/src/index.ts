@@ -8,11 +8,8 @@
  */
 
 import {setGlobalOptions} from "firebase-functions";
-// import {onRequest} from "firebase-functions/https";
-// import * as logger from "firebase-functions/logger";
-
-// Start writing functions
-// https://firebase.google.com/docs/functions/typescript
+import {onUserCreated} from "firebase-functions/v2/identity";
+import {sendDiscordMessage} from "./discord";
 
 // For cost control, you can set the maximum number of containers that can be
 // running at the same time. This helps mitigate the impact of unexpected
@@ -26,7 +23,25 @@ import {setGlobalOptions} from "firebase-functions";
 // this will be the maximum concurrent request count.
 setGlobalOptions({maxInstances: 10});
 
-// export const helloWorld = onRequest((request, response) => {
-//   logger.info("Hello logs!", {structuredData: true});
-//   response.send("Hello from Firebase!");
-// });
+/**
+ * Announce every new FitSense account in the mobile Discord channel.
+ * The webhook URL lives in functions/.env and is never committed.
+ */
+export const onNewUser = onUserCreated(async (event) => {
+  const user = event.data;
+  const providers = (user.providerData ?? [])
+    .map((info) => info.providerId)
+    .filter((providerId): providerId is string => Boolean(providerId));
+  const method = providers.length > 0 ? providers.join(", ") : "unknown";
+  await sendDiscordMessage({
+    title: "Pengguna FitSense baru / New FitSense user",
+    description:
+      "Akun baru terdaftar lewat Firebase Authentication.\n" +
+      "A new account signed up through Firebase Authentication.",
+    level: "success",
+    fields: [
+      {name: "Metode / Method", value: method, inline: true},
+      {name: "Project", value: event.project ?? "fitsense", inline: true},
+    ],
+  });
+});

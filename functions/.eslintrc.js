@@ -20,6 +20,9 @@ module.exports = {
   ignorePatterns: [
     "/lib/**/*", // Ignore built files.
     "/generated/**/*", // Ignore generated files.
+    "/test/**/*",
+    "/venv/**/*",
+    "/node_modules/**/*",
   ],
   plugins: [
     "@typescript-eslint",
