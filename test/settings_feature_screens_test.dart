@@ -6,6 +6,8 @@ import 'package:mobile/data/services/preferences_service.dart';
 import 'package:mobile/features/personalization/screens/settings/account_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_about_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/help/help_detail_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/help_faq_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/help_support_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy_security_screen.dart';
@@ -169,7 +171,7 @@ void main() {
     expect(find.byType(AccountSettingsScreen), findsOneWidget);
   });
 
-  testWidgets('help points open the backend-provided point', (tester) async {
+  testWidgets('help points open their useful screen', (tester) async {
     Future<SettingsContentPage> loader({
       required String page,
       required String locale,
@@ -203,15 +205,18 @@ void main() {
     await tester.tap(find.text('Jawaban cepat'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HelpDetailScreen), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(HelpDetailScreen),
-        matching: find.text('Jawaban cepat'),
-      ),
-      findsWidgets,
-    );
-    expect(find.text('Buka pertanyaan yang sesuai.'), findsOneWidget);
+    expect(find.byType(HelpFaqScreen), findsOneWidget);
+    expect(find.text('Pertanyaan yang sering ditanyakan'), findsOneWidget);
+    expect(find.text('Bagaimana cara mengubah profil?'), findsOneWidget);
+  });
+
+  testWidgets('support screen offers the address to copy', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: HelpSupportScreen()));
+
+    expect(find.text('Hubungi dukungan'), findsOneWidget);
+    expect(find.text('support@fitsense.app'), findsOneWidget);
+    expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
+    expect(find.text('Salin email'), findsOneWidget);
   });
 
   testWidgets('settings hub navigates to separate feature screens', (

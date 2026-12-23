@@ -47,6 +47,7 @@ class HelpDetailScreen extends StatelessWidget {
             point?.body ?? item?.body ?? item?.subtitle ?? fallbackBody;
         final topic = helpTopicFor(itemId, pointIndex);
         final l10n = AppLocalizations.of(context);
+        final topicLabel = topic == null ? null : helpTopicLabel(topic, l10n);
         return Scaffold(
           appBar: AppBar(
             title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -70,16 +71,17 @@ class HelpDetailScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              if (topic != null) ...[
+              if (topic != null && topicLabel != null) ...[
                 const SizedBox(height: AppSizes.medium),
                 FilledButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => topic.destination(),
+                      builder: (_) =>
+                          topic.destination(contentLoader: contentLoader),
                     ),
                   ),
                   icon: Icon(topic.icon),
-                  label: Text(topic.label(l10n)),
+                  label: Text(topicLabel),
                 ),
               ],
             ],

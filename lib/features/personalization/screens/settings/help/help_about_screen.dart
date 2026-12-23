@@ -9,6 +9,8 @@ import '../../../../../utils/constants/app_sizes.dart';
 import '../licenses_screen.dart';
 import '../settings_content_widgets.dart';
 import 'help_detail_screen.dart';
+import 'help_support_screen.dart';
+import 'help_topics.dart';
 
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key, this.contentLoader});
@@ -31,8 +33,17 @@ class HelpAboutScreen extends StatelessWidget {
     );
   }
 
-  /// Opens one numbered point as its own page.
+  /// Opens one numbered point on its useful screen.
   void _openPoint(BuildContext context, SettingsContentItem item, int index) {
+    final topic = helpPointTopicFor(item.key, index);
+    if (topic != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => topic.destination(contentLoader: contentLoader),
+        ),
+      );
+      return;
+    }
     final point = index >= 0 && index < item.points.length
         ? item.points[index]
         : null;
@@ -129,7 +140,12 @@ class HelpAboutScreen extends StatelessWidget {
                 _HelpActionCard(
                   item: support,
                   icon: Icons.email_outlined,
-                  onTap: () => _openItem(context, support),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          HelpSupportScreen(contentLoader: contentLoader),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: AppSizes.small),
                 _HelpActionCard(

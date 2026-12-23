@@ -12,6 +12,8 @@ const Map<String, String> commonId = {
   'common.optional_field': 'Opsional',
   'common.search': 'Cari',
   'common.no_results': 'Tidak ada hasil',
+  'common.copy_email': 'Salin email',
+  'common.email_copied': 'Email disalin ke clipboard.',
 };
 
 const Map<String, String> commonEn = {
@@ -24,6 +26,8 @@ const Map<String, String> commonEn = {
   'common.optional_field': 'Optional',
   'common.search': 'Search',
   'common.no_results': 'No results',
+  'common.copy_email': 'Copy email',
+  'common.email_copied': 'Email copied to clipboard.',
 };
 
 extension CommonText on AppLocalizations {
@@ -37,4 +41,6 @@ extension CommonText on AppLocalizations {
       _text('common.optional_field', commonId, commonEn);
   String get search => _text('common.search', commonId, commonEn);
   String get noResults => _text('common.no_results', commonId, commonEn);
+  String get copyEmail => _text('common.copy_email', commonId, commonEn);
+  String get emailCopied => _text('common.email_copied', commonId, commonEn);
 }
