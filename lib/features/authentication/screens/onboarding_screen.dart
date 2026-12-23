@@ -13,6 +13,7 @@ import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/helpers/profile_route.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
 
+import '../actions/auth_event_action.dart';
 import 'complete_profile_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -125,6 +126,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       } catch (_) {
         // The account chooser fields are passed to the next screen anyway.
       }
+
+      if (!mounted) return;
+      announceSignIn(
+        context,
+        email: account.email,
+        displayName: account.displayName,
+      );
 
       final hasProfile = await profileService.hasProfile(user.uid);
       if (!mounted) return;

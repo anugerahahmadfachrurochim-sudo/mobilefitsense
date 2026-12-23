@@ -1,9 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
 import '../../../common/widgets/app_sheets.dart';
 import '../../../localization/app_localizations.dart';
 import '../screens/onboarding_screen.dart';
+import 'auth_event_action.dart';
 
 /// Confirms, clears this user's local data, signs out, and returns to auth.
 Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
@@ -20,6 +22,15 @@ Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
   final bindings = AppBindingsScope.maybeOf(context);
   final navigator = Navigator.of(context);
   if (bindings != null) {
+    try {
+      // Announce while the Firebase token is still valid.
+      await announceSignOut(
+        context,
+        email: FirebaseAuth.instance.currentUser?.email,
+      );
+    } catch (_) {
+      // A notification failure must not block signing out.
+    }
     // Clear this user's cache and queued writes before Firebase forgets the
     // UID, otherwise another account could read stale local data.
     try {

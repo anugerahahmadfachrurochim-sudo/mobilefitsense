@@ -20,6 +20,7 @@ import '../data/repositories/repository_support.dart';
 import '../data/repositories/settings_content_repository.dart';
 import '../data/repositories/support_repository.dart';
 import '../data/repositories/workout_repository.dart';
+import '../data/services/auth_event_service.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/cache_service.dart';
 import '../data/services/fitness_api.dart';
@@ -195,6 +196,9 @@ class AppBindings {
 
   SupportRepository get supportRepository =>
       SupportRepository(apiClient: apiClient);
+
+  AuthEventService get authEventService =>
+      AuthEventService(apiClient: apiClient);
 
   BodyMetricsRepository get bodyMetricsRepository => BodyMetricsRepository(
     apiClient: apiClient,

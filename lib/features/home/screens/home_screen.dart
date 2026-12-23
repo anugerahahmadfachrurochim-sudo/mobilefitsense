@@ -8,6 +8,7 @@ import 'package:mobile/data/models/async_controller.dart';
 import 'package:mobile/data/models/cached_result.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_sheets.dart';
+import 'package:mobile/features/authentication/actions/auth_event_action.dart';
 
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
@@ -179,6 +180,11 @@ class _HomeScreenState extends State<HomeScreen> {
       final account = await authService.signInWithGoogleAccount();
       final user = account.credential.user;
       if (user == null || !mounted) return;
+      announceSignIn(
+        context,
+        email: account.email,
+        displayName: account.displayName,
+      );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => HomeScreen(user: user)),
