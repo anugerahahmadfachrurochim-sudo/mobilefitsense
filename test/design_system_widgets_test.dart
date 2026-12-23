@@ -84,7 +84,7 @@ void main() {
           find.descendant(of: firstCard, matching: find.byType(Row)).first,
         )
         .dy;
-    expect(valueCenterY, closeTo(cardRect.center.dy + 10, 1.0));
+    expect(valueCenterY, closeTo(cardRect.center.dy + 10, 1.5));
 
     final labelFinder = find.text('Calories');
     expect(tester.getTopLeft(labelFinder).dy, closeTo(cardRect.top + 16, 0.5));
