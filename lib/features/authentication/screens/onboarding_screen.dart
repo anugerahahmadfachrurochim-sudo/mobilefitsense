@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 import 'package:mobile/data/repositories/settings_content_repository.dart';
@@ -186,88 +187,99 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     String fallbackBody,
   ) {
     final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.6,
-          minChildSize: 0.35,
-          maxChildSize: 0.95,
-          builder: (context, scrollController) => ListView(
-            controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            children: [
-              Text(
-                item?.title ?? fallbackTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 12),
-              if (item?.subtitle != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    item!.subtitle!,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              for (final paragraph in (item?.body ?? fallbackBody)
-                  .split('\n')
-                  .map((value) => value.trim())
-                  .where((value) => value.isNotEmpty))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    paragraph,
-                    textAlign: TextAlign.justify,
-                    style: const TextStyle(height: 1.5),
-                  ),
-                ),
-              for (final (index, point)
-                  in (item?.points ?? const []).indexed) ...[
-                const SizedBox(height: 14),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${index + 1}.',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.6,
+        minChildSize: 0.35,
+        maxChildSize: 0.95,
+        builder: (context, scrollController) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 20, right: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      item?.title ?? fallbackTitle,
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (point.title.isNotEmpty)
-                            Text(
-                              point.title,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          if (point.body.isNotEmpty)
-                            Text(
-                              point.body,
-                              textAlign: TextAlign.justify,
-                              style: const TextStyle(height: 1.45),
-                            ),
-                        ],
+                  ),
+                  IconButton(
+                    tooltip: l10n.close,
+                    onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                controller: scrollController,
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                children: [
+                  if (item?.subtitle != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        item!.subtitle!,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
+                  for (final paragraph
+                      in (item?.body ?? fallbackBody)
+                          .split('\n')
+                          .map((value) => value.trim())
+                          .where((value) => value.isNotEmpty))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        paragraph,
+                        textAlign: TextAlign.justify,
+                        style: const TextStyle(height: 1.5),
+                      ),
+                    ),
+                  for (final (index, point)
+                      in (item?.points ?? const []).indexed) ...[
+                    const SizedBox(height: 14),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${index + 1}.',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (point.title.isNotEmpty)
+                                Text(
+                                  point.title,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              if (point.body.isNotEmpty)
+                                Text(
+                                  point.body,
+                                  textAlign: TextAlign.justify,
+                                  style: const TextStyle(height: 1.45),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
-                ),
-              ],
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () => Navigator.pop(sheetContext),
-                child: Text(l10n.close),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -408,43 +420,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 width: double.infinity,
                                 height: 45,
                                 child: FilledButton.icon(
-                                    onPressed: _isLoading
-                                        ? null
-                                        : _continueWithGoogle,
-                                    icon: _isLoading
-                                        ? const SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : Image.asset(
-                                            'assets/icons/images/google/google.png',
-                                            width: 17,
-                                            height: 17,
+                                  onPressed: _isLoading
+                                      ? null
+                                      : _continueWithGoogle,
+                                  icon: _isLoading
+                                      ? const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
                                           ),
-                                    label: Text(
-                                      _isLoading
-                                          ? l10n.connecting
-                                          : l10n.continueWithGoogle,
+                                        )
+                                      : Image.asset(
+                                          'assets/icons/images/google/google.png',
+                                          width: 17,
+                                          height: 17,
+                                        ),
+                                  label: Text(
+                                    _isLoading
+                                        ? l10n.connecting
+                                        : l10n.continueWithGoogle,
+                                  ),
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: FitSenseTheme.orange,
+                                    foregroundColor: Colors.white,
+                                    minimumSize: const Size(48, 45),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 32,
                                     ),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: FitSenseTheme.orange,
-                                      foregroundColor: Colors.white,
-                                      minimumSize: const Size(48, 45),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 32,
-                                      ),
-                                      textStyle: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
+                                    textStyle: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
                                   ),
+                                ),
                               ),
                               const SizedBox(height: 14),
                               Center(

@@ -22,15 +22,15 @@ void main() {
 
     await tester.tapOnText(find.textRange.ofSubstring('Syarat & ketentuan'));
     await tester.pumpAndSettle();
-    expect(find.text('Tutup'), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
     expect(find.textContaining('alat bantu kebugaran'), findsOneWidget);
 
-    await tester.tap(find.text('Tutup'));
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
     await tester.tapOnText(find.textRange.ofSubstring('Kebijakan privasi'));
     await tester.pumpAndSettle();
-    expect(find.text('Tutup'), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
     expect(find.textContaining('data kesehatan'), findsOneWidget);
   });
 
@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Poin pertama'), findsOneWidget);
     expect(find.text('Poin kedua'), findsOneWidget);
 
-    await tester.tap(find.text('Tutup'));
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
     await tester.tapOnText(find.textRange.ofSubstring('Kebijakan privasi'));
