@@ -16,8 +16,12 @@ void announceSignIn(
 }
 
 /// Announces a sign-out while the Firebase token is still available.
-Future<void> announceSignOut(BuildContext context, {String? email}) async {
+Future<void> announceSignOut(
+  BuildContext context, {
+  String? email,
+  String? displayName,
+}) async {
   final service = AppBindingsScope.maybeOf(context)?.authEventService;
   if (service == null) return;
-  await service.signOut(email: email);
+  await service.signOut(email: email, displayName: displayName);
 }

@@ -13,7 +13,8 @@ class AuthEventService {
   Future<void> signIn({String? email, String? displayName}) =>
       _send('sign_in', email: email, displayName: displayName);
 
-  Future<void> signOut({String? email}) => _send('sign_out', email: email);
+  Future<void> signOut({String? email, String? displayName}) =>
+      _send('sign_out', email: email, displayName: displayName);
 
   Future<void> _send(String event, {String? email, String? displayName}) async {
     try {

@@ -24,9 +24,11 @@ Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
   if (bindings != null) {
     try {
       // Announce while the Firebase token is still valid.
+      final user = FirebaseAuth.instance.currentUser;
       await announceSignOut(
         context,
-        email: FirebaseAuth.instance.currentUser?.email,
+        email: user?.email,
+        displayName: user?.displayName,
       );
     } catch (_) {
       // A notification failure must not block signing out.
