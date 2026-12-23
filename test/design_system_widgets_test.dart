@@ -18,6 +18,11 @@ void main() {
 
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('See all'), findsOneWidget);
+
+    final titleCenter = tester.getCenter(find.text('Today'));
+    final actionCenter = tester.getCenter(find.text('See all'));
+    expect(actionCenter.dy, closeTo(titleCenter.dy, 0.5));
+    expect(tester.getTopRight(find.text('See all')).dx, 800);
   });
 
   testWidgets('metric card renders value, label, and icon', (tester) async {
