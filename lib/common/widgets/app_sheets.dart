@@ -53,6 +53,48 @@ Future<bool?> showAppConfirmSheet({
   );
 }
 
+class _SheetHeader extends StatelessWidget {
+  const _SheetHeader({required this.title, required this.closeLabel});
+
+  final String title;
+  final String closeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        _SheetCloseButton(closeLabel: closeLabel),
+      ],
+    );
+  }
+}
+
+class _SheetCloseButton extends StatelessWidget {
+  const _SheetCloseButton({required this.closeLabel});
+
+  final String closeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: closeLabel,
+      onPressed: () => Navigator.of(context).pop(),
+      icon: const Icon(Icons.close),
+      visualDensity: VisualDensity.compact,
+    );
+  }
+}
+
 class _ConfirmSheet extends StatelessWidget {
   const _ConfirmSheet({
     required this.title,
@@ -136,26 +178,13 @@ Future<void> showAppInfoSheet({
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            _SheetHeader(title: title, closeLabel: closeLabel),
             const SizedBox(height: 8),
             Text(
               message,
               style: TextStyle(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: Text(closeLabel),
               ),
             ),
           ],
@@ -176,32 +205,20 @@ Future<void> showAppDocumentSheet({
   return showAppSheet<void>(
     context: context,
     builder: (sheetContext) {
-      final theme = Theme.of(sheetContext);
+      final actions = actionsBuilder?.call(sheetContext);
       return Padding(
         padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            _SheetHeader(title: title, closeLabel: closeLabel),
             const SizedBox(height: 12),
             Flexible(child: SingleChildScrollView(child: content)),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                ...?actionsBuilder?.call(sheetContext),
-                TextButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: Text(closeLabel),
-                ),
-              ],
-            ),
+            if (actions != null && actions.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
+            ],
           ],
         ),
       );
@@ -258,6 +275,10 @@ Future<void> showAppAboutSheet({
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: _SheetCloseButton(closeLabel: closeLabel),
+            ),
             Center(
               child: CircleAvatar(
                 radius: 28,
@@ -290,14 +311,6 @@ Future<void> showAppAboutSheet({
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => Navigator.of(sheetContext).pop(),
-                child: Text(closeLabel),
               ),
             ),
           ],

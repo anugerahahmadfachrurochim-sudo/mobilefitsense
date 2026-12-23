@@ -86,8 +86,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bantuan'), findsOneWidget);
     expect(find.text('Hubungi kami lewat email.'), findsOneWidget);
+    expect(find.text('Tutup'), findsNothing);
+    expect(find.byIcon(Icons.close), findsOneWidget);
 
-    await tester.tap(find.text('Tutup'));
+    await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsNothing);
   });
@@ -111,6 +113,8 @@ void main() {
     expect(find.text('Kebijakan privasi'), findsOneWidget);
     expect(find.text('Isi kebijakan privasi.'), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
+    expect(find.byIcon(Icons.close), findsOneWidget);
+    expect(find.text('Tutup'), findsNothing);
   });
 
   testWidgets('text input sheet returns the trimmed value', (tester) async {
