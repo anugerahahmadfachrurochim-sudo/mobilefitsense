@@ -11,7 +11,7 @@ import '../../../../utils/theme/theme_picker.dart';
 import '../../../authentication/actions/sign_out_action.dart';
 import '../edit_profile/edit_profile_screen.dart';
 import 'account_settings_screen.dart';
-import 'help_about_screen.dart';
+import 'help/help_about_screen.dart';
 import 'health_data_settings_screen.dart';
 import 'licenses_screen.dart';
 import 'notification_settings_screen.dart';

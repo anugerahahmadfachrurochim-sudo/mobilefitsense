@@ -24,7 +24,7 @@ import '../../health_intelligence/screens/symptom_checker_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
 import 'edit_profile/edit_profile_screen.dart';
 import 'settings/settings_screen.dart';
-import 'settings/help_about_screen.dart';
+import 'settings/help/help_about_screen.dart';
 import 'settings/notification_settings_screen.dart';
 import 'settings/privacy_security_screen.dart';
 import 'settings/settings_content_widgets.dart';
@@ -247,10 +247,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: settings.subtitle ?? l10n.settingsSubtitle,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => SettingsScreen(
-                      user: account,
-                      email: _profile?.email,
-                    ),
+                    builder: (_) =>
+                        SettingsScreen(user: account, email: _profile?.email),
                   ),
                 ),
               ),

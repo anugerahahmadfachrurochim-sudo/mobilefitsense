@@ -1,7 +1,7 @@
 import 'package:mobile/features/personalization/screens/edit_profile/edit_profile_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/account_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
-import 'package:mobile/features/personalization/screens/settings/help_about_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/help_about_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy_security_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/settings_screen.dart';

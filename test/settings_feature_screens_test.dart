@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/data/services/preferences_service.dart';
 import 'package:mobile/features/personalization/screens/settings/account_settings_screen.dart';
-import 'package:mobile/features/personalization/screens/settings/help_about_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/help_about_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/help_detail_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/health_data_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy_security_screen.dart';
@@ -127,6 +128,70 @@ void main() {
     expect(find.text('Pertanyaan yang sering ditanyakan'), findsOneWidget);
     expect(find.text('Lisensi open source'), findsOneWidget);
     expect(find.text('Versi aplikasi'), findsOneWidget);
+  });
+
+  testWidgets('help FAQ items open their own page', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: HelpAboutScreen()));
+
+    final faq = find.text('Bagaimana cara mengubah profil?');
+    await tester.ensureVisible(faq);
+    await tester.tap(faq);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HelpDetailScreen), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HelpDetailScreen),
+        matching: find.text('Bagaimana cara mengubah profil?'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Lengkapi field'), findsOneWidget);
+  });
+
+  testWidgets('help points open the backend-provided point', (tester) async {
+    Future<SettingsContentPage> loader({
+      required String page,
+      required String locale,
+    }) async {
+      return SettingsContentPage(
+        page: page,
+        locale: locale,
+        items: const [
+          SettingsContentItem(
+            key: 'help.hero',
+            page: 'help',
+            section: 'overview',
+            contentType: 'hero',
+            title: 'Bantuan & tentang',
+            points: [
+              SettingsContentPoint(
+                title: 'Jawaban cepat',
+                body: 'Buka pertanyaan yang sesuai.',
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(home: HelpAboutScreen(contentLoader: loader)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Jawaban cepat'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HelpDetailScreen), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HelpDetailScreen),
+        matching: find.text('Jawaban cepat'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Buka pertanyaan yang sesuai.'), findsOneWidget);
   });
 
   testWidgets('settings hub navigates to separate feature screens', (

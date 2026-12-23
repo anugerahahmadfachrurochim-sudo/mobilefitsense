@@ -4,7 +4,7 @@ import 'package:mobile/features/personalization/screens/edit_profile/edit_profil
 import 'package:mobile/features/personalization/screens/field_profile/profile_field_screen.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/features/personalization/screens/profile_screen.dart';
-import 'package:mobile/features/personalization/screens/settings/help_about_screen.dart';
+import 'package:mobile/features/personalization/screens/settings/help/help_about_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/notification_settings_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/privacy_security_screen.dart';
 

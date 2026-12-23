@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../common/widgets/app_card.dart';
-import '../../../../common/widgets/app_expansion_tile.dart';
-import '../../../../common/widgets/app_sheets.dart';
-import '../../../../common/widgets/pressable_glass.dart';
-import '../../../../data/models/settings_content.dart';
-import '../../../../localization/app_localizations.dart';
-import '../../../../utils/constants/app_sizes.dart';
-import 'settings_content_widgets.dart';
-import 'licenses_screen.dart';
+import '../../../../../common/widgets/app_card.dart';
+import '../../../../../common/widgets/app_sheets.dart';
+import '../../../../../common/widgets/pressable_glass.dart';
+import '../../../../../data/models/settings_content.dart';
+import '../../../../../localization/app_localizations.dart';
+import '../../../../../utils/constants/app_sizes.dart';
+import '../licenses_screen.dart';
+import '../settings_content_widgets.dart';
+import 'help_detail_screen.dart';
 
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key, this.contentLoader});
@@ -16,6 +16,38 @@ class HelpAboutScreen extends StatelessWidget {
   static const _appVersion = '1.0.0';
 
   final SettingsContentRepositoryBuilder? contentLoader;
+
+  /// Opens one backend item (a FAQ answer, support, and so on) as its own page.
+  void _openItem(BuildContext context, SettingsContentItem item) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HelpDetailScreen(
+          itemId: item.key,
+          fallbackTitle: item.title,
+          fallbackBody: item.body ?? item.subtitle ?? '',
+          contentLoader: contentLoader,
+        ),
+      ),
+    );
+  }
+
+  /// Opens one numbered point as its own page.
+  void _openPoint(BuildContext context, SettingsContentItem item, int index) {
+    final point = index >= 0 && index < item.points.length
+        ? item.points[index]
+        : null;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HelpDetailScreen(
+          itemId: item.key,
+          pointIndex: index,
+          fallbackTitle: point?.title ?? item.title,
+          fallbackBody: point?.body ?? item.body ?? item.subtitle ?? '',
+          contentLoader: contentLoader,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,27 +90,44 @@ class HelpAboutScreen extends StatelessWidget {
             padding: AppSizes.pagePadding,
             child: Column(
               children: [
-                SettingsContentHero(item: hero),
+                SettingsContentHero(
+                  item: hero,
+                  onPointTap: (index) => _openPoint(context, hero, index),
+                ),
                 const SizedBox(height: AppSizes.medium),
-                SettingsContentCard(item: center, icon: Icons.help_outline),
+                SettingsContentCard(
+                  item: center,
+                  icon: Icons.help_outline,
+                  onPointTap: (index) => _openPoint(context, center, index),
+                ),
                 const SizedBox(height: AppSizes.medium),
                 SettingsContentCard(
                   item: faqHeading,
                   icon: Icons.question_answer_outlined,
+                  onPointTap: (index) => _openPoint(context, faqHeading, index),
                 ),
                 const SizedBox(height: AppSizes.small),
-                _FaqCard(item: profile),
+                _FaqCard(
+                  item: profile,
+                  onTap: () => _openItem(context, profile),
+                ),
                 const SizedBox(height: AppSizes.small),
-                _FaqCard(item: notifications),
+                _FaqCard(
+                  item: notifications,
+                  onTap: () => _openItem(context, notifications),
+                ),
                 const SizedBox(height: AppSizes.small),
-                _FaqCard(item: health),
+                _FaqCard(item: health, onTap: () => _openItem(context, health)),
                 const SizedBox(height: AppSizes.small),
-                _FaqCard(item: privacy),
+                _FaqCard(
+                  item: privacy,
+                  onTap: () => _openItem(context, privacy),
+                ),
                 const SizedBox(height: AppSizes.medium),
                 _HelpActionCard(
                   item: support,
                   icon: Icons.email_outlined,
-                  onTap: () => _showSupport(context, support),
+                  onTap: () => _openItem(context, support),
                 ),
                 const SizedBox(height: AppSizes.small),
                 _HelpActionCard(
@@ -117,48 +166,23 @@ class HelpAboutScreen extends StatelessWidget {
       },
     );
   }
-
-  Future<void> _showSupport(BuildContext context, SettingsContentItem item) {
-    return showAppInfoSheet(
-      context: context,
-      title: item.title,
-      message: item.body ?? item.subtitle ?? '',
-      closeLabel: AppLocalizations.of(context).close,
-    );
-  }
 }
 
 class _FaqCard extends StatelessWidget {
-  const _FaqCard({required this.item});
+  const _FaqCard({required this.item, required this.onTap});
 
   final SettingsContentItem item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      child: AppExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        childrenPadding: EdgeInsets.zero,
+      padding: EdgeInsets.zero,
+      child: ListTile(
         title: Text(item.title),
         subtitle: item.subtitle == null ? null : Text(item.subtitle!),
-        children: [
-          if (item.body != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(item.body!, style: const TextStyle(height: 1.4)),
-            ),
-          for (final point in item.points)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSizes.small),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  '${point.title}: ${point.body}',
-                  style: const TextStyle(height: 1.35),
-                ),
-              ),
-            ),
-        ],
+        trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }
