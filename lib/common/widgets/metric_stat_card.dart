@@ -29,14 +29,15 @@ class MetricStatCard extends StatelessWidget {
     final card = Card(
       margin: square ? EdgeInsets.zero : null,
       child: Padding(
-        // Square Home cards sit slightly below center so the value reads
-        // lower, while the label stays pinned to the bottom edge.
+        // Square Home cards read label first, then the value just below the
+        // middle of the tile.
         padding: square
-            ? const EdgeInsets.fromLTRB(12, 32, 12, 12)
+            ? const EdgeInsets.fromLTRB(12, 16, 12, 12)
             : const EdgeInsets.all(12),
         child: square
             ? Column(
                 children: [
+                  _labelText(context),
                   Expanded(
                     child: Center(
                       child: Row(
@@ -49,7 +50,6 @@ class MetricStatCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  _labelText(context),
                 ],
               )
             : Column(

@@ -73,25 +73,22 @@ void main() {
     }
 
     final firstCard = find.byType(MetricStatCard).first;
-    final cardCenterY = tester
-        .getCenter(find.descendant(of: firstCard, matching: find.byType(Card)))
-        .dy;
-    final contentCenterY = tester
-        .getCenter(
-          find.descendant(of: firstCard, matching: find.byType(Column)).first,
-        )
-        .dy;
-    expect(contentCenterY, closeTo(cardCenterY + 10, 0.5));
-
     final cardFinder = find.descendant(
       of: firstCard,
       matching: find.byType(Card),
     );
-    final cardBottom = tester.getBottomLeft(cardFinder).dy;
-    final cardCenterX = tester.getCenter(cardFinder).dx;
+    final cardRect = tester.getRect(cardFinder);
+
+    final valueCenterY = tester
+        .getCenter(
+          find.descendant(of: firstCard, matching: find.byType(Row)).first,
+        )
+        .dy;
+    expect(valueCenterY, closeTo(cardRect.center.dy + 10, 1.0));
+
     final labelFinder = find.text('Calories');
-    expect(tester.getBottomLeft(labelFinder).dy, closeTo(cardBottom - 12, 0.5));
-    expect(tester.getCenter(labelFinder).dx, closeTo(cardCenterX, 0.5));
+    expect(tester.getTopLeft(labelFinder).dy, closeTo(cardRect.top + 16, 0.5));
+    expect(tester.getCenter(labelFinder).dx, closeTo(cardRect.center.dx, 0.5));
   });
 
   testWidgets('insight card chevron opens the insight detail', (tester) async {
