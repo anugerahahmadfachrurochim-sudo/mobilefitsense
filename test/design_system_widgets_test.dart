@@ -38,16 +38,15 @@ void main() {
     expect(find.byIcon(Icons.local_fire_department_outlined), findsOneWidget);
   });
 
-  testWidgets('insight card renders title, summary, and action', (
-    tester,
-  ) async {
+  testWidgets('insight card chevron opens the insight detail', (tester) async {
+    var opened = 0;
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
         home: Scaffold(
           body: InsightCard(
             title: 'Recovery',
             summary: 'Take a lighter day today.',
-            actionLabel: 'View detail',
+            onTap: () => opened++,
           ),
         ),
       ),
@@ -55,6 +54,10 @@ void main() {
 
     expect(find.text('Recovery'), findsOneWidget);
     expect(find.text('Take a lighter day today.'), findsOneWidget);
-    expect(find.text('View detail'), findsOneWidget);
+    expect(find.byType(TextButton), findsNothing);
+    expect(find.byType(IconButton), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    expect(opened, 1);
   });
 }

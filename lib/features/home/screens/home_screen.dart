@@ -23,6 +23,8 @@ import 'package:mobile/features/goals/screens/goals_screen.dart';
 import 'package:mobile/features/health_intelligence/screens/health_assessment_screen.dart';
 import 'package:mobile/features/health_intelligence/screens/symptom_checker_screen.dart';
 import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
+import 'package:mobile/features/insights/insight_detail.dart';
+import 'package:mobile/features/insights/models/insight_models.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/features/health/screens/health_sync_screen.dart';
@@ -52,6 +54,26 @@ import 'package:mobile/features/notifications/screens/notifications_screen.dart'
 import 'package:mobile/common/widgets/notification_banner.dart';
 
 typedef HomeLoader = Future<HomeModel> Function();
+
+/// Full detail page for one insight returned by the home endpoint.
+Widget _homeInsightDetail(BuildContext context, InsightModel insight) {
+  return insightDetail(
+    InsightItem(
+      id: insight.id,
+      title: insight.title,
+      summary: insight.summary,
+      evidence: insight.evidence,
+      recommendedActions: insight.recommendedActions,
+      priority: switch (insight.priority) {
+        'high' => InsightPriority.high,
+        'low' => InsightPriority.low,
+        _ => InsightPriority.normal,
+      },
+      disclaimer: insight.disclaimer,
+    ),
+    AppLocalizations.of(context),
+  );
+}
 
 /// Time-of-day greeting: pagi 04-11, siang 11-15, sore 15-18, malam 18-04.
 String _greetingFor(DateTime time, AppLocalizations l10n) {
@@ -163,9 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.loginFailed)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.loginFailed)));
     }
   }
 
@@ -177,9 +198,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (service == null) return '';
     try {
       // Never let a slow backend hide the sheet: one second at most.
-      final result = await service
-          .getProfileCached()
-          .timeout(const Duration(seconds: 1));
+      final result = await service.getProfileCached().timeout(
+        const Duration(seconds: 1),
+      );
       return result.data.email.trim();
     } catch (_) {
       return '';
@@ -203,9 +224,8 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 l10n.accountSheetTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               ListTile(
@@ -241,9 +261,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final opened = await const DeviceSettingsService().addGoogleAccount();
     if (!mounted || opened) return;
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.addGoogleAccountFailed)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.addGoogleAccountFailed)));
   }
 
   Future<void> _loadNotifications() async {
@@ -815,8 +834,7 @@ class _HomeLoadedContent extends StatelessWidget {
             InsightCard(
               title: l10n.firstInsight,
               summary: l10n.completeWorkout,
-              actionLabel: l10n.seeAll,
-              onAction: () {
+              onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const InsightsScreen(),
@@ -837,14 +855,11 @@ class _HomeLoadedContent extends StatelessWidget {
                   'low' => InsightPriority.low,
                   _ => InsightPriority.normal,
                 },
-                actionLabel: l10n.viewDetail,
-                onAction: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const InsightsScreen(),
-                    ),
-                  );
-                },
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => _homeInsightDetail(context, item),
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
             ],
@@ -1049,9 +1064,8 @@ class _DailyTargetsCard extends StatelessWidget {
           children: [
             Text(
               l10n.dailyTargets,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             _TargetRow(
@@ -1304,9 +1318,10 @@ class _HomeSearchResults extends StatelessWidget {
                 'low' => InsightPriority.low,
                 _ => InsightPriority.normal,
               },
-              actionLabel: l10n.viewDetail,
-              onAction: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => _homeInsightDetail(context, insight),
+                ),
               ),
             ),
             const SizedBox(height: 12),

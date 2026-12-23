@@ -128,38 +128,8 @@ class _InsightsScreenState extends State<InsightsScreen>
               : item.evidence.join(' • '),
           priority: item.priority,
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => insightDetail(item, l10n),
-            ),
+            MaterialPageRoute<void>(builder: (_) => insightDetail(item, l10n)),
           ),
-          actionLabel: item.recommendedActions.isEmpty ? null : l10n.viewDetail,
-          onAction: item.recommendedActions.isEmpty
-              ? null
-              : () => showDialog<void>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text(item.title),
-                    content: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final action in item.recommendedActions)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Text('• $action'),
-                            ),
-                        ],
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(dialogContext),
-                        child: Text(l10n.close),
-                      ),
-                    ],
-                  ),
-                ),
         ),
         const SizedBox(height: 12),
       ],

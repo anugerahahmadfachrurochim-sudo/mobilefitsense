@@ -10,8 +10,6 @@ class InsightCard extends StatelessWidget {
     required this.title,
     required this.summary,
     this.evidence,
-    this.actionLabel,
-    this.onAction,
     this.onTap,
     this.priority = InsightPriority.normal,
   });
@@ -19,8 +17,6 @@ class InsightCard extends StatelessWidget {
   final String title;
   final String summary;
   final String? evidence;
-  final String? actionLabel;
-  final VoidCallback? onAction;
 
   /// Opens the full detail view for this insight.
   final VoidCallback? onTap;
@@ -54,7 +50,20 @@ class InsightCard extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  Icon(Icons.chevron_right, color: colors.onSurfaceVariant),
+                  if (onTap != null)
+                    IconButton(
+                      onPressed: onTap,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        Icons.chevron_right,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -66,22 +75,6 @@ class InsightCard extends StatelessWidget {
                   style: TextStyle(
                     color: colors.onSurfaceVariant,
                     fontSize: 12,
-                  ),
-                ),
-              ],
-              if (actionLabel != null) ...[
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: onAction,
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    child: Text(actionLabel!),
                   ),
                 ),
               ],

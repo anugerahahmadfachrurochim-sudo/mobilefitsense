@@ -225,7 +225,13 @@ void main() {
 
     expect(find.text('Insight personal'), findsOneWidget);
     expect(find.text('Recovery check-in'), findsOneWidget);
-    expect(find.text('Lihat semua'), findsOneWidget);
+    expect(find.text('Lihat semua'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.chevron_right).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tindakan disarankan'), findsOneWidget);
+    expect(find.text('• Tidur 8 jam'), findsOneWidget);
   });
 
   testWidgets('workout detail screen shows exercise checklist', (tester) async {

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/features/home/models/home_model.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
+import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 
 class _FakeUser extends Fake implements User {
@@ -68,6 +69,27 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Keep going'), findsOneWidget);
+  });
+
+  testWidgets('home insight chevron opens that insight detail', (tester) async {
+    await tester.pumpWidget(_app(() async => _homeModel()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.scrollUntilVisible(
+      find.text('Keep going'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final chevron = find.descendant(
+      of: find.byType(InsightCard),
+      matching: find.byIcon(Icons.chevron_right),
+    );
+    await tester.tap(chevron.first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tindakan disarankan'), findsOneWidget);
+    expect(find.text('• Recover'), findsOneWidget);
   });
 
   testWidgets('home shows error state and retry reloads data', (tester) async {
