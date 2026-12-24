@@ -90,11 +90,16 @@ class FitSenseTheme {
         surfaceTintColor: Colors.transparent,
         shadowColor: Colors.transparent,
         centerTitle: false,
+        titleSpacing: 0,
+        leadingWidth: 40,
         titleTextStyle: TextStyle(
-          fontSize: 17,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
           color: isDark ? Colors.white : ink,
         ),
+      ),
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Icons.chevron_left),
       ),
       cardTheme: CardThemeData(
         color: isDark ? darkCard : Colors.white,
