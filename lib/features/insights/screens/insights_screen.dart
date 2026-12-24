@@ -75,7 +75,7 @@ class _InsightsScreenState extends State<InsightsScreen>
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.personalInsights)),
+      appBar: AppBar(title: Text(titleCase(l10n.personalInsights))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [

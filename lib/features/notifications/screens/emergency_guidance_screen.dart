@@ -11,7 +11,7 @@ class EmergencyGuidanceScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notifEmergencyTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.notifEmergencyTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [

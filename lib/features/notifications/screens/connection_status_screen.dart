@@ -50,7 +50,7 @@ class _ConnectionStatusScreenState extends State<ConnectionStatusScreen> {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notifConnectionTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.notifConnectionTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [

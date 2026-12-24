@@ -312,7 +312,7 @@ class _PrivacySecurityScreenState extends State<PrivacySecurityScreen> {
             fallback.item('privacy.security')!;
 
         return Scaffold(
-          appBar: AppBar(title: Text(AppLocalizations.of(context).privacy)),
+          appBar: AppBar(title: Text(titleCase(AppLocalizations.of(context).privacy))),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,
             child: Column(
@@ -426,7 +426,10 @@ class _AccountDeletedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsDeleteAccount)),
+      appBar: AppBar(
+        title: Text(titleCase(l10n.settingsDeleteAccount)),
+        titleSpacing: 16,
+      ),
       body: Center(
         child: Padding(
           padding: AppSizes.pagePadding,

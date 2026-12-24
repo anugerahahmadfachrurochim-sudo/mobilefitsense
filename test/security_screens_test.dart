@@ -39,7 +39,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Sesi yang aman'), findsOneWidget);
+    expect(find.text('Sesi Yang Aman'), findsOneWidget);
     expect(find.text('Perangkat ini'), findsOneWidget);
     // Only the other session can be revoked.
     expect(find.byIcon(Icons.logout), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('Windows'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail sesi'), findsOneWidget);
+    expect(find.text('Detail Sesi'), findsOneWidget);
     expect(find.text('192.168.1.5'), findsOneWidget);
     expect(find.text('Cabut sesi'), findsOneWidget);
   });
@@ -60,7 +60,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Perangkat pribadi'), findsOneWidget);
+    expect(find.text('Perangkat Pribadi'), findsOneWidget);
     expect(find.text('android'), findsOneWidget);
     expect(find.text('10.0.2.15'), findsOneWidget);
     expect(find.text('Keluar dari akun'), findsOneWidget);

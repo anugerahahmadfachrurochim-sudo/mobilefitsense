@@ -65,7 +65,7 @@ class _NotificationControlsScreenState extends State<NotificationControlsScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notificationControls)),
+      appBar: AppBar(title: Text(titleCase(l10n.notificationControls))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

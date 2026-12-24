@@ -110,7 +110,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final help = item('settings.help');
 
     return Scaffold(
-      appBar: AppBar(title: Text(heroTitle)),
+      appBar: AppBar(title: Text(titleCase(heroTitle))),
       body: SingleChildScrollView(
         padding: AppSizes.pagePadding,
         child: Column(

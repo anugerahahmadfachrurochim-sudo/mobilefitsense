@@ -49,7 +49,7 @@ class _PrivateDeviceScreenState extends State<PrivateDeviceScreen>
     final l10n = AppLocalizations.of(context);
     final device = DeviceInfoSnapshot.fromContext(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.privateDeviceTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.privateDeviceTitle))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

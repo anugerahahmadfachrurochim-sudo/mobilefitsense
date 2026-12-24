@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TechnicalIssueScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Masalah teknis'), findsOneWidget);
+    expect(find.text('Masalah Teknis'), findsOneWidget);
     expect(find.text('Diagnostik perangkat'), findsOneWidget);
     expect(find.textContaining('Platform:'), findsOneWidget);
     expect(find.text('Kirim pesan dukungan'), findsOneWidget);

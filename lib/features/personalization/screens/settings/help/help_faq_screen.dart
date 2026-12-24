@@ -44,7 +44,7 @@ class HelpFaqScreen extends StatelessWidget {
               ];
         final colors = Theme.of(context).colorScheme;
         return Scaffold(
-          appBar: AppBar(title: Text(heading.title)),
+          appBar: AppBar(title: Text(titleCase(heading.title))),
           body: ListView(
             padding: AppSizes.pagePadding,
             children: [

@@ -66,7 +66,7 @@ class _NutritionScreenState extends State<NutritionScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.nutrition)),
+      appBar: AppBar(title: Text(titleCase(l10n.nutrition))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addEntry,
         icon: const Icon(Icons.add),

@@ -38,7 +38,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kualitas data'), findsOneWidget);
+    expect(find.text('Kualitas Data'), findsOneWidget);
     expect(find.text('fitsense-ml-v3'), findsOneWidget);
     expect(find.text('intelligence-service-v1'), findsOneWidget);
   });

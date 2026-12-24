@@ -96,7 +96,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
     ];
     if (exercises.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.workoutDetail)),
+        appBar: AppBar(title: Text(titleCase(l10n.workoutDetail))),
         body: FitSenseEmptyState(
           icon: Icons.fitness_center_outlined,
           title: plan.title,
@@ -107,7 +107,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
     final names = [for (final exercise in exercises) exercise.name];
     final allDone = _completed.length == exercises.length;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.workoutDetail)),
+      appBar: AppBar(title: Text(titleCase(l10n.workoutDetail))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [

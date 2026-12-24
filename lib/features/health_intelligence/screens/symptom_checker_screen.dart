@@ -70,7 +70,7 @@ class _SymptomCheckerScreenState extends State<SymptomCheckerScreen>
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.symptomChecker)),
+      appBar: AppBar(title: Text(titleCase(l10n.symptomChecker))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

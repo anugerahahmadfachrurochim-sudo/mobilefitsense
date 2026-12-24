@@ -900,37 +900,37 @@ _menuItems(BuildContext context) {
   return [
     (
       icon: Icons.monitor_heart_outlined,
-      label: l10n.healthAssessment,
+      label: titleCase(l10n.healthAssessment),
       builder: (_) => const HealthAssessmentScreen(),
       color: const Color(0xFFE5484D),
     ),
     (
       icon: Icons.sick_outlined,
-      label: l10n.symptomChecker,
+      label: titleCase(l10n.symptomChecker),
       builder: (_) => const SymptomCheckerScreen(),
       color: const Color(0xFFF97316),
     ),
     (
       icon: Icons.restaurant_outlined,
-      label: l10n.nutrition,
+      label: titleCase(l10n.nutrition),
       builder: (_) => const NutritionScreen(),
       color: const Color(0xFF16A34A),
     ),
     (
       icon: Icons.accessibility_new,
-      label: l10n.bodyMetrics,
+      label: titleCase(l10n.bodyMetrics),
       builder: (_) => const BodyMetricsScreen(),
       color: const Color(0xFF2563EB),
     ),
     (
       icon: Icons.flag_outlined,
-      label: l10n.goalsAndTargets,
+      label: titleCase(l10n.goalsAndTargets),
       builder: (_) => const GoalsScreen(),
       color: const Color(0xFF7C3AED),
     ),
     (
       icon: Icons.directions_run_outlined,
-      label: l10n.activity,
+      label: titleCase(l10n.activity),
       builder: (_) => StandaloneTabScaffold(
         title: l10n.activity,
         child: const ActivityScreen(),
@@ -939,7 +939,7 @@ _menuItems(BuildContext context) {
     ),
     (
       icon: Icons.fitness_center_outlined,
-      label: l10n.workoutsTitle,
+      label: titleCase(l10n.workoutsTitle),
       builder: (_) => StandaloneTabScaffold(
         title: l10n.workoutsTitle,
         child: const WorkoutScreen(),
@@ -948,14 +948,14 @@ _menuItems(BuildContext context) {
     ),
     (
       icon: Icons.sports_gymnastics,
-      label: l10n.gymTitle,
+      label: titleCase(l10n.gymTitle),
       builder: (_) =>
           StandaloneTabScaffold(title: l10n.gymTitle, child: const GymScreen()),
       color: const Color(0xFF7C3AED),
     ),
     (
       icon: Icons.self_improvement,
-      label: l10n.fitnessTitle,
+      label: titleCase(l10n.fitnessTitle),
       builder: (_) => StandaloneTabScaffold(
         title: l10n.fitnessTitle,
         child: const FitnessScreen(),
@@ -964,7 +964,7 @@ _menuItems(BuildContext context) {
     ),
     (
       icon: Icons.insights_outlined,
-      label: l10n.yourProgress,
+      label: titleCase(l10n.yourProgress),
       builder: (_) => StandaloneTabScaffold(
         title: l10n.yourProgress,
         child: const ProgressScreen(),
@@ -973,25 +973,25 @@ _menuItems(BuildContext context) {
     ),
     (
       icon: Icons.auto_awesome_outlined,
-      label: l10n.personalInsights,
+      label: titleCase(l10n.personalInsights),
       builder: (_) => const InsightsScreen(),
       color: const Color(0xFF0891B2),
     ),
     (
       icon: Icons.favorite_border,
-      label: l10n.healthMenu,
+      label: titleCase(l10n.healthMenu),
       builder: (_) => const HealthSummaryScreen(),
       color: const Color(0xFFDB2777),
     ),
     (
       icon: Icons.watch_outlined,
-      label: l10n.healthSync,
+      label: titleCase(l10n.healthSync),
       builder: (_) => const HealthSyncScreen(),
       color: const Color(0xFF0EA5E9),
     ),
     (
       icon: Icons.settings_outlined,
-      label: l10n.settings,
+      label: titleCase(l10n.settings),
       builder: (_) => const SettingsScreen(),
       color: const Color(0xFF475569),
     ),

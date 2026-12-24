@@ -96,7 +96,7 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
         snapshot != null &&
         (snapshot.heartRate != null || snapshot.weightKg != null);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthSync)),
+      appBar: AppBar(title: Text(titleCase(l10n.healthSync))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [

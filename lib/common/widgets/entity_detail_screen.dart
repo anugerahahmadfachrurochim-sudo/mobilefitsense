@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/localization/app_localizations.dart';
+
 /// One label/value row inside a [DetailSection].
 class DetailItem {
   const DetailItem({
@@ -60,7 +62,7 @@ class EntityDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(titleCase(title))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [

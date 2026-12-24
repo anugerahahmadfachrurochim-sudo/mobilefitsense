@@ -91,7 +91,7 @@ class _LicensesScreenState extends State<LicensesScreen> {
             content.item('licenses.copyright') ??
             fallback.item('licenses.copyright')!;
         return Scaffold(
-          appBar: AppBar(title: Text(hero.title)),
+          appBar: AppBar(title: Text(titleCase(hero.title))),
           body: FutureBuilder(
             future: _licenses,
             builder: (context, snapshot) {

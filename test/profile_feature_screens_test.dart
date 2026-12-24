@@ -35,7 +35,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: EditProfileScreen()));
 
-    expect(find.text('Edit profil'), findsOneWidget);
+    expect(find.text('Edit Profil'), findsOneWidget);
     expect(find.text('Nama depan'), findsOneWidget);
     expect(find.text('Username'), findsOneWidget);
     await tester.scrollUntilVisible(

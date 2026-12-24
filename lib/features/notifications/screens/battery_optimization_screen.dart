@@ -11,7 +11,7 @@ class BatteryOptimizationScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notifBatteryTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.notifBatteryTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [

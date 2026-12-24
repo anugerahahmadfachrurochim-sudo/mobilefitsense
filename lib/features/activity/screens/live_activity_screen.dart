@@ -302,7 +302,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     final l10n = AppLocalizations.of(context);
     final session = _tracker.session;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.activity)),
+      appBar: AppBar(title: Text(titleCase(l10n.activity))),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: session == null

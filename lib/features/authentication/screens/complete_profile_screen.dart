@@ -167,7 +167,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.completeProfile),
+        title: Text(titleCase(l10n.completeProfile)),
+        titleSpacing: 16,
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 18),

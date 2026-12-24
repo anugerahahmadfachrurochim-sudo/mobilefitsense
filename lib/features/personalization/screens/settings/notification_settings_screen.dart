@@ -128,7 +128,7 @@ class _NotificationSettingsScreenState
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context).notifications),
+            title: Text(titleCase(AppLocalizations.of(context).notifications)),
           ),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,

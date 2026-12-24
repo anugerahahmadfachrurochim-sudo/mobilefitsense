@@ -74,7 +74,7 @@ class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
     final createdAt = _notification.createdAt;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.notificationsDetail),
+        title: Text(titleCase(l10n.notificationsDetail)),
         actions: [
           IconButton(
             tooltip: l10n.notificationsDelete,

@@ -59,7 +59,8 @@ void main() {
       const MaterialApp(home: HealthDataSettingsScreen()),
     );
 
-    expect(find.text('Kesehatan & data'), findsNWidgets(2));
+    expect(find.text('Kesehatan & Data'), findsOneWidget);
+    expect(find.text('Kesehatan & data'), findsOneWidget);
     expect(find.text('Pusat data kesehatan'), findsOneWidget);
     expect(find.text('Data tubuh'), findsOneWidget);
     expect(find.text('Riwayat pengukuran'), findsOneWidget);
@@ -250,7 +251,8 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: HelpAboutScreen()));
 
-    expect(find.text('Bantuan & tentang'), findsNWidgets(2));
+    expect(find.text('Bantuan & Tentang'), findsOneWidget);
+    expect(find.text('Bantuan & tentang'), findsOneWidget);
     expect(find.text('Pusat bantuan'), findsOneWidget);
     expect(find.text('Pertanyaan yang sering ditanyakan'), findsOneWidget);
     expect(find.text('Lisensi open source'), findsOneWidget);
@@ -331,14 +333,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HelpFaqScreen), findsOneWidget);
-    expect(find.text('Pertanyaan yang sering ditanyakan'), findsOneWidget);
+    expect(find.text('Pertanyaan Yang Sering Ditanyakan'), findsOneWidget);
     expect(find.text('Bagaimana cara mengubah profil?'), findsOneWidget);
   });
 
   testWidgets('support screen offers the address to copy', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: HelpSupportScreen()));
 
-    expect(find.text('Hubungi dukungan'), findsOneWidget);
+    expect(find.text('Hubungi Dukungan'), findsOneWidget);
     expect(find.text('support@fitsense.app'), findsOneWidget);
     expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
     expect(find.text('Salin email'), findsOneWidget);
@@ -391,7 +393,7 @@ void main() {
   ) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
 
-    expect(find.text('Pusat pengaturan'), findsOneWidget);
+    expect(find.text('Pusat Pengaturan'), findsOneWidget);
     expect(find.text('Akun'), findsOneWidget);
     expect(find.text('Notifikasi'), findsOneWidget);
     expect(find.text('Kesehatan & data'), findsOneWidget);
@@ -437,7 +439,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Backend settings title'), findsOneWidget);
+    expect(find.text('Backend Settings Title'), findsOneWidget);
     expect(find.text('Backend account'), findsOneWidget);
   });
 }

@@ -79,7 +79,7 @@ class _LogHealthMeasurementScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addMeasurement)),
+      appBar: AppBar(title: Text(titleCase(l10n.addMeasurement))),
       body: Column(
         children: [
           Expanded(

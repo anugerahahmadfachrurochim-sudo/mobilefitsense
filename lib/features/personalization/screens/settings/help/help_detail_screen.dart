@@ -50,7 +50,7 @@ class HelpDetailScreen extends StatelessWidget {
         final topicLabel = topic == null ? null : helpTopicLabel(topic, l10n);
         return Scaffold(
           appBar: AppBar(
-            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            title: Text(titleCase(title), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           body: ListView(
             padding: AppSizes.pagePadding,

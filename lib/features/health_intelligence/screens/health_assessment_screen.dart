@@ -49,7 +49,7 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthAssessment)),
+      appBar: AppBar(title: Text(titleCase(l10n.healthAssessment))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

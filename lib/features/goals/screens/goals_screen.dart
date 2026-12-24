@@ -56,7 +56,7 @@ class _GoalsScreenState extends State<GoalsScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.goalsAndTargets)),
+      appBar: AppBar(title: Text(titleCase(l10n.goalsAndTargets))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

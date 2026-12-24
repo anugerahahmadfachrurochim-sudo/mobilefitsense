@@ -51,7 +51,7 @@ class PrivacyDetailScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              AppLocalizations.of(context).privacy,
+              titleCase(AppLocalizations.of(context).privacy),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

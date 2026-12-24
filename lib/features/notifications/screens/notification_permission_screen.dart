@@ -11,7 +11,7 @@ class NotificationPermissionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notifPermissionTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.notifPermissionTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         children: [

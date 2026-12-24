@@ -36,7 +36,7 @@ class _ProfileFieldScreenState extends State<ProfileFieldScreen> {
     final l10n = AppLocalizations.of(context);
     final title = _title(l10n);
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(titleCase(title))),
       body: Form(
         key: _formKey,
         child: ListView(

@@ -76,7 +76,7 @@ class _QuietHoursScreenState extends State<QuietHoursScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notifQuietTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.notifQuietTitle))),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(

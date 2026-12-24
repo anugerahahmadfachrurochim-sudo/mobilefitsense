@@ -110,7 +110,7 @@ class _HealthSummaryScreenState extends State<HealthSummaryScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthSummary)),
+      appBar: AppBar(title: Text(titleCase(l10n.healthSummary))),
       body: _buildBody(context),
     );
   }

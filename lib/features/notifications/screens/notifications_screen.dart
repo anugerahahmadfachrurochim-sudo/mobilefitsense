@@ -64,7 +64,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     final controller = _controller;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.notifications),
+        title: Text(titleCase(l10n.notifications)),
         actions: [
           if (controller != null)
             AnimatedBuilder(

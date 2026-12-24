@@ -150,7 +150,7 @@ class AccountSettingsScreen extends StatelessWidget {
             fallback.item('account.security')!;
 
         return Scaffold(
-          appBar: AppBar(title: Text(AppLocalizations.of(context).accountMenu)),
+          appBar: AppBar(title: Text(titleCase(AppLocalizations.of(context).accountMenu))),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,
             child: Column(

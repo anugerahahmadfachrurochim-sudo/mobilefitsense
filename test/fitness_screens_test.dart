@@ -176,7 +176,7 @@ void main() {
     await tester.tap(find.text('Jalan kaki'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Detail aktivitas'), findsOneWidget);
+    expect(find.text('Detail Aktivitas'), findsOneWidget);
     expect(find.text('walk-1'), findsOneWidget);
     expect(find.text('24 menit'), findsOneWidget);
     expect(find.text('164 kalori'), findsOneWidget);
@@ -223,7 +223,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Insight personal'), findsOneWidget);
+    expect(find.text('Insight Personal'), findsOneWidget);
     expect(find.text('Recovery check-in'), findsOneWidget);
     expect(find.text('Lihat semua'), findsNothing);
 
@@ -274,7 +274,7 @@ void main() {
   testWidgets('log activity screen shows activity form fields', (tester) async {
     await tester.pumpWidget(app(const LogActivityScreen()));
 
-    expect(find.text('Catat aktivitas'), findsOneWidget);
+    expect(find.text('Catat Aktivitas'), findsOneWidget);
     expect(find.text('Jenis aktivitas'), findsOneWidget);
     expect(find.text('Simpan aktivitas'), findsOneWidget);
   });

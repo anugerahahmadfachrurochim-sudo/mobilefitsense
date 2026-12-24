@@ -75,7 +75,7 @@ class HelpSupportScreen extends StatelessWidget {
         final l10n = AppLocalizations.of(context);
         final colors = Theme.of(context).colorScheme;
         return Scaffold(
-          appBar: AppBar(title: Text(support.title)),
+          appBar: AppBar(title: Text(titleCase(support.title))),
           body: ListView(
             padding: AppSizes.pagePadding,
             children: [

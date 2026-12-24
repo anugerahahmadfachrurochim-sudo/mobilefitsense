@@ -87,7 +87,7 @@ class _TechnicalIssueScreenState extends State<TechnicalIssueScreen> {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.supportCategoryTechnical)),
+      appBar: AppBar(title: Text(titleCase(l10n.supportCategoryTechnical))),
       body: ListView(
         padding: AppSizes.pagePadding,
         children: [

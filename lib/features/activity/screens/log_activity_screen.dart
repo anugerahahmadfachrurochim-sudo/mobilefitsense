@@ -96,7 +96,7 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.logActivityTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.logActivityTitle))),
       body: Form(
         key: _formKey,
         child: ListView(

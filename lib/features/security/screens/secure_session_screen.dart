@@ -90,7 +90,7 @@ class _SecureSessionScreenState extends State<SecureSessionScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.secureSessionTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.secureSessionTitle))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

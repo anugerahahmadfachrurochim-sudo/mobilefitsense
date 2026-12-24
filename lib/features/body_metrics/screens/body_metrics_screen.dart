@@ -61,7 +61,7 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bodyMetrics)),
+      appBar: AppBar(title: Text(titleCase(l10n.bodyMetrics))),
       floatingActionButton: FloatingActionButton(
         onPressed: _add,
         child: const Icon(Icons.add),

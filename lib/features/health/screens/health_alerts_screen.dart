@@ -13,7 +13,7 @@ class HealthAlertsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthAlerts)),
+      appBar: AppBar(title: Text(titleCase(l10n.healthAlerts))),
       body: alerts.isEmpty
           ? FitSenseEmptyState(
               title: l10n.noHealthAlerts,

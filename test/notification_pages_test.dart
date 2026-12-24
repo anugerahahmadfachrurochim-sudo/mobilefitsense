@@ -47,7 +47,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kontrol notifikasi'), findsOneWidget);
+    expect(find.text('Kontrol Notifikasi'), findsOneWidget);
     expect(find.text('2 notifikasi belum dibaca'), findsOneWidget);
     expect(find.text('Tingkatkan aktivitas'), findsOneWidget);
   });
@@ -75,7 +75,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Notifikasi kesehatan'), findsOneWidget);
+    expect(find.text('Notifikasi Kesehatan'), findsOneWidget);
     expect(find.text('Detak jantung tinggi'), findsOneWidget);
     expect(find.text('102 bpm'), findsOneWidget);
     expect(find.text('Bukan diagnosis.'), findsOneWidget);
@@ -95,7 +95,7 @@ void main() {
     await tester.pumpWidget(app(const QuietHoursScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Jam tenang'), findsOneWidget);
+    expect(find.text('Jam Tenang'), findsOneWidget);
     expect(find.text('Aktifkan jam tenang'), findsOneWidget);
     expect(find.byType(SwitchListTile), findsOneWidget);
     expect(find.text('Mulai'), findsOneWidget);

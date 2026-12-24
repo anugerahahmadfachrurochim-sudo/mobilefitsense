@@ -97,7 +97,9 @@ class HelpAboutScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context).settingsSupportAndAbout),
+            title: Text(
+              titleCase(AppLocalizations.of(context).settingsSupportAndAbout),
+            ),
           ),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,

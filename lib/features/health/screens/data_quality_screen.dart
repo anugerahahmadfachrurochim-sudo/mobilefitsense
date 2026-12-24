@@ -50,7 +50,7 @@ class _DataQualityScreenState extends State<DataQualityScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthDataQualityTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.healthDataQualityTitle))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

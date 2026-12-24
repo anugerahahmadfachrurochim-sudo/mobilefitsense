@@ -19,7 +19,7 @@ class ActivityDetailScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.activityDetails)),
+      appBar: AppBar(title: Text(titleCase(l10n.activityDetails))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [

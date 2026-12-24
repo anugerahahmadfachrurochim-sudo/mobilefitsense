@@ -15,7 +15,7 @@ class HeartRateScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.heartRateDetail)),
+      appBar: AppBar(title: Text(titleCase(l10n.heartRateDetail))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
         children: [

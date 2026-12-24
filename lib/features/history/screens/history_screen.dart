@@ -42,7 +42,7 @@ class HistoryScreen extends StatelessWidget {
       length: sections.length,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l10n.history),
+          title: Text(titleCase(l10n.history)),
           actions: [
             IconButton(
               tooltip: l10n.notifications,

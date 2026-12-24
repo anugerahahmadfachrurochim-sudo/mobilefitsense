@@ -177,7 +177,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.editProfile)),
+      appBar: AppBar(title: Text(titleCase(l10n.editProfile))),
       body: Form(
         key: _formKey,
         child: ListView(

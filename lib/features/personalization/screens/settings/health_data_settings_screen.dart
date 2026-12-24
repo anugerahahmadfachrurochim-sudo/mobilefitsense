@@ -57,7 +57,9 @@ class HealthDataSettingsScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context).settingsHealthData),
+            title: Text(
+              titleCase(AppLocalizations.of(context).settingsHealthData),
+            ),
           ),
           body: SingleChildScrollView(
             padding: AppSizes.pagePadding,

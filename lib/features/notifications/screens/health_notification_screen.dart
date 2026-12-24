@@ -49,7 +49,7 @@ class _HealthNotificationScreenState extends State<HealthNotificationScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.notificationHealthTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.notificationHealthTitle))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {

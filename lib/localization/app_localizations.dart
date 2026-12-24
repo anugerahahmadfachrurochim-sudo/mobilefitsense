@@ -33,6 +33,15 @@ part 'support.dart';
 part 'activity_sync.dart';
 part 'workout.dart';
 
+/// Uppercases the first letter of every word while leaving the rest of the
+/// word untouched, so acronyms such as BPM or API stay intact.
+String titleCase(String value) {
+  return value.replaceAllMapped(
+    RegExp(r'(^|[\s\-/(])([a-z])'),
+    (match) => '${match[1]}${match[2]!.toUpperCase()}',
+  );
+}
+
 /// Bilingual UI text for FitSense.
 ///
 /// Values come from the backend catalog when [textLookup] has them, otherwise

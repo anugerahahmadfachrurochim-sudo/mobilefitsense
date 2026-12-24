@@ -91,7 +91,7 @@ class _GymDetailScreenState extends State<GymDetailScreen> {
     final plan = widget.plan;
     if (plan.exercises.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.gymTitle)),
+        appBar: AppBar(title: Text(titleCase(l10n.gymTitle))),
         body: FitSenseEmptyState(
           icon: Icons.fitness_center_outlined,
           title: plan.title,
@@ -101,7 +101,7 @@ class _GymDetailScreenState extends State<GymDetailScreen> {
     }
     final allDone = _completed.length == plan.exercises.length;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.gymTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.gymTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [

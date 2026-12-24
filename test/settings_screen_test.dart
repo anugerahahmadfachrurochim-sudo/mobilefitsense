@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Pusat pengaturan'), findsOneWidget);
+    expect(find.text('Pusat Pengaturan'), findsOneWidget);
     expect(find.text('Informasi akun'), findsOneWidget);
     expect(find.text('Edit profil'), findsOneWidget);
     expect(find.text('Notifikasi'), findsOneWidget);

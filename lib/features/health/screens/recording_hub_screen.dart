@@ -38,7 +38,7 @@ class RecordingHubScreen extends StatelessWidget {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.healthRecordingTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.healthRecordingTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

@@ -102,7 +102,7 @@ class _FitnessDetailScreenState extends State<FitnessDetailScreen> {
     final plan = widget.plan;
     if (plan.exercises.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.fitnessTitle)),
+        appBar: AppBar(title: Text(titleCase(l10n.fitnessTitle))),
         body: FitSenseEmptyState(
           icon: Icons.self_improvement,
           title: plan.title,
@@ -112,7 +112,7 @@ class _FitnessDetailScreenState extends State<FitnessDetailScreen> {
     }
     final allDone = _completed.length == plan.exercises.length;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.fitnessTitle)),
+      appBar: AppBar(title: Text(titleCase(l10n.fitnessTitle))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
         children: [

@@ -41,7 +41,7 @@ class SessionDetailScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.securitySessionDetail)),
+      appBar: AppBar(title: Text(titleCase(l10n.securitySessionDetail))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [

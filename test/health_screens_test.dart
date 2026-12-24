@@ -44,7 +44,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.text('Ringkasan kesehatan'), findsOneWidget);
+    expect(find.text('Ringkasan Kesehatan'), findsOneWidget);
     expect(find.textContaining('62'), findsWidgets);
     expect(find.textContaining('78'), findsWidgets);
     await tester.scrollUntilVisible(
@@ -90,7 +90,7 @@ void main() {
       MaterialApp(home: HealthAlertsScreen(alerts: _summary().alerts)),
     );
 
-    expect(find.text('Peringatan kesehatan'), findsOneWidget);
+    expect(find.text('Peringatan Kesehatan'), findsOneWidget);
     expect(find.text('Elevated resting heart rate'), findsOneWidget);
   });
 
