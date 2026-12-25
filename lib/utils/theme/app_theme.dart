@@ -93,7 +93,7 @@ class FitSenseTheme {
         titleSpacing: 0,
         leadingWidth: 40,
         titleTextStyle: TextStyle(
-          fontSize: 16,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           color: isDark ? Colors.white : ink,
         ),

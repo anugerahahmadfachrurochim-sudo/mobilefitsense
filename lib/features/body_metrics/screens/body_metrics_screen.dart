@@ -5,18 +5,16 @@ import '../../../common/widgets/app_sheets.dart';
 import '../../../common/widgets/empty_state.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
-import '../../../common/widgets/metric_stat_card.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../utils/formatters/app_formatters.dart';
 import '../../../utils/locale/reload_on_locale.dart';
-import '../body_metric_detail.dart';
-import '../controllers/body_metrics_controller.dart';
+import '../controllers/body_profile_controller.dart';
 import '../models/body_metric_models.dart';
 
 class BodyMetricsScreen extends StatefulWidget {
   const BodyMetricsScreen({super.key, this.loader});
 
-  final Future<List<BodyMetric>> Function()? loader;
+  final Future<BodyProfile?> Function()? loader;
 
   @override
   State<BodyMetricsScreen> createState() => _BodyMetricsScreenState();
@@ -24,12 +22,12 @@ class BodyMetricsScreen extends StatefulWidget {
 
 class _BodyMetricsScreenState extends State<BodyMetricsScreen>
     with ReloadOnLocaleChange<BodyMetricsScreen> {
-  late final BodyMetricsController _controller;
+  late final BodyProfileController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = BodyMetricsController(loader: widget.loader);
+    _controller = BodyProfileController(loader: widget.loader);
   }
 
   @override
@@ -44,75 +42,18 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
     super.dispose();
   }
 
-  Future<BodyMetricInput?> _openForm([BodyMetric? metric]) =>
-      showAppSheet<BodyMetricInput>(
-        context: context,
-        builder: (_) => _BodyMetricFormSheet(metric: metric),
-      );
-
-  Future<void> _add() async {
-    final input = await _openForm();
-    if (input == null || !mounted) return;
-    try {
-      await _controller.addMetric(input);
-      if (mounted) {
-        AppSnackBar.show(
-          context,
-          AppLocalizations.of(context).bodyMetricSaved,
-          type: AppSnackBarType.success,
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        AppSnackBar.show(
-          context,
-          AppLocalizations.of(context).bodyMetricSaveFailed,
-          type: AppSnackBarType.error,
-        );
-      }
-    }
-  }
-
-  Future<void> _edit(BodyMetric metric) async {
-    final input = await _openForm(metric);
-    if (input == null || !mounted) return;
-    try {
-      await _controller.updateMetric(metric.id, input);
-      if (mounted) {
-        AppSnackBar.show(
-          context,
-          AppLocalizations.of(context).bodyMetricUpdated,
-          type: AppSnackBarType.success,
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        AppSnackBar.show(
-          context,
-          AppLocalizations.of(context).bodyMetricUpdateFailed,
-          type: AppSnackBarType.error,
-        );
-      }
-    }
-  }
-
-  Future<void> _delete(BodyMetric metric) async {
-    final l10n = AppLocalizations.of(context);
-    final confirmed = await showAppConfirmSheet(
+  Future<void> _edit([BodyProfile? profile]) async {
+    final input = await showAppSheet<BodyProfileInput>(
       context: context,
-      title: l10n.deleteLabel,
-      message: l10n.bodyMetricDeleteConfirm,
-      confirmLabel: l10n.deleteLabel,
-      cancelLabel: l10n.cancel,
-      destructive: true,
+      builder: (_) => _BodyProfileFormSheet(profile: profile),
     );
-    if (confirmed != true || !mounted) return;
+    if (input == null || !mounted) return;
     try {
-      await _controller.deleteMetric(metric.id);
+      await _controller.save(input);
       if (mounted) {
         AppSnackBar.show(
           context,
-          l10n.bodyMetricDeleted,
+          AppLocalizations.of(context).bodyProfileSaved,
           type: AppSnackBarType.success,
         );
       }
@@ -120,7 +61,7 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
       if (mounted) {
         AppSnackBar.show(
           context,
-          l10n.bodyMetricDeleteFailed,
+          AppLocalizations.of(context).bodyProfileSaveFailed,
           type: AppSnackBarType.error,
         );
       }
@@ -131,11 +72,7 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(titleCase(l10n.bodyMetrics))),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _controller.saving ? null : _add,
-        child: const Icon(Icons.add),
-      ),
+      appBar: AppBar(title: Text(titleCase(l10n.bodyProfileTitle))),
       body: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
@@ -145,11 +82,9 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
               padding: EdgeInsets.all(24),
               child: Column(
                 children: [
-                  FitSenseLoadingSkeleton(height: 80),
+                  FitSenseLoadingSkeleton(height: 120),
                   SizedBox(height: 12),
-                  FitSenseLoadingSkeleton(height: 64),
-                  SizedBox(height: 12),
-                  FitSenseLoadingSkeleton(height: 64),
+                  FitSenseLoadingSkeleton(height: 180),
                 ],
               ),
             );
@@ -162,45 +97,34 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
               onRetry: _controller.load,
             );
           }
-          final items = state.data ?? const [];
-          if (items.isEmpty) {
+          final profile = state.data;
+          if (profile == null) {
             return FitSenseEmptyState(
               title: l10n.noBodyMetrics,
               message: l10n.noBodyMetricsMessage,
               actionLabel: l10n.logBodyMetric,
-              onAction: _add,
-              icon: Icons.monitor_weight_outlined,
+              onAction: _edit,
+              icon: Icons.accessibility_new_outlined,
             );
           }
           return RefreshIndicator(
             onRefresh: _controller.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
-                _Summary(items: items),
-                const SizedBox(height: 20),
                 Text(
-                  l10n.bodyMetricHistory,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  l10n.bodyProfileSubtitle,
+                  style: Theme.of(context).textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 8),
-                for (final metric in items) ...[
-                  _MetricCard(
-                    metric: metric,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => bodyMetricDetail(
-                          metric,
-                          l10n,
-                          onEdit: () => _edit(metric),
-                          onDelete: () => _delete(metric),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
+                const SizedBox(height: 16),
+                _ProfileSummary(profile: profile),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _controller.saving ? null : () => _edit(profile),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Text(l10n.editBodyMetric),
+                ),
               ],
             ),
           );
@@ -210,147 +134,149 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   }
 }
 
-class _Summary extends StatelessWidget {
-  const _Summary({required this.items});
+class _ProfileSummary extends StatelessWidget {
+  const _ProfileSummary({required this.profile});
 
-  final List<BodyMetric> items;
-
-  String _value(double? value, String unit) =>
-      value == null ? '--' : '${value.toStringAsFixed(1)} $unit';
+  final BodyProfile profile;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final latest = items.first;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final values = <(String, String)>[
+      (l10n.genderLabel, profile.gender ?? '--'),
+      (l10n.bodyProfileBirthDate, profile.birthDate == null
+          ? '--'
+          : AppFormatters.date(profile.birthDate!)),
+      (l10n.heightCm, _number(profile.heightCm, 'cm')),
+      (l10n.weightKg, _number(profile.weightKg, 'kg')),
+      (l10n.waistCm, _number(profile.waistCm, 'cm')),
+      (l10n.fitnessLevel, profile.fitnessLevel ?? '--'),
+      (l10n.handDominance, profile.handDominance ?? '--'),
+      (l10n.exerciseTarget, profile.exerciseTarget ?? '--'),
+    ];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.bodyMetricSummary,
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _SummaryValue(
+                    label: l10n.bmi,
+                    value: _number(profile.bmi, ''),
+                    icon: Icons.monitor_weight_outlined,
+                  ),
+                ),
+                Expanded(
+                  child: _SummaryValue(
+                    label: l10n.exerciseTarget,
+                    value: profile.exerciseTarget ?? '--',
+                    icon: Icons.flag_outlined,
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 28),
+            for (final (label, value) in values)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Text(label)),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(value, textAlign: TextAlign.end),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _number(double? value, String unit) =>
+      value == null ? '--' : '${value.toStringAsFixed(1)}${unit.isEmpty ? '' : ' $unit'}';
+}
+
+class _SummaryValue extends StatelessWidget {
+  const _SummaryValue({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
       children: [
-        Text(l10n.bodyMetricSummary, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: MetricStatCard(
-                value: _value(latest.weightKg, 'kg'),
-                label: l10n.bodyMetricLatestWeight,
-                icon: Icons.monitor_weight_outlined,
-                tint: const Color(0xFFFFE8D2),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: MetricStatCard(
-                value: _value(latest.bodyFatPercent, '%'),
-                label: l10n.bodyMetricLatestFat,
-                icon: Icons.percent,
-                tint: const Color(0xFFE2F4FF),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: MetricStatCard(
-                value: _value(latest.muscleMassKg, 'kg'),
-                label: l10n.bodyMetricLatestMuscle,
-                icon: Icons.fitness_center_outlined,
-                tint: const Color(0xFFE8F5E9),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: MetricStatCard(
-                value: _value(latest.waistCm, 'cm'),
-                label: l10n.bodyMetricLatestWaist,
-                icon: Icons.straighten_outlined,
-                tint: const Color(0xFFF3E5F5),
-              ),
-            ),
-          ],
-        ),
-        if (latest.measuredAt != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            AppFormatters.dateTime(latest.measuredAt),
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        Icon(icon, size: 24),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.bodySmall),
+              Text(value, style: Theme.of(context).textTheme.titleLarge),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.metric, required this.onTap});
+class _BodyProfileFormSheet extends StatefulWidget {
+  const _BodyProfileFormSheet({this.profile});
 
-  final BodyMetric metric;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final parts = <String>[
-      if (metric.weightKg != null) '${metric.weightKg!.toStringAsFixed(1)} kg',
-      if (metric.bodyFatPercent != null)
-        '${metric.bodyFatPercent!.toStringAsFixed(1)}% ${l10n.bodyFatPercent}',
-      if (metric.muscleMassKg != null)
-        '${metric.muscleMassKg!.toStringAsFixed(1)} kg ${l10n.muscleMassKg}',
-      if (metric.waistCm != null)
-        '${metric.waistCm!.toStringAsFixed(1)} cm ${l10n.waistCm}',
-    ];
-    return Card(
-      child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.monitor_weight_outlined)),
-        title: Text(parts.join(' · ')),
-        subtitle: Text(
-          metric.measuredAt == null
-              ? l10n.lastMeasured
-              : AppFormatters.dateTime(metric.measuredAt),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _BodyMetricFormSheet extends StatefulWidget {
-  const _BodyMetricFormSheet({this.metric});
-
-  final BodyMetric? metric;
+  final BodyProfile? profile;
 
   @override
-  State<_BodyMetricFormSheet> createState() => _BodyMetricFormSheetState();
+  State<_BodyProfileFormSheet> createState() => _BodyProfileFormSheetState();
 }
 
-class _BodyMetricFormSheetState extends State<_BodyMetricFormSheet> {
+class _BodyProfileFormSheetState extends State<_BodyProfileFormSheet> {
+  late final TextEditingController _height;
   late final TextEditingController _weight;
-  late final TextEditingController _fat;
-  late final TextEditingController _muscle;
   late final TextEditingController _waist;
-  late DateTime _measuredAt;
+  late DateTime _birthDate;
+  String? _gender;
+  String? _fitnessLevel;
+  String? _handDominance;
+  String? _exerciseTarget;
   String? _error;
 
   @override
   void initState() {
     super.initState();
-    final metric = widget.metric;
-    _weight = TextEditingController(text: _text(metric?.weightKg));
-    _fat = TextEditingController(text: _text(metric?.bodyFatPercent));
-    _muscle = TextEditingController(text: _text(metric?.muscleMassKg));
-    _waist = TextEditingController(text: _text(metric?.waistCm));
-    _measuredAt = metric?.measuredAt?.toLocal() ?? DateTime.now();
+    final profile = widget.profile;
+    _height = TextEditingController(text: _text(profile?.heightCm));
+    _weight = TextEditingController(text: _text(profile?.weightKg));
+    _waist = TextEditingController(text: _text(profile?.waistCm));
+    _birthDate = profile?.birthDate ?? DateTime(2000, 1, 1);
+    _gender = profile?.gender;
+    _fitnessLevel = profile?.fitnessLevel;
+    _handDominance = profile?.handDominance;
+    _exerciseTarget = profile?.exerciseTarget;
   }
 
   String _text(double? value) => value == null ? '' : value.toString();
 
   @override
   void dispose() {
+    _height.dispose();
     _weight.dispose();
-    _fat.dispose();
-    _muscle.dispose();
     _waist.dispose();
     super.dispose();
   }
@@ -360,72 +286,44 @@ class _BodyMetricFormSheetState extends State<_BodyMetricFormSheet> {
     return text.isEmpty ? null : double.tryParse(text);
   }
 
-  BodyMetricInput get _input => BodyMetricInput(
+  BodyProfileInput get _input => BodyProfileInput(
+    gender: _gender,
+    birthDate: _birthDate,
+    heightCm: _value(_height),
     weightKg: _value(_weight),
-    bodyFatPercent: _value(_fat),
-    muscleMassKg: _value(_muscle),
     waistCm: _value(_waist),
-    measuredAt: _measuredAt,
+    fitnessLevel: _fitnessLevel,
+    handDominance: _handDominance,
+    exerciseTarget: _exerciseTarget,
   );
 
   String? _messageFor(String? key, AppLocalizations l10n) => switch (key) {
-    'validation_body_metric_required' => l10n.bodyMetricValidationRequired,
+    'validation_height_range' => l10n.bodyProfileValidationHeight,
     'validation_weight_range' => l10n.bodyMetricValidationWeight,
-    'validation_body_fat_range' => l10n.bodyMetricValidationFat,
-    'validation_muscle_range' => l10n.bodyMetricValidationMuscle,
     'validation_waist_range' => l10n.bodyMetricValidationWaist,
-    _ => key == null ? null : l10n.bodyMetricValidationRequired,
+    'validation_birth_date' => l10n.bodyProfileValidationBirthDate,
+    _ => key == null ? null : l10n.bodyProfileValidationRequired,
   };
 
-  Future<void> _pickDate() async {
+  Future<void> _pickBirthDate() async {
     final l10n = AppLocalizations.of(context);
     final selected = await showAppDatePickerSheet(
       context: context,
-      title: l10n.measuredAt,
-      initialDate: _measuredAt,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
+      title: l10n.bodyProfileBirthDate,
+      initialDate: _birthDate,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
       saveLabel: l10n.save,
       cancelLabel: l10n.cancel,
     );
     if (selected == null || !mounted) return;
-    setState(() {
-      _measuredAt = DateTime(
-        selected.year,
-        selected.month,
-        selected.day,
-        _measuredAt.hour,
-        _measuredAt.minute,
-      );
-    });
-  }
-
-  Future<void> _pickTime() async {
-    final l10n = AppLocalizations.of(context);
-    final selected = await showAppTimePickerSheet(
-      context: context,
-      title: l10n.measuredAt,
-      initialTime: TimeOfDay.fromDateTime(_measuredAt),
-      saveLabel: l10n.save,
-      cancelLabel: l10n.cancel,
-    );
-    if (selected == null || !mounted) return;
-    setState(() {
-      _measuredAt = DateTime(
-        _measuredAt.year,
-        _measuredAt.month,
-        _measuredAt.day,
-        selected.hour,
-        selected.minute,
-      );
-    });
+    setState(() => _birthDate = selected);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final input = _input;
-    final isEditing = widget.metric != null;
     return Padding(
       padding: EdgeInsets.only(
         left: 24,
@@ -433,94 +331,116 @@ class _BodyMetricFormSheetState extends State<_BodyMetricFormSheet> {
         top: 4,
         bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isEditing ? l10n.editBodyMetric : l10n.logBodyMetric,
-            style: Theme.of(context).textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 12),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  _field(_weight, l10n.weightKg),
-                  _field(_fat, l10n.bodyFatPercent),
-                  _field(_muscle, l10n.muscleMassKg),
-                  _field(_waist, l10n.waistCm),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pickDate,
-                          icon: const Icon(Icons.calendar_today_outlined),
-                          label: Text(AppFormatters.date(_measuredAt)),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _pickTime,
-                          icon: const Icon(Icons.schedule_outlined),
-                          label: Text(AppFormatters.time(_measuredAt)),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        _error!,
-                        style: TextStyle(color: Theme.of(context).colorScheme.error),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.bodyProfileTitle,
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(l10n.cancel),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _gender,
+              decoration: InputDecoration(labelText: l10n.genderLabel),
+              items: [
+                DropdownMenuItem(value: 'male', child: Text(l10n.genderMale)),
+                DropdownMenuItem(value: 'female', child: Text(l10n.genderFemale)),
+                DropdownMenuItem(value: 'other', child: Text(l10n.genderOther)),
+              ],
+              onChanged: (value) => setState(() => _gender = value),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _pickBirthDate,
+              icon: const Icon(Icons.calendar_today_outlined),
+              label: Text('${l10n.bodyProfileBirthDate}: ${AppFormatters.date(_birthDate)}'),
+            ),
+            _field(_height, l10n.heightCm),
+            _field(_weight, l10n.weightKg),
+            _field(_waist, l10n.waistCm),
+            DropdownButtonFormField<String>(
+              initialValue: _fitnessLevel,
+              decoration: InputDecoration(labelText: l10n.fitnessLevel),
+              items: [
+                DropdownMenuItem(value: 'beginner', child: Text(l10n.fitnessBeginner)),
+                DropdownMenuItem(value: 'moderate', child: Text(l10n.fitnessModerate)),
+                DropdownMenuItem(value: 'advanced', child: Text(l10n.fitnessAdvanced)),
+              ],
+              onChanged: (value) => setState(() => _fitnessLevel = value),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _handDominance,
+              decoration: InputDecoration(labelText: l10n.handDominance),
+              items: [
+                DropdownMenuItem(value: 'left', child: Text(l10n.handLeft)),
+                DropdownMenuItem(value: 'right', child: Text(l10n.handRight)),
+                DropdownMenuItem(value: 'ambidextrous', child: Text(l10n.handAmbidextrous)),
+              ],
+              onChanged: (value) => setState(() => _handDominance = value),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _exerciseTarget,
+              decoration: InputDecoration(labelText: l10n.exerciseTarget),
+              items: [
+                DropdownMenuItem(value: 'improve_endurance', child: Text(l10n.targetEndurance)),
+                DropdownMenuItem(value: 'build_strength', child: Text(l10n.targetStrength)),
+                DropdownMenuItem(value: 'manage_weight', child: Text(l10n.targetWeight)),
+                DropdownMenuItem(value: 'maintain_fitness', child: Text(l10n.targetGeneral)),
+              ],
+              onChanged: (value) => setState(() => _exerciseTarget = value),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: input.validationErrorKey == null
-                      ? () => Navigator.pop(context, input)
-                      : () => setState(
-                          () => _error = _messageFor(
-                            input.validationErrorKey,
-                            l10n,
-                          ),
-                        ),
-                  child: Text(l10n.save),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l10n.cancel),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () {
+                      final error = _messageFor(input.validationErrorKey, l10n);
+                      if (error != null) {
+                        setState(() => _error = error);
+                        return;
+                      }
+                      Navigator.pop(context, input);
+                    },
+                    child: Text(l10n.save),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _field(TextEditingController controller, String label) {
-    return TextField(
-      controller: controller,
-      onChanged: (_) => setState(() {}),
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      decoration: InputDecoration(labelText: label),
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextField(
+        controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: label),
+      ),
     );
   }
 }

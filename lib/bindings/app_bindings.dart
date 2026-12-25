@@ -5,6 +5,7 @@ import '../config/app_config.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/app_text_repository.dart';
 import '../data/repositories/body_metrics_repository.dart';
+import '../data/repositories/body_profile_repository.dart';
 import '../data/repositories/fitness_repository.dart';
 import '../data/repositories/goals_repository.dart';
 import '../data/repositories/gym_repository.dart';
@@ -201,6 +202,13 @@ class AppBindings {
       AuthEventService(apiClient: apiClient);
 
   BodyMetricsRepository get bodyMetricsRepository => BodyMetricsRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  BodyProfileRepository get bodyProfileRepository => BodyProfileRepository(
     apiClient: apiClient,
     cacheService: cacheService,
     syncService: syncService,

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/data/repositories/body_metrics_repository.dart';
+import 'package:mobile/data/repositories/body_profile_repository.dart';
 import 'package:mobile/data/repositories/goals_repository.dart';
 import 'package:mobile/data/repositories/nutrition_repository.dart';
 import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
@@ -143,6 +144,47 @@ void main() {
     expect(captured['method'], 'DELETE');
     expect(captured['path'], '/api/body-metrics/m1');
     expect(captured['idempotency'], isNotEmpty);
+  });
+
+  test('body profile repository reads and saves one profile', () async {
+    final captured = <String, String>{};
+    final api = _client(
+      (request) async => http.Response(
+        jsonEncode({
+          'gender': 'female',
+          'birthDate': '1995-03-12',
+          'heightCm': 165,
+          'weightKg': 60,
+          'waistCm': 72,
+          'fitnessLevel': 'moderate',
+          'handDominance': 'right',
+          'exerciseTarget': 'improve_endurance',
+          'bmi': 22.04,
+        }),
+        200,
+      ),
+      captured: captured,
+    );
+    final repository = BodyProfileRepository(apiClient: api);
+
+    final profile = await repository.get();
+    expect(profile?.fitnessLevel, 'moderate');
+
+    final saved = await repository.save(
+      const BodyProfileInput(
+        gender: 'female',
+        heightCm: 165,
+        weightKg: 60,
+        waistCm: 72,
+        fitnessLevel: 'moderate',
+        handDominance: 'right',
+        exerciseTarget: 'improve_endurance',
+      ),
+    );
+    expect(saved.bmi, closeTo(22.04, 0.01));
+    expect(captured['method'], 'PUT');
+    expect(captured['path'], '/api/body-profile');
+    expect(jsonDecode(captured['body']!)['exerciseTarget'], 'improve_endurance');
   });
 
   test('goals repository saves through PUT', () async {

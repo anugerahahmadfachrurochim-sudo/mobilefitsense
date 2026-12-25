@@ -67,4 +67,26 @@ void main() {
     );
   });
 
+  test('body profile calculates BMI from height and weight', () {
+    const profile = BodyProfileInput(heightCm: 170, weightKg: 65);
+
+    expect(profile.bmi, closeTo(22.49, 0.01));
+  });
+
+  test('body profile requires personalization fields and validates ranges', () {
+    expect(
+      const BodyProfileInput().validationErrorKey,
+      'validation_body_profile_required',
+    );
+    expect(
+      const BodyProfileInput(heightCm: 10, weightKg: 65).validationErrorKey,
+      'validation_height_range',
+    );
+    expect(
+      const BodyProfileInput(heightCm: 170, weightKg: 65, waistCm: 251)
+          .validationErrorKey,
+      'validation_waist_range',
+    );
+  });
+
 }
