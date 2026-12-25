@@ -44,6 +44,7 @@ dependencies:
   supabase_flutter: ^2.18.4
   shared_preferences: ^2.5.6
   geolocator: ^14.2.0
+  sensors_plus: ^6.1.0
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   firebase_crashlytics: ^6.1.0

@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../models/activity_models.dart';
+import '../models/motion_models.dart';
+import '../services/motion_capture_service.dart';
+import '../services/on_device_activity_classifier.dart';
 
 /// Live GPS tracker for walking, jogging, running, and cycling.
 ///
@@ -22,12 +25,19 @@ class LiveActivityController extends ChangeNotifier {
   double _smoothedAltitude = 0;
   bool _hasAltitude = false;
   String _gpsStatus = 'idle';
+  OnDeviceActivityPrediction? _motionPrediction;
+  late final MotionCaptureService _motionCapture = MotionCaptureService(
+    onWindow: _onMotionWindow,
+  );
+  final OnDeviceActivityClassifier _motionClassifier =
+      const OnDeviceActivityClassifier();
 
   LiveActivitySession? get session => _session;
 
   /// `idle`, `starting`, `ready`, `permission_denied`, `service_disabled`,
   /// or `unavailable`.
   String get gpsStatus => _gpsStatus;
+  OnDeviceActivityPrediction? get motionPrediction => _motionPrediction;
 
   void start(ActivityKind kind) {
     _timer?.cancel();
@@ -38,6 +48,8 @@ class LiveActivityController extends ChangeNotifier {
     _hasAltitude = false;
     _gpsStatus = 'starting';
     _session = LiveActivitySession(kind: kind, startedAt: now);
+    _motionPrediction = null;
+    _motionCapture.start();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     if (kind.isOutdoor) {
       _startGps();
@@ -165,6 +177,7 @@ class LiveActivityController extends ChangeNotifier {
     _timer = null;
     _positionSubscription?.cancel();
     _positionSubscription = null;
+    _motionCapture.stop();
     _lastPosition = null;
     _lastFixAt = null;
     _gpsStatus = 'idle';
@@ -245,10 +258,16 @@ class LiveActivityController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _onMotionWindow(MotionWindow window) {
+    _motionPrediction = _motionClassifier.classify(window);
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
     _positionSubscription?.cancel();
+    _motionCapture.dispose();
     super.dispose();
   }
 }

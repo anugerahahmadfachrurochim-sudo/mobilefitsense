@@ -15,6 +15,7 @@ import '../activity_labels.dart';
 import '../controllers/live_activity_controller.dart';
 import '../models/activity_ml_models.dart';
 import '../models/activity_models.dart';
+import '../models/motion_models.dart';
 import '../services/activity_ml_service.dart';
 
 class LiveActivityScreen extends StatefulWidget {
@@ -31,6 +32,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   int _lastFittedPoints = 0;
   bool _saving = false;
   ActivityMlPrediction? _prediction;
+  OnDeviceActivityPrediction? _localPrediction;
   bool _predicting = false;
   DateTime _lastPredictionAt = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -63,7 +65,9 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
 
   void _refresh() {
     if (!mounted) return;
-    setState(() {});
+    setState(() {
+      _localPrediction = _tracker.motionPrediction;
+    });
     _maybePredict();
   }
 
@@ -99,12 +103,20 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
 
   String _intelligenceHeadline(AppLocalizations l10n) {
     final intensity = _prediction?.intensity;
+    if (intensity == null && _localPrediction != null) {
+      return '${l10n.activity}: '
+          '${activityKindLabel(_localPrediction!.kind, l10n)} (on-device)';
+    }
     if (intensity == null) return l10n.intelligenceInsufficientData;
     return '${l10n.mlIntensity}: ${_intensityLabel(intensity, l10n)}';
   }
 
   String _intelligenceDetail(AppLocalizations l10n) {
     final prediction = _prediction;
+    if (prediction == null && _localPrediction != null) {
+      return 'On-device · '
+          '${(_localPrediction!.confidence * 100).round()}% confidence';
+    }
     if (prediction == null) return l10n.intelligenceInsufficientData;
     final parts = <String>[
       '${l10n.intelligenceConfidence} ${(prediction.confidence * 100).round()}%',
@@ -119,7 +131,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
     if (recommendation != null && recommendation.isNotEmpty) {
       parts.add(recommendation);
     }
-    return parts.join(' · ');
+    return parts.join(' ┬╖ ');
   }
 
   @override
@@ -378,13 +390,13 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                       l10n.openStreetMapFeature,
                       l10n.routeLineFeature,
                       '${l10n.distance}: ${l10n.distanceMeters} / ${l10n.distanceKilometers}',
-                      '${l10n.pace} · ${l10n.speed} · ${l10n.elevation}',
-                      '${l10n.calories} · ${l10n.heartRate} · GPS',
+                      '${l10n.pace} ┬╖ ${l10n.speed} ┬╖ ${l10n.elevation}',
+                      '${l10n.calories} ┬╖ ${l10n.heartRate} ┬╖ GPS',
                     ]
                   : [
                       l10n.duration,
-                      '${l10n.pace} · ${l10n.speed}',
-                      '${l10n.calories} · ${l10n.heartRate}',
+                      '${l10n.pace} ┬╖ ${l10n.speed}',
+                      '${l10n.calories} ┬╖ ${l10n.heartRate}',
                       l10n.mlIntensity,
                     ])
                 Padding(
@@ -510,7 +522,7 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
                     child: Padding(
                       padding: EdgeInsets.all(4),
                       child: Text(
-                        '© OpenStreetMap contributors',
+                        '┬⌐ OpenStreetMap contributors',
                         style: TextStyle(fontSize: 10),
                       ),
                     ),
