@@ -16,11 +16,34 @@ class BodyMetricsController extends AsyncController<List<BodyMetric>> {
        );
 
   final BodyMetricsRepository? _repository;
+  bool _saving = false;
+
+  bool get saving => _saving;
+
+  BodyMetricsRepository get _resolvedRepository =>
+      _repository ?? AppBindings.production().bodyMetricsRepository;
 
   Future<void> addMetric(BodyMetricInput input) async {
-    final repository =
-        _repository ?? AppBindings.production().bodyMetricsRepository;
-    await repository.add(input);
-    await load();
+    await _write(() => _resolvedRepository.add(input));
+  }
+
+  Future<void> updateMetric(String id, BodyMetricInput input) async {
+    await _write(() => _resolvedRepository.update(id, input));
+  }
+
+  Future<void> deleteMetric(String id) async {
+    await _write(() => _resolvedRepository.delete(id));
+  }
+
+  Future<void> _write(Future<Object> Function() write) async {
+    _saving = true;
+    notifyListeners();
+    try {
+      await write();
+      await load();
+    } finally {
+      _saving = false;
+      notifyListeners();
+    }
   }
 }

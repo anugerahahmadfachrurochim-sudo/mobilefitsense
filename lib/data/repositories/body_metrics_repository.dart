@@ -52,6 +52,39 @@ class BodyMetricsRepository extends OfflineAwareRepository {
     }
   }
 
+  Future<BodyMetric> update(String id, BodyMetricInput input) async {
+    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('body');
+    final path = '/api/body-metrics/$id';
+    final body = input.toJson();
+    try {
+      final response = await apiClient.putJson(
+        path,
+        body: body,
+        idempotencyKey: idempotencyKey,
+      );
+      return BodyMetric.fromJson(response);
+    } on ApiFailure catch (failure) {
+      final queued = await enqueueOfflineWrite(
+        method: 'PUT',
+        path: path,
+        body: body,
+        idempotencyKey: idempotencyKey,
+        failure: failure,
+      );
+      if (queued) throw const QueuedWriteException('body_metrics.update');
+      rethrow;
+    }
+  }
+
+  Future<BodyMetric> delete(String id) async {
+    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('body');
+    final response = await apiClient.deleteJson(
+      '/api/body-metrics/$id',
+      idempotencyKey: idempotencyKey,
+    );
+    return BodyMetric.fromJson(response);
+  }
+
   List<BodyMetric> _parse(Map<String, dynamic> response) {
     final items = response['items'];
     if (items is! List) return const [];

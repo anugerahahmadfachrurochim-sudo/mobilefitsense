@@ -8,7 +8,12 @@ import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'models/body_metric_models.dart';
 
 /// Full details of one body-metric entry, shared by its screen and history.
-EntityDetailScreen bodyMetricDetail(BodyMetric metric, AppLocalizations l10n) {
+EntityDetailScreen bodyMetricDetail(
+  BodyMetric metric,
+  AppLocalizations l10n, {
+  VoidCallback? onEdit,
+  VoidCallback? onDelete,
+}) {
   return EntityDetailScreen(
     title: l10n.bodyMetrics,
     sections: [
@@ -54,5 +59,34 @@ EntityDetailScreen bodyMetricDetail(BodyMetric metric, AppLocalizations l10n) {
         ],
       ),
     ],
+    footer: onEdit == null && onDelete == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                if (onEdit != null)
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(l10n.editBodyMetric),
+                    ),
+                  ),
+                if (onEdit != null && onDelete != null) const SizedBox(width: 12),
+                if (onDelete != null)
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l10n.deleteLabel),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
   );
 }

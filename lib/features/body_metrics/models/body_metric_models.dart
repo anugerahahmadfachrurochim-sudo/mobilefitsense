@@ -51,6 +51,27 @@ class BodyMetricInput {
       muscleMassKg != null ||
       waistCm != null;
 
+  /// Matches the backend validator so invalid submissions are rejected before
+  /// opening a network request.
+  String? get validationErrorKey {
+    if (!hasValue) return 'validation_body_metric_required';
+    if (weightKg != null && (weightKg! < 20 || weightKg! > 300)) {
+      return 'validation_weight_range';
+    }
+    if (bodyFatPercent != null &&
+        (bodyFatPercent! < 1 || bodyFatPercent! > 70)) {
+      return 'validation_body_fat_range';
+    }
+    if (muscleMassKg != null &&
+        (muscleMassKg! < 5 || muscleMassKg! > 150)) {
+      return 'validation_muscle_range';
+    }
+    if (waistCm != null && (waistCm! < 30 || waistCm! > 250)) {
+      return 'validation_waist_range';
+    }
+    return null;
+  }
+
   Map<String, dynamic> toJson() => {
     if (weightKg != null) 'weightKg': weightKg,
     if (bodyFatPercent != null) 'bodyFatPercent': bodyFatPercent,

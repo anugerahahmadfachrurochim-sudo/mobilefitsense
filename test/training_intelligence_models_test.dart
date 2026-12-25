@@ -40,4 +40,31 @@ void main() {
     expect(json.containsKey('bodyFatPercent'), isFalse);
   });
 
+  test('body metric validation mirrors backend ranges', () {
+    expect(
+      const BodyMetricInput().validationErrorKey,
+      'validation_body_metric_required',
+    );
+    expect(
+      const BodyMetricInput(weightKg: 10).validationErrorKey,
+      'validation_weight_range',
+    );
+    expect(
+      const BodyMetricInput(bodyFatPercent: 71).validationErrorKey,
+      'validation_body_fat_range',
+    );
+    expect(
+      const BodyMetricInput(muscleMassKg: 4).validationErrorKey,
+      'validation_muscle_range',
+    );
+    expect(
+      const BodyMetricInput(waistCm: 251).validationErrorKey,
+      'validation_waist_range',
+    );
+    expect(
+      const BodyMetricInput(weightKg: 68).validationErrorKey,
+      isNull,
+    );
+  });
+
 }

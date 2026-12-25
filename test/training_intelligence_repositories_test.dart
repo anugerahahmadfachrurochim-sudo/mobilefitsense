@@ -106,6 +106,45 @@ void main() {
     expect(captured['path'], '/api/body-metrics');
   });
 
+  test('body metrics repository updates a metric with PUT', () async {
+    final captured = <String, String>{};
+    final api = _client(
+      (_) async => http.Response(
+        jsonEncode({'id': 'm1', 'weightKg': 68.0}),
+        200,
+      ),
+      captured: captured,
+    );
+
+    final updated = await BodyMetricsRepository(apiClient: api).update(
+      'm1',
+      const BodyMetricInput(weightKg: 68),
+    );
+
+    expect(updated.id, 'm1');
+    expect(captured['method'], 'PUT');
+    expect(captured['path'], '/api/body-metrics/m1');
+    expect(captured['idempotency'], isNotEmpty);
+  });
+
+  test('body metrics repository deletes a metric with DELETE', () async {
+    final captured = <String, String>{};
+    final api = _client(
+      (_) async => http.Response(
+        jsonEncode({'id': 'm1', 'weightKg': 68.0}),
+        200,
+      ),
+      captured: captured,
+    );
+
+    final deleted = await BodyMetricsRepository(apiClient: api).delete('m1');
+
+    expect(deleted.id, 'm1');
+    expect(captured['method'], 'DELETE');
+    expect(captured['path'], '/api/body-metrics/m1');
+    expect(captured['idempotency'], isNotEmpty);
+  });
+
   test('goals repository saves through PUT', () async {
     final captured = <String, String>{};
     final api = _client(
