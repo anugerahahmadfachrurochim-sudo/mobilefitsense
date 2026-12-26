@@ -41,4 +41,30 @@ void main() {
     expect(prediction.isUnknown, isTrue);
     expect(prediction.confidence, 0);
   });
+
+  test('uses a local model runner when one is provided', () {
+    final classifier = OnDeviceActivityClassifier(
+      modelRunner: (_) => [0.05, 0.1, 0.8, 0.05, 0.0],
+    );
+
+    final prediction = classifier.classify(
+      MotionWindow(
+        samples: [
+          MotionSample(
+            timestamp: DateTime.utc(2026, 1, 1),
+            accelerometerX: 1,
+            accelerometerY: 1,
+            accelerometerZ: 9,
+            gyroscopeX: 0,
+            gyroscopeY: 0,
+            gyroscopeZ: 0,
+          ),
+        ],
+      ),
+    );
+
+    expect(prediction.kind, ActivityKind.cycling);
+    expect(prediction.confidence, 0.8);
+    expect(prediction.modelVersion, 'motion-tflite-v1');
+  });
 }

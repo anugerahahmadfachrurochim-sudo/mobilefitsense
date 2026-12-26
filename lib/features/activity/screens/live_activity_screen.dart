@@ -17,6 +17,7 @@ import '../models/activity_ml_models.dart';
 import '../models/activity_models.dart';
 import '../models/motion_models.dart';
 import '../services/activity_ml_service.dart';
+import '../services/tflite_motion_model_runner.dart';
 
 class LiveActivityScreen extends StatefulWidget {
   const LiveActivityScreen({super.key});
@@ -61,6 +62,24 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   void initState() {
     super.initState();
     _tracker.addListener(_refresh);
+    _loadMotionModel();
+  }
+
+  Future<void> _loadMotionModel() async {
+    try {
+      final runner = await TfliteMotionModelRunner.load();
+      if (!mounted) {
+        runner.close();
+        return;
+      }
+      _tracker.configureMotionModel(
+        runner.run,
+        disposeModel: runner.close,
+      );
+    } catch (_) {
+      // The deterministic local classifier remains active when no model asset
+      // has been shipped for the current build.
+    }
   }
 
   void _refresh() {

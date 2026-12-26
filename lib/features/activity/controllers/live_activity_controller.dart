@@ -29,8 +29,9 @@ class LiveActivityController extends ChangeNotifier {
   late final MotionCaptureService _motionCapture = MotionCaptureService(
     onWindow: _onMotionWindow,
   );
-  final OnDeviceActivityClassifier _motionClassifier =
+  OnDeviceActivityClassifier _motionClassifier =
       const OnDeviceActivityClassifier();
+  VoidCallback? _disposeMotionModel;
 
   LiveActivitySession? get session => _session;
 
@@ -38,6 +39,15 @@ class LiveActivityController extends ChangeNotifier {
   /// or `unavailable`.
   String get gpsStatus => _gpsStatus;
   OnDeviceActivityPrediction? get motionPrediction => _motionPrediction;
+
+  void configureMotionModel(
+    MotionModelRunner runner, {
+    VoidCallback? disposeModel,
+  }) {
+    _disposeMotionModel?.call();
+    _motionClassifier = OnDeviceActivityClassifier(modelRunner: runner);
+    _disposeMotionModel = disposeModel;
+  }
 
   void start(ActivityKind kind) {
     _timer?.cancel();
@@ -268,6 +278,7 @@ class LiveActivityController extends ChangeNotifier {
     _timer?.cancel();
     _positionSubscription?.cancel();
     _motionCapture.dispose();
+    _disposeMotionModel?.call();
     super.dispose();
   }
 }
