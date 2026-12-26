@@ -1,6 +1,7 @@
 name: Mobile CI
 
 on:
+    workflow_dispatch:
     push:
         branches: [main, master, "1.0.0"]
     pull_request:
@@ -10,7 +11,7 @@ permissions:
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    cancel-in-progress: true
 
 jobs:
     flutter:
