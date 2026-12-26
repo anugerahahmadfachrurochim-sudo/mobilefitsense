@@ -1,0 +1,36 @@
+name: CodeQL
+
+on:
+  push:
+    branches: ["1.0.0", "1.x", main, master]
+  pull_request:
+    branches: ["1.0.0", "1.x", main, master]
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    name: Analyze (java-kotlin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+      - name: Build Android (Java/Kotlin)
+        run: flutter build apk --debug
+      - uses: github/codeql-action/analyze@v3
