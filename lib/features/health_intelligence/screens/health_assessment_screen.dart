@@ -133,7 +133,7 @@ class _AssessmentView extends StatelessWidget {
                 CircleAvatar(
                   radius: 32,
                   child: Text(
-                    assessment.bmi.toStringAsFixed(1),
+                    ((assessment.bmi ?? 0)).toStringAsFixed(1),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
@@ -150,8 +150,10 @@ class _AssessmentView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        '${l10n.idealWeightLabel}: ${assessment.idealMinKg.toStringAsFixed(1)} - ${assessment.idealMaxKg.toStringAsFixed(1)} kg',
-                      ),
+                        (assessment.idealMinKg != null && assessment.idealMaxKg != null)
+                            ? ':  -  kg'
+                            : l10n.notMeasuredYet,
+                      )
                     ],
                   ),
                 ),

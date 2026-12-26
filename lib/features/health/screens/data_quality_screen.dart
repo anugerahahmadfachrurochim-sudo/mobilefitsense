@@ -159,7 +159,7 @@ class _BmiCard extends StatelessWidget {
             CircleAvatar(
               radius: 28,
               child: Text(
-                assessment.bmi.toStringAsFixed(1),
+                (assessment.bmi ?? 0).toStringAsFixed(1),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -174,8 +174,8 @@ class _BmiCard extends StatelessWidget {
                   ),
                   Text(
                     '${l10n.idealWeightLabel}: '
-                    '${assessment.idealMinKg.toStringAsFixed(1)} - '
-                    '${assessment.idealMaxKg.toStringAsFixed(1)} kg',
+                    '${(assessment.idealMinKg ?? 0).toStringAsFixed(1)} - '
+                    '${(assessment.idealMaxKg ?? 0).toStringAsFixed(1)} kg',
                   ),
                 ],
               ),

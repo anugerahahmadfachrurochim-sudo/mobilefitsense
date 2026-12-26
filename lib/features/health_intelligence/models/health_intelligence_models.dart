@@ -145,28 +145,168 @@ class OrganSystemStatus {
   }
 }
 
+class CaloriePlan {
+  const CaloriePlan({
+    this.goal,
+    this.goalLabel,
+    this.maintenanceCalories,
+    this.targetCalories,
+    this.dailyAdjustmentCalories,
+    this.deficitCalories,
+    this.estimatedWeeklyChangeKg,
+    this.proteinTargetG,
+    this.waterTargetMl,
+    this.assumptions = const [],
+    this.note,
+  });
+  final String? goal;
+  final String? goalLabel;
+  final int? maintenanceCalories;
+  final int? targetCalories;
+  final int? dailyAdjustmentCalories;
+  final int? deficitCalories;
+  final double? estimatedWeeklyChangeKg;
+  final int? proteinTargetG;
+  final int? waterTargetMl;
+  final List<String> assumptions;
+  final String? note;
+  factory CaloriePlan.fromJson(Map<String, dynamic> json) => CaloriePlan(
+        goal: json['goal'] as String?,
+        goalLabel: json['goalLabel'] as String?,
+        maintenanceCalories: (json['maintenanceCalories'] as num?)?.toInt(),
+        targetCalories: (json['targetCalories'] as num?)?.toInt(),
+        dailyAdjustmentCalories:
+            (json['dailyAdjustmentCalories'] as num?)?.toInt(),
+        deficitCalories: (json['deficitCalories'] as num?)?.toInt(),
+        estimatedWeeklyChangeKg:
+            (json['estimatedWeeklyChangeKg'] as num?)?.toDouble(),
+        proteinTargetG: (json['proteinTargetG'] as num?)?.toInt(),
+        waterTargetMl: (json['waterTargetMl'] as num?)?.toInt(),
+        assumptions: (json['assumptions'] as List<dynamic>? ?? const [])
+            .whereType<String>()
+            .toList(growable: false),
+        note: json['note'] as String?,
+      );
+}
+
+class WeightLossStep {
+  const WeightLossStep({this.phase, this.phaseLabel, this.title, this.detail});
+  final String? phase;
+  final String? phaseLabel;
+  final String? title;
+  final String? detail;
+  factory WeightLossStep.fromJson(Map<String, dynamic> json) => WeightLossStep(
+        phase: json['phase'] as String?,
+        phaseLabel: json['phaseLabel'] as String?,
+        title: json['title'] as String?,
+        detail: json['detail'] as String?,
+      );
+}
+
+class WeightLossMilestone {
+  const WeightLossMilestone({
+    this.percent,
+    this.label,
+    this.weightKg,
+    this.deltaKg,
+    this.weeksLabel,
+  });
+  final int? percent;
+  final String? label;
+  final double? weightKg;
+  final double? deltaKg;
+  final String? weeksLabel;
+  factory WeightLossMilestone.fromJson(Map<String, dynamic> json) =>
+      WeightLossMilestone(
+        percent: (json['percent'] as num?)?.toInt(),
+        label: json['label'] as String?,
+        weightKg: (json['weightKg'] as num?)?.toDouble(),
+        deltaKg: (json['deltaKg'] as num?)?.toDouble(),
+        weeksLabel: json['weeksLabel'] as String?,
+      );
+}
+
+class WeightLossPlan {
+  const WeightLossPlan({
+    this.goal,
+    this.goalLabel,
+    this.currentWeightKg,
+    this.targetMinKg,
+    this.targetMaxKg,
+    this.excessWeightKg,
+    this.benefitNote,
+    this.milestones = const [],
+    this.steps = const [],
+    this.safetyNotes = const [],
+  });
+  final String? goal;
+  final String? goalLabel;
+  final double? currentWeightKg;
+  final double? targetMinKg;
+  final double? targetMaxKg;
+  final double? excessWeightKg;
+  final String? benefitNote;
+  final List<WeightLossMilestone> milestones;
+  final List<WeightLossStep> steps;
+  final List<String> safetyNotes;
+  factory WeightLossPlan.fromJson(Map<String, dynamic> json) {
+    final target = json['targetWeightKg'] is Map<String, dynamic>
+        ? json['targetWeightKg'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    return WeightLossPlan(
+      goal: json['goal'] as String?,
+      goalLabel: json['goalLabel'] as String?,
+      currentWeightKg: (json['currentWeightKg'] as num?)?.toDouble(),
+      targetMinKg: (target['min'] as num?)?.toDouble(),
+      targetMaxKg: (target['max'] as num?)?.toDouble(),
+      excessWeightKg: (json['excessWeightKg'] as num?)?.toDouble(),
+      benefitNote: json['benefitNote'] as String?,
+      milestones: (json['milestones'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(WeightLossMilestone.fromJson)
+          .toList(growable: false),
+      steps: (json['steps'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(WeightLossStep.fromJson)
+          .toList(growable: false),
+      safetyNotes: (json['safetyNotes'] as List<dynamic>? ?? const [])
+          .whereType<String>()
+          .toList(growable: false),
+    );
+  }
+}
+
 class HealthAssessment {
   const HealthAssessment({
-    required this.bmi,
+    this.bmi,
     required this.bmiCategory,
-    required this.idealMinKg,
-    required this.idealMaxKg,
+    this.idealMinKg,
+    this.idealMaxKg,
     required this.heartRate,
     required this.bloodPressure,
     required this.bloodGlucose,
     required this.oxygenSaturation,
     required this.bodyTemperature,
-    required this.risks,
-    required this.systems,
-    required this.recommendations,
-    this.modelVersion = 'health-rules-v1',
+    this.risks = const [],
+    this.systems = const [],
+    this.recommendations = const [],
+    this.modelVersion = '',
     this.disclaimer = '',
+    this.obesityClass,
+    this.obesityClassLabel,
+    this.healthRiskLevel,
+    this.healthRiskLabel,
+    this.riskIndicators = const [],
+    this.riskIndicatorsNote,
+    this.caloriePlan,
+    this.weightLossPlan,
+    this.personalized = false,
   });
 
-  final double bmi;
+  final double? bmi;
   final String bmiCategory;
-  final double idealMinKg;
-  final double idealMaxKg;
+  final double? idealMinKg;
+  final double? idealMaxKg;
   final HeartRateSummary heartRate;
   final VitalBand bloodPressure;
   final VitalBand bloodGlucose;
@@ -177,6 +317,15 @@ class HealthAssessment {
   final List<String> recommendations;
   final String modelVersion;
   final String disclaimer;
+  final String? obesityClass;
+  final String? obesityClassLabel;
+  final String? healthRiskLevel;
+  final String? healthRiskLabel;
+  final List<RiskScore> riskIndicators;
+  final String? riskIndicatorsNote;
+  final CaloriePlan? caloriePlan;
+  final WeightLossPlan? weightLossPlan;
+  final bool personalized;
 
   factory HealthAssessment.fromJson(Map<String, dynamic> json) {
     // The ML service reports {idealWeightKg: {min, max}}; the legacy backend
@@ -188,11 +337,17 @@ class HealthAssessment {
     final flags = json['vitalFlags'] is Map<String, dynamic>
         ? json['vitalFlags'] as Map<String, dynamic>
         : const <String, dynamic>{};
+    final bmiRaw = json['bmi'];
+    final bmi = bmiRaw is num ? bmiRaw.toDouble() : null;
     return HealthAssessment(
-      bmi: _number(json['bmi']),
+      bmi: bmi,
       bmiCategory: json['bmiCategory'] as String? ?? 'unknown',
-      idealMinKg: _number(idealMap['minKg'] ?? idealMap['min']),
-      idealMaxKg: _number(idealMap['maxKg'] ?? idealMap['max']),
+      idealMinKg: (idealMap['minKg'] ?? idealMap['min']) is num
+          ? ((idealMap['minKg'] ?? idealMap['min']) as num).toDouble()
+          : null,
+      idealMaxKg: (idealMap['maxKg'] ?? idealMap['max']) is num
+          ? ((idealMap['maxKg'] ?? idealMap['max']) as num).toDouble()
+          : null,
       heartRate: json['heartRate'] is Map
           ? HeartRateSummary.fromJson(json['heartRate'])
           : HeartRateSummary(
@@ -226,6 +381,29 @@ class HealthAssessment {
       recommendations: _strings(json['recommendations']),
       modelVersion: json['modelVersion'] as String? ?? 'health-rules-v1',
       disclaimer: json['disclaimer'] as String? ?? '',
+      obesityClass: json['obesityClass'] as String?,
+      obesityClassLabel: json['obesityClassLabel'] as String?,
+      healthRiskLevel: json['healthRiskLevel'] as String?,
+      healthRiskLabel: json['healthRiskLabel'] as String?,
+      riskIndicators: (json['riskIndicators'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map((e) => RiskScore.fromJson({
+                'kind': e['kind'] ?? e['id'],
+                'score': e['score'],
+                'level': e['level'],
+                'factors': e['factors'] ?? e['factor_keys'] ?? const [],
+              }))
+          .toList(growable: false),
+      riskIndicatorsNote: json['riskIndicatorsNote'] as String?,
+      caloriePlan: json['caloriePlan'] is Map<String, dynamic>
+          ? CaloriePlan.fromJson(json['caloriePlan'] as Map<String, dynamic>)
+          : null,
+      weightLossPlan: json['weightLossPlan'] is Map<String, dynamic>
+          ? WeightLossPlan.fromJson(json['weightLossPlan'] as Map<String, dynamic>)
+          : null,
+      personalized: json['bodyProfile'] is Map<String, dynamic>
+          ? (json['bodyProfile'] as Map<String, dynamic>)['complete'] == true
+          : (bmi != null),
     );
   }
 
@@ -428,8 +606,6 @@ class SymptomCheckInput {
     'durationDays': durationDays,
   };
 }
-
-double _number(Object? value) => value is num ? value.toDouble() : 0;
 
 List<String> _strings(Object? value) {
   if (value is! List) return const [];

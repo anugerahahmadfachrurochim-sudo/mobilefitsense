@@ -12,6 +12,7 @@ import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import '../controllers/fitness_controller.dart';
 import '../models/fitness_models.dart';
+import 'package:mobile/features/workout/widgets/personalized_plan_card.dart';
 import 'fitness_detail_screen.dart';
 
 /// Fitness catalog: HIIT, Tabata, fat burn, and mobility plans with
@@ -104,6 +105,8 @@ class _FitnessScreenState extends State<FitnessScreen>
                     profile: catalog.bodyProfile!,
                     l10n: l10n,
                   ),
+                  const SizedBox(height: 12),
+                  PersonalizedPlanCard(profile: catalog.bodyProfile!),
                 ],
                 const SizedBox(height: 16),
                 if (catalog.plans.isEmpty)

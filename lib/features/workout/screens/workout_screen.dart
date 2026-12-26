@@ -10,6 +10,7 @@ import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import '../controllers/workout_controller.dart';
 import '../workout_labels.dart';
+import 'package:mobile/features/workout/widgets/personalized_plan_card.dart';
 import 'workout_detail_screen.dart';
 
 /// General workout catalog (`workout` category): bodyweight, core, and mixed
@@ -98,6 +99,8 @@ class _WorkoutScreenState extends State<WorkoutScreen>
                   (profile.bmi != null || profile.idealMinKg != null)) ...[
                 const SizedBox(height: 10),
                 _BodyProfileCard(profile: profile, l10n: l10n),
+                  const SizedBox(height: 12),
+                  PersonalizedPlanCard(profile: profile),
               ],
               const SizedBox(height: 20),
               if (state.isLoading || state.isIdle) ...[

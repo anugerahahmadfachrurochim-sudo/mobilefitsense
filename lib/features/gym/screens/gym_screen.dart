@@ -11,6 +11,7 @@ import 'package:mobile/utils/locale/reload_on_locale.dart';
 
 import '../controllers/gym_controller.dart';
 import '../models/gym_models.dart';
+import 'package:mobile/features/workout/widgets/personalized_plan_card.dart';
 import 'gym_detail_screen.dart';
 
 /// Gym catalog: barbell, dumbbell, machine, and cable plans with strength
@@ -103,6 +104,8 @@ class _GymScreenState extends State<GymScreen>
                     profile: catalog.bodyProfile!,
                     l10n: l10n,
                   ),
+                  const SizedBox(height: 12),
+                  PersonalizedPlanCard(profile: catalog.bodyProfile!),
                 ],
                 if (catalog.equipment.isNotEmpty) ...[
                   const SizedBox(height: 12),
