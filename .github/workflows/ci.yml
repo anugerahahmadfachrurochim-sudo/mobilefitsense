@@ -2,7 +2,7 @@ name: Mobile CI
 
 on:
     push:
-        branches: [main, master, "1.x"]
+        branches: [main, master, "1.0.0"]
     pull_request:
 
 permissions:
