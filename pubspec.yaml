@@ -49,7 +49,7 @@ dependencies:
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   firebase_crashlytics: ^6.1.0
-  firebase_analytics: ^13.1.0
+  firebase_analytics: ^13.2.0
   firebase_remote_config: ^7.1.0
   firebase_app_check: ^0.5.2
   image_picker: ^1.2.4
