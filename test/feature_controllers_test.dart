@@ -14,8 +14,6 @@ import 'package:mobile/features/personalization/controllers/personalization_cont
 import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/features/progress/controllers/progress_controller.dart';
 import 'package:mobile/features/progress/models/progress_models.dart';
-import 'package:mobile/features/workout/controllers/workout_controller.dart';
-import 'package:mobile/features/workout/models/workout_models.dart';
 
 HomeModel _home() => HomeModel(
   date: DateTime(2026, 12, 11),
@@ -43,9 +41,6 @@ void main() {
       loader: () async =>
           const ActivityOverview(totalMinutes: 90, calories: 450),
     );
-    final workout = WorkoutController(
-      loader: () async => const WorkoutOverview(completed: 2, planned: 4),
-    );
     final progress = ProgressController(
       loader: () async => const ProgressOverview(consistencyPercent: 50),
     );
@@ -59,14 +54,12 @@ void main() {
 
     await Future.wait([
       activity.load(),
-      workout.load(),
       progress.load(),
       insights.load(),
       profile.load(),
     ]);
 
     expect(activity.state.data?.totalMinutes, 90);
-    expect(workout.state.data?.completed, 2);
     expect(progress.state.data?.consistencyPercent, 50);
     expect(insights.state.isSuccess, isTrue);
     expect(profile.state.data?.firstName, 'Fit');

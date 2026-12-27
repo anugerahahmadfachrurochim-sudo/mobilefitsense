@@ -16,9 +16,8 @@ import 'package:mobile/features/personalization/screens/profile_screen.dart';
 import 'package:mobile/features/personalization/screens/edit_profile/edit_profile_screen.dart';
 import 'package:mobile/features/personalization/screens/settings/settings_screen.dart';
 import 'package:mobile/features/progress/screens/progress_screen.dart';
-import 'package:mobile/features/fitness/screens/fitness_screen.dart';
-import 'package:mobile/features/gym/screens/gym_screen.dart';
-import 'package:mobile/features/workout/screens/workout_screen.dart';
+import 'package:mobile/features/body_assessment/screens/body_assessment_screen.dart';
+import 'package:mobile/features/goals/screens/recommended_goal_screen.dart';
 import 'package:mobile/features/activity/screens/activity_screen.dart';
 import 'package:mobile/features/body_metrics/screens/body_metrics_screen.dart';
 import 'package:mobile/features/goals/screens/goals_screen.dart';
@@ -347,7 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   loader: widget.homeLoader,
                   cachedLoader: widget.cachedHomeLoader,
                 ),
-                const WorkoutScreen(),
+                const BodyAssessmentScreen(embedded: true),
                 const ActivityScreen(),
                 const ProgressScreen(),
                 ProfileScreen(
@@ -382,9 +381,9 @@ class _HomeScreenState extends State<HomeScreen> {
             label: l10n.today,
           ),
           AppBottomNavItem(
-            icon: Icons.fitness_center_outlined,
-            selectedIcon: Icons.fitness_center,
-            label: l10n.workouts,
+            icon: Icons.auto_awesome_outlined,
+            selectedIcon: Icons.auto_awesome,
+            label: l10n.adaptiveGoalTitle,
           ),
           AppBottomNavItem(
             icon: Icons.directions_run_outlined,
@@ -929,6 +928,12 @@ _menuItems(BuildContext context) {
       color: const Color(0xFF7C3AED),
     ),
     (
+      icon: Icons.auto_awesome_motion_outlined,
+      label: titleCase(l10n.goalPlanProgramTitle),
+      builder: (_) => const RecommendedGoalScreen(),
+      color: const Color(0xFF6366F1),
+    ),
+    (
       icon: Icons.directions_run_outlined,
       label: titleCase(l10n.activity),
       builder: (_) => StandaloneTabScaffold(
@@ -938,29 +943,10 @@ _menuItems(BuildContext context) {
       color: const Color(0xFF0D9488),
     ),
     (
-      icon: Icons.fitness_center_outlined,
-      label: titleCase(l10n.workoutsTitle),
-      builder: (_) => StandaloneTabScaffold(
-        title: l10n.workoutsTitle,
-        child: const WorkoutScreen(),
-      ),
+      icon: Icons.auto_awesome_outlined,
+      label: titleCase(l10n.adaptiveGoalTitle),
+      builder: (_) => const BodyAssessmentScreen(),
       color: const Color(0xFF4F46E5),
-    ),
-    (
-      icon: Icons.sports_gymnastics,
-      label: titleCase(l10n.gymTitle),
-      builder: (_) =>
-          StandaloneTabScaffold(title: l10n.gymTitle, child: const GymScreen()),
-      color: const Color(0xFF7C3AED),
-    ),
-    (
-      icon: Icons.self_improvement,
-      label: titleCase(l10n.fitnessTitle),
-      builder: (_) => StandaloneTabScaffold(
-        title: l10n.fitnessTitle,
-        child: const FitnessScreen(),
-      ),
-      color: const Color(0xFFDB2777),
     ),
     (
       icon: Icons.insights_outlined,

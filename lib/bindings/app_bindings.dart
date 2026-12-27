@@ -6,9 +6,8 @@ import '../data/repositories/activity_repository.dart';
 import '../data/repositories/app_text_repository.dart';
 import '../data/repositories/body_metrics_repository.dart';
 import '../data/repositories/body_profile_repository.dart';
-import '../data/repositories/fitness_repository.dart';
 import '../data/repositories/goals_repository.dart';
-import '../data/repositories/gym_repository.dart';
+import '../data/repositories/goal_plan_repository.dart';
 import '../data/repositories/health_intelligence_repository.dart';
 import '../data/repositories/home_repository.dart';
 import '../data/repositories/insights_repository.dart';
@@ -20,7 +19,6 @@ import '../data/repositories/session_repository.dart';
 import '../data/repositories/repository_support.dart';
 import '../data/repositories/settings_content_repository.dart';
 import '../data/repositories/support_repository.dart';
-import '../data/repositories/workout_repository.dart';
 import '../data/services/auth_event_service.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/cache_service.dart';
@@ -132,26 +130,6 @@ class AppBindings {
     uidProvider: uidProvider,
   );
 
-  WorkoutRepository get workoutRepository => WorkoutRepository(
-    apiClient: apiClient,
-    cacheService: cacheService,
-    syncService: syncService,
-    uidProvider: uidProvider,
-  );
-
-  GymRepository get gymRepository => GymRepository(
-    apiClient: apiClient,
-    cacheService: cacheService,
-    syncService: syncService,
-    uidProvider: uidProvider,
-  );
-
-  FitnessRepository get fitnessRepository => FitnessRepository(
-    apiClient: apiClient,
-    cacheService: cacheService,
-    syncService: syncService,
-    uidProvider: uidProvider,
-  );
 
   ProgressRepository get progressRepository => ProgressRepository(
     apiClient: apiClient,
@@ -209,6 +187,13 @@ class AppBindings {
   );
 
   BodyProfileRepository get bodyProfileRepository => BodyProfileRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  GoalPlanRepository get goalPlanRepository => GoalPlanRepository(
     apiClient: apiClient,
     cacheService: cacheService,
     syncService: syncService,

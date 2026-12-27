@@ -21,8 +21,6 @@ import 'package:mobile/features/insights/screens/insights_screen.dart';
 import 'package:mobile/features/notifications/screens/notifications_screen.dart';
 import 'package:mobile/features/nutrition/models/nutrition_models.dart';
 import 'package:mobile/features/nutrition/nutrition_detail.dart';
-import 'package:mobile/features/workout/models/workout_models.dart';
-import 'package:mobile/features/workout/workout_session_detail.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
@@ -115,18 +113,7 @@ class HistoryScreen extends StatelessWidget {
           itemBuilder: (context, item) => _MeasurementTile(measurement: item),
         ),
       ),
-      _HistorySection(
-        tab: Tab(text: l10n.workoutsTitle),
-        body: _HistoryTab<WorkoutSessionModel>(
-          load: () => _load<WorkoutSessionModel>(
-            bindings,
-            (b) => b.workoutRepository.getSessions(),
-          ),
-          emptyIcon: Icons.fitness_center_outlined,
-          emptyTitle: l10n.workoutsTitle,
-          itemBuilder: (context, item) => _WorkoutSessionTile(session: item),
-        ),
-      ),
+
       _HistorySection(
         tab: Tab(text: l10n.nutrition),
         body: _HistoryTab<NutritionEntry>(
@@ -321,38 +308,6 @@ class _MeasurementTile extends StatelessWidget {
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => healthMeasurementDetail(measurement, l10n),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WorkoutSessionTile extends StatelessWidget {
-  const _WorkoutSessionTile({required this.session});
-
-  final WorkoutSessionModel session;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Card(
-      child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.fitness_center)),
-        title: Text(
-          session.planTitle.isEmpty ? session.planId : session.planTitle,
-        ),
-        subtitle: Text(
-          '${_dateTime(session.completedAt ?? session.startedAt)} • '
-          '${session.durationMinutes} ${l10n.minutes}',
-        ),
-        trailing: Text(
-          '${session.caloriesBurned.toStringAsFixed(0)} ${l10n.kcalUnit}',
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => workoutSessionDetail(session, l10n),
           ),
         ),
       ),

@@ -24,7 +24,7 @@ void main() {
         NutritionScreen,
         ProfileScreen,
         ProgressScreen,
-        WorkoutScreen,
+        GoalFlowScreen,
       ],
       everyElement(isNotNull),
     );

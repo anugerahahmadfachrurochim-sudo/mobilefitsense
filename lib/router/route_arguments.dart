@@ -16,6 +16,8 @@ class RouteArguments {
     this.accountPhotoUrl,
     this.accountGender,
     this.accountBirthDate,
+    this.goal,
+    this.stepId,
   });
 
   final User? user;
@@ -25,4 +27,22 @@ class RouteArguments {
   final String? accountPhotoUrl;
   final String? accountGender;
   final DateTime? accountBirthDate;
+  final String? goal;
+  final String? stepId;
+
+  /// Returns a copy of this bag with [user] replaced.
+  ///
+  /// Used by the router to attach the signed-in user to routes that
+  /// require authentication without dropping the other fields.
+  RouteArguments withUser(User user) => RouteArguments(
+    user: user,
+    profileService: profileService,
+    accountEmail: accountEmail,
+    accountDisplayName: accountDisplayName,
+    accountPhotoUrl: accountPhotoUrl,
+    accountGender: accountGender,
+    accountBirthDate: accountBirthDate,
+    goal: goal,
+    stepId: stepId,
+  );
 }

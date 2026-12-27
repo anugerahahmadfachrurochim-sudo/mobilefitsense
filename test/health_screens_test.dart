@@ -5,7 +5,6 @@ import 'package:mobile/features/health/screens/health_alerts_screen.dart';
 import 'package:mobile/features/health/screens/health_summary_screen.dart';
 import 'package:mobile/features/health/screens/heart_rate_screen.dart';
 import 'package:mobile/features/health/screens/log_health_measurement_screen.dart';
-import 'package:mobile/features/workout/screens/workout_screen.dart';
 
 HealthSummaryModel _summary({bool withAlert = true}) {
   return HealthSummaryModel(
@@ -151,10 +150,5 @@ void main() {
 
     expect(savedResting, 72);
     expect(find.text('Pengukuran tersimpan'), findsOneWidget);
-  });
-
-  testWidgets('workout screen renders without obsolete features', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: WorkoutScreen()));
-
   });
 }

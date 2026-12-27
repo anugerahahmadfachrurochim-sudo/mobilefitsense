@@ -5,7 +5,6 @@ import 'package:mobile/common/widgets/entity_detail_screen.dart';
 import 'package:mobile/features/goals/models/goal_models.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/history/screens/history_screen.dart';
-import 'package:mobile/features/workout/models/workout_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 
 void main() {
@@ -32,7 +31,7 @@ void main() {
     expect(find.text('Kesehatan'), findsOneWidget);
     // A scrollable TabBar builds only the visible labels, so count the tabs
     // through the widget itself.
-    expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(7));
+    expect(tester.widget<TabBar>(find.byType(TabBar)).tabs, hasLength(6));
     expect(find.text('Belum ada riwayat di bagian ini.'), findsOneWidget);
   });
 
@@ -99,23 +98,7 @@ void main() {
     expect(measurement.recordedAt, isNotNull);
   });
 
-  test('workout session parses the localized plan title', () {
-    final session = WorkoutSessionModel.fromJson({
-      'id': 's1',
-      'planId': 'plan-1',
-      'planTitle': 'Latihan Seluruh Tubuh Pemula',
-      'startedAt': '2026-12-20T20:00:00+07:00',
-      'completedAt': '2026-12-20T20:32:00+07:00',
-      'durationMinutes': 32,
-      'caloriesBurned': 190,
-      'notes': 'Completed: Squat',
-    });
 
-    expect(session.planTitle, 'Latihan Seluruh Tubuh Pemula');
-    expect(session.durationMinutes, 32);
-    expect(session.caloriesBurned, 190);
-    expect(session.completedAt, isNotNull);
-  });
 
   test('goal snapshot keeps its recorded timestamp', () {
     final goals = FitnessGoals.fromJson({

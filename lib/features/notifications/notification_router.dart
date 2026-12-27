@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../localization/app_localizations.dart';
+import '../../router/app_router.dart';
 import '../../router/route_names.dart';
 
 /// Maps a backend notification route to a named route.
@@ -34,6 +35,6 @@ class NotificationRouter {
       return;
     }
 
-    await Navigator.of(context).pushNamed(destination);
+    await AppRouter.open(context, destination);
   }
 }

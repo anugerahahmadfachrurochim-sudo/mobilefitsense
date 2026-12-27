@@ -18,7 +18,6 @@ export 'repositories/personalization_repository.dart';
 export 'repositories/profile_service.dart';
 export 'repositories/progress_repository.dart';
 export 'repositories/repository_support.dart';
-export 'repositories/workout_repository.dart';
 export 'services/auth_service.dart';
 export 'services/cache_service.dart';
 export 'services/fitness_api.dart';

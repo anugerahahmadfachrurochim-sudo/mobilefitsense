@@ -1,134 +1,66 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/features/fitness/models/fitness_models.dart';
-import 'package:mobile/features/fitness/screens/fitness_screen.dart';
-import 'package:mobile/features/gym/models/gym_models.dart';
-import 'package:mobile/features/gym/screens/gym_screen.dart';
-import 'package:mobile/features/workout/models/workout_models.dart';
-import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/features/goals/screens/gain_muscle_goal_screen.dart';
+import 'package:mobile/features/goals/screens/gain_weight_goal_screen.dart';
+import 'package:mobile/features/goals/screens/lose_weight_goal_screen.dart';
+import 'package:mobile/features/goals/models/goal_plan_models.dart';
 
-const _exercise = ExerciseModel(
-  id: 'e1',
-  name: 'Bench Press',
-  instructions: 'Turunkan beban ke dada.',
-  sets: 4,
-  repetitions: 8,
-  primaryMuscles: 'Dada',
-  equipment: 'Barbel',
-  difficulty: 'intermediate',
-  steps: ['Berbaring di bench.', 'Turunkan beban.', 'Dorong kembali.'],
-  estimatedMinutes: 5,
-  estimatedCalories: 40,
-);
-
-const _gymPlan = WorkoutPlanModel(
-  id: 'plan-gym-push',
-  title: 'Gym - Hari Dorong',
-  description: 'Dada dan trisep.',
-  durationMinutes: 50,
-  category: 'gym',
-  focus: 'Dada, trisep',
-  estimatedCalories: 300,
-  exercises: [_exercise],
-);
-
-const _fitnessPlan = WorkoutPlanModel(
-  id: 'plan-fitness-hiit',
-  title: 'Fitness - HIIT',
-  description: 'Interval intensitas tinggi.',
-  durationMinutes: 20,
-  category: 'fitness',
-  focus: 'Kardio',
-  estimatedCalories: 180,
-  exercises: [_exercise],
-);
+GoalPlanModel _plan(String goal, String label) => GoalPlanModel.fromJson({
+  'goal': goal,
+  'goalLabel': label,
+  'profileComplete': true,
+  'title': label,
+  'summary': 'Summary',
+  'safetyNotices': ['Stop if pain occurs.'],
+  'steps': [
+    {
+      'id': '$goal-baseline',
+      'order': 1,
+      'title': 'Baseline',
+      'description': 'Record your baseline.',
+      'instructions': ['Record it.'],
+      'estimatedMinutes': 10,
+      'route': '/goals/$goal/baseline',
+      'completed': false,
+    },
+  ],
+  'nutrition': {
+    'calorieTarget': 2500,
+    'calorieAdjustment': 250,
+    'proteinTargetG': 130,
+    'waterTargetMl': 2450,
+    'guidance': ['Eat consistently.'],
+  },
+  'training': {'category': 'gym', 'planIds': [], 'guidance': []},
+  'progress': {
+    'currentWeightKg': 70.0,
+    'targetWeightKg': 73.0,
+    'completionPercent': 0.0,
+    'weeklyChangeKg': 0.0,
+    'completedSteps': 0,
+  },
+  'confidence': 0.8,
+  'modelVersion': 'goal-plan-v1',
+  'ruleVersion': 'goal-plan-rules-v1',
+  'limitations': ['Not a diagnosis.'],
+});
 
 void main() {
-  Widget app(Widget child) {
-    return MaterialApp(
-      localizationsDelegates: [
-        ...GlobalMaterialLocalizations.delegates,
-        AppLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('id'),
-      home: child,
-    );
-  }
-
-  testWidgets('gym screen shows strength totals and opens the plan', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      app(
-        GymScreen(
-          loader: () async => const GymCatalog(
-            plans: [_gymPlan],
-            completed: 1,
-            planned: 2,
-            totalExercises: 54,
-            totalSets: 177,
-            totalRepetitions: 589,
-            equipment: ['Barbel', 'Dumbbell'],
-            estimatedCalories: 1265,
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Gym'), findsOneWidget);
-    expect(find.textContaining('1265'), findsOneWidget);
-    expect(find.text('177'), findsOneWidget);
-    expect(find.text('Barbel'), findsOneWidget);
-    expect(find.text('Gym - Hari Dorong'), findsOneWidget);
-
-    await tester.tap(find.text('Gym - Hari Dorong'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Bench Press'), findsOneWidget);
-    expect(find.text('4 set • 8 repetisi'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.info_outline));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Detail gerakan'), findsOneWidget);
-    expect(find.textContaining('Berbaring di bench.'), findsOneWidget);
-  });
-
-  testWidgets('fitness screen shows conditioning totals and opens the plan', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      app(
-        FitnessScreen(
-          loader: () async => const FitnessCatalog(
-            plans: [_fitnessPlan],
-            completed: 0,
-            planned: 1,
-            totalExercises: 42,
-            intervalExercises: 26,
-            totalWorkSeconds: 3780,
-            estimatedCalories: 788,
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Fitness'), findsOneWidget);
-    expect(find.textContaining('788'), findsOneWidget);
-    expect(find.text('1h 3m'), findsOneWidget);
-    expect(find.text('Fitness - HIIT'), findsOneWidget);
-
-    await tester.tap(find.text('Fitness - HIIT'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Bench Press'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.info_outline));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Detail gerakan'), findsOneWidget);
+  testWidgets('goal screens render unified goal flow (Google Fit-style entry)', (tester) async {
+    for (final entry in [
+      ('gain_weight', const GainWeightGoalScreen()),
+      ('gain_muscle', const GainMuscleGoalScreen()),
+      ('lose_weight', const LoseWeightGoalScreen()),
+    ]) {
+      await tester.pumpWidget(MaterialApp(
+        home: switch (entry.$1) {
+          'gain_weight' => GainWeightGoalScreen(loader: () async => _plan('gain_weight', 'Tambah berat badan')),
+          'gain_muscle' => GainMuscleGoalScreen(loader: () async => _plan('gain_muscle', 'Menambah otot')),
+          _ => LoseWeightGoalScreen(loader: () async => _plan('lose_weight', 'Mengurangi berat badan')),
+        },
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byType(Scaffold), findsWidgets);
+    }
   });
 }

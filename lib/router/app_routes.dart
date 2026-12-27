@@ -1,5 +1,7 @@
 import 'package:mobile/router/auth_routes.dart';
 import 'package:mobile/router/fitness_routes.dart';
+import 'package:mobile/router/goal_routes.dart';
+import 'package:mobile/router/goal_step_routes.dart';
 import 'package:mobile/router/health_routes.dart';
 import 'package:mobile/router/main_routes.dart';
 import 'package:mobile/router/route_definition.dart';
@@ -14,6 +16,8 @@ class AppRoutes {
     ...mainRoutes,
     ...healthRoutes,
     ...fitnessRoutes,
+    ...goalRoutes,
+    ...goalStepRoutes,
     ...settingsRoutes,
   ];
 

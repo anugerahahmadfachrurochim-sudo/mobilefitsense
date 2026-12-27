@@ -12,11 +12,20 @@ abstract final class RouteNames {
 
   static const String activity = '/activity';
   static const String workout = '/workout';
+  static const String gym = '/gym';
+  static const String fitness = '/fitness';
   static const String progress = '/progress';
   static const String nutrition = '/nutrition';
   static const String bodyMetrics = '/body-metrics';
   static const String goals = '/goals';
+  static const String bodyAssessment = '/goals/assessment';
+  static const String recommendedGoal = '/goals/recommended';
+  static const String gainWeight = '/goals/gain-weight';
+  static const String gainMuscle = '/goals/gain-muscle';
+  static const String loseWeight = '/goals/lose-weight';
   static const String insights = '/insights';
+
+  static String goalStep(String goal, String step) => '/goals/$goal/$step';
 
   static const String settings = '/settings';
   static const String accountSettings = '/settings/account';
