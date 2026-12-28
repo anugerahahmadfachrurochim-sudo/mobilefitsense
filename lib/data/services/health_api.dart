@@ -98,6 +98,10 @@ class HealthApi extends OfflineAwareRepository {
     int? restingHeartRate,
     double? weightKg,
     int? sleepMinutes,
+    double? oxygenSaturation,
+    int? steps,
+    double? calories,
+    double? distanceMeters,
     String source = 'manual',
     String? idempotencyKey,
   }) async {
@@ -107,6 +111,10 @@ class HealthApi extends OfflineAwareRepository {
       'restingHeartRate': ?restingHeartRate,
       'weightKg': ?weightKg,
       'sleepMinutes': ?sleepMinutes,
+      'oxygenSaturation': ?oxygenSaturation,
+      'steps': ?steps,
+      'calories': ?calories,
+      'distanceMeters': ?distanceMeters,
       'source': source,
     };
     final key =

@@ -146,6 +146,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Timer? _avatarTapTimer;
 
+  @override
+  void dispose() {
+    _avatarTapTimer?.cancel();
+    _avatarTapTimer = null;
+    super.dispose();
+  }
+
   /// One tap on the avatar opens the profile tab, two taps switch account.
   /// The first tap waits briefly so a second one can cancel it.
   void _onNavSelected(int index) {

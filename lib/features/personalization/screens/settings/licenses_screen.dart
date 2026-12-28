@@ -125,18 +125,14 @@ class _LicensesScreenState extends State<LicensesScreen> {
                   }
                   if (index == 1) {
                     return GlassSearchField(
-                      hint: l10n.isIndonesian
-                          ? 'Cari paket atau lisensi…'
-                          : 'Search packages or licenses…',
+                      hint: l10n.settingsLicensesSearchHint,
                       onChanged: (value) =>
                           setState(() => _query = value.trim().toLowerCase()),
                     );
                   }
                   if (visible.isEmpty) {
                     return Text(
-                      l10n.isIndonesian
-                          ? 'Tidak ada lisensi yang cocok.'
-                          : 'No matching licenses.',
+                      l10n.settingsLicensesEmpty,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -225,9 +221,7 @@ class _LicenseCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context);
     final count = packages.length;
-    final unit = l10n.isIndonesian
-        ? 'paket'
-        : (count == 1 ? 'package' : 'packages');
+    final unit = l10n.settingsLicensesPackageUnit(count);
     return AppCard(
       padding: EdgeInsets.zero,
       child: AppExpansionTile(

@@ -155,6 +155,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         gender: _gender,
         birthDate: _birthDate!,
         activityLevel: _activityLevel,
+        goal: _goal,
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
@@ -176,6 +177,7 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     required String gender,
     required DateTime birthDate,
     required String? activityLevel,
+    required String? goal,
   }) async {
     final bindings = AppBindingsScope.maybeOf(context);
     if (bindings == null) return;
@@ -191,10 +193,20 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
           : (existing?.weightKg != null && existing!.weightKg! > 0 ? existing.weightKg : null);
       if (resolvedHeight == null || resolvedWeight == null) return;
 
-      final fitnessLevel = _mapActivityToFitnessLevel(activityLevel) ?? existing?.fitnessLevel ?? 'beginner';
-      final waistCm = (existing?.waistCm != null && existing!.waistCm! > 0) ? existing.waistCm! : 75.0;
-      final handDominance = (existing?.handDominance?.trim().isNotEmpty ?? false) ? existing!.handDominance! : 'right';
-      final exerciseTarget = (existing?.exerciseTarget?.trim().isNotEmpty ?? false) ? existing!.exerciseTarget! : 'general_fitness';
+      final fitnessLevel =
+          mapActivityLevelToFitnessLevel(activityLevel) ??
+          existing?.fitnessLevel ??
+          'moderate';
+      final waistCm = (existing?.waistCm != null && existing!.waistCm! > 0)
+          ? existing.waistCm!
+          : 75.0;
+      final handDominance = (existing?.handDominance?.trim().isNotEmpty ?? false)
+          ? existing!.handDominance!
+          : 'right';
+      final exerciseTarget =
+          mapGoalToExerciseTarget(goal) ??
+          existing?.exerciseTarget ??
+          'maintain_fitness';
 
       await bindings.bodyProfileRepository.save(BodyProfileInput(
         gender: gender,
@@ -211,25 +223,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         try { await bindings.bodyMetricsRepository.add(BodyMetricInput(weightKg: weightKg)); } catch (_) {}
       }
     } catch (_) {}
-  }
-
-  String? _mapActivityToFitnessLevel(String? activityLevel) {
-    final v = activityLevel?.trim().toLowerCase();
-    if (v == null || v.isEmpty) return null;
-    switch (v) {
-      case 'sedentary':
-      case 'low':
-      case 'light':
-        return 'beginner';
-      case 'moderate':
-      case 'active':
-        return 'intermediate';
-      case 'very_active':
-      case 'extreme':
-        return 'advanced';
-      default:
-        return v;
-    }
   }
   @override
   Widget build(BuildContext context) {

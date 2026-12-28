@@ -24,19 +24,21 @@ class GoalStepDetailScreen extends StatefulWidget {
 }
 
 class _GoalStepDetailScreenState extends State<GoalStepDetailScreen> {
-  late Future<GoalPlanModel> _future;
+  Future<GoalPlanModel>? _future;
   bool? _completed;
   bool _saving = false;
 
   @override
-  void initState() {
-    super.initState();
-    _future = _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _future ??= _load();
   }
 
-  Future<GoalPlanModel> _load() =>
-      widget.loader?.call() ??
-      AppBindings.production().goalPlanRepository.getPlan(widget.goal);
+  Future<GoalPlanModel> _load() {
+    if (widget.loader != null) return widget.loader!.call();
+    final bindings = AppBindingsScope.maybeOf(context) ?? AppBindings.production();
+    return bindings.goalPlanRepository.getPlan(widget.goal);
+  }
 
   /// Updates the step through the same data source used for loading.
   ///
@@ -46,7 +48,8 @@ class _GoalStepDetailScreenState extends State<GoalStepDetailScreen> {
     if (widget.loader != null) {
       return widget.loader!.call();
     }
-    return AppBindings.production().goalPlanRepository.updateStep(
+    final bindings = AppBindingsScope.maybeOf(context) ?? AppBindings.production();
+    return bindings.goalPlanRepository.updateStep(
       goal: widget.goal,
       stepId: step.id,
       completed: completed,
@@ -65,6 +68,14 @@ class _GoalStepDetailScreenState extends State<GoalStepDetailScreen> {
               .completed;
           _future = Future.value(plan);
         });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).goalStepUnavailableMessage),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);

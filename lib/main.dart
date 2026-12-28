@@ -10,6 +10,7 @@ import 'bindings/app_bindings.dart';
 import 'config/app_config.dart';
 import 'data/services/preferences_service.dart';
 import 'data/services/remote_config_service.dart';
+import 'data/services/wear_device_service.dart';
 import 'firebase_options.dart';
 
 export 'app.dart';
@@ -31,12 +32,16 @@ Future<void> main() async {
   AppConfig.setRuntimeApiBaseUrl(await preferences.loadApiBaseUrl());
   final remoteConfig = RemoteConfigService();
   await remoteConfig.initialize();
+  final wearDeviceService = const WearDeviceService();
+  final wearDeviceInfo = await wearDeviceService.getDeviceInfo();
   runApp(
     FitSenseApp(
       initialThemeMode: initialThemeMode,
       initialLocale: initialLocale,
       preferences: preferences,
       bindings: AppBindings.production(remoteConfigService: remoteConfig),
+      wearDeviceInfo: wearDeviceInfo,
+      wearDeviceService: wearDeviceService,
     ),
   );
 }

@@ -31,6 +31,7 @@ part 'settings.dart';
 part 'states.dart';
 part 'support.dart';
 part 'activity_sync.dart';
+part 'wear.dart';
 part 'workout.dart';
 
 /// Uppercases the first letter of every word while leaving the rest of the

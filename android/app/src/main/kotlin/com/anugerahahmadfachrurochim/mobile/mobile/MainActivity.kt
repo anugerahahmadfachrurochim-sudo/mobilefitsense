@@ -7,10 +7,13 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    private var wearBridge: WearBridge? = null
+    private var wearSensorBridge: WearSensorBridge? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        WearBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        wearBridge = WearBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        wearSensorBridge = WearSensorBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "fitsense/device_settings")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -60,5 +63,24 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (wearSensorBridge?.onRequestPermissionsResult(requestCode, grantResults) == true) {
+            return
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    override fun onDestroy() {
+        wearBridge?.dispose()
+        wearBridge = null
+        wearSensorBridge?.dispose()
+        wearSensorBridge = null
+        super.onDestroy()
     }
 }

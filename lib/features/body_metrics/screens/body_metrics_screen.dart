@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../bindings/app_bindings.dart';
 import '../../../common/widgets/app_snackbar.dart';
 import '../../../common/widgets/app_sheets.dart';
 import '../../../common/widgets/error_state.dart';
 import '../../../common/widgets/loading_skeleton.dart';
+import '../../../data/repositories/repository_support.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../utils/formatters/app_formatters.dart';
 import '../../../utils/locale/reload_on_locale.dart';
@@ -27,45 +29,60 @@ class BodyMetricsScreen extends StatefulWidget {
 
 class _BodyMetricsScreenState extends State<BodyMetricsScreen>
     with ReloadOnLocaleChange<BodyMetricsScreen> {
-  late final BodyProfileController _profileController;
-  late final BodyMetricsController _metricsController;
-
-  @override
-  void initState() {
-    super.initState();
-    _profileController = BodyProfileController(loader: widget.profileLoader);
-    _metricsController = BodyMetricsController(loader: widget.metricsLoader);
-  }
+  BodyProfileController? _profileController;
+  BodyMetricsController? _metricsController;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_profileController == null || _metricsController == null) {
+      final bindings = AppBindingsScope.maybeOf(context);
+      _profileController = BodyProfileController(
+        loader: widget.profileLoader,
+        repository: bindings?.bodyProfileRepository,
+        personalizationRepository: bindings?.personalizationRepository,
+      );
+      _metricsController = BodyMetricsController(
+        loader: widget.metricsLoader,
+        repository: bindings?.bodyMetricsRepository,
+      );
+    }
     if (shouldReloadForLocale(context)) {
-      _profileController.load();
-      _metricsController.load();
+      _profileController?.load();
+      _metricsController?.load();
     }
   }
 
   @override
   void dispose() {
-    _profileController.dispose();
-    _metricsController.dispose();
+    _profileController?.dispose();
+    _metricsController?.dispose();
     super.dispose();
   }
 
   Future<void> _editProfile([BodyProfile? profile]) async {
+    final controller = _profileController;
+    if (controller == null) return;
     final input = await showAppSheet<BodyProfileInput>(
       context: context,
       builder: (_) => _BodyProfileFormSheet(profile: profile),
     );
     if (input == null || !mounted) return;
     try {
-      await _profileController.save(input);
+      await controller.save(input);
       if (mounted) {
         AppSnackBar.show(
           context,
           AppLocalizations.of(context).bodyProfileSaved,
           type: AppSnackBarType.success,
+        );
+      }
+    } on QueuedWriteException {
+      if (mounted) {
+        AppSnackBar.show(
+          context,
+          AppLocalizations.of(context).wearWorkoutQueued,
+          type: AppSnackBarType.info,
         );
       }
     } catch (_) {
@@ -80,6 +97,8 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   }
 
   Future<void> _logMetric([BodyMetric? metric]) async {
+    final controller = _metricsController;
+    if (controller == null) return;
     final input = await showAppSheet<BodyMetricInput>(
       context: context,
       builder: (_) => _BodyMetricFormSheet(metric: metric),
@@ -87,15 +106,23 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
     if (input == null || !mounted) return;
     try {
       if (metric == null) {
-        await _metricsController.addMetric(input);
+        await controller.addMetric(input);
       } else {
-        await _metricsController.updateMetric(metric.id, input);
+        await controller.updateMetric(metric.id, input);
       }
       if (mounted) {
         AppSnackBar.show(
           context,
           AppLocalizations.of(context).bodyMetricSaved,
           type: AppSnackBarType.success,
+        );
+      }
+    } on QueuedWriteException {
+      if (mounted) {
+        AppSnackBar.show(
+          context,
+          AppLocalizations.of(context).wearWorkoutQueued,
+          type: AppSnackBarType.info,
         );
       }
     } catch (_) {
@@ -110,6 +137,8 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   }
 
   Future<void> _deleteMetric(BodyMetric metric) async {
+    final controller = _metricsController;
+    if (controller == null) return;
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -130,7 +159,7 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
     );
     if (confirmed != true || !mounted) return;
     try {
-      await _metricsController.deleteMetric(metric.id);
+      await controller.deleteMetric(metric.id);
       if (mounted) {
         AppSnackBar.show(context, l10n.bodyMetricDeleted,
             type: AppSnackBarType.success);
@@ -146,13 +175,21 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final profileController = _profileController;
+    final metricsController = _metricsController;
+    if (profileController == null || metricsController == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(titleCase(l10n.bodyProfileTitle))),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(titleCase(l10n.bodyProfileTitle))),
       body: AnimatedBuilder(
-        animation: Listenable.merge([_profileController, _metricsController]),
+        animation: Listenable.merge([profileController, metricsController]),
         builder: (context, _) {
-          final profileState = _profileController.state;
-          final metricsState = _metricsController.state;
+          final profileState = profileController.state;
+          final metricsState = metricsController.state;
           final loading = profileState.isLoading ||
               profileState.isIdle ||
               metricsState.isLoading ||
@@ -175,8 +212,8 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
               message: l10n.loadFailedMessage,
               retryLabel: l10n.retry,
               onRetry: () {
-                _profileController.load();
-                _metricsController.load();
+                profileController.load();
+                metricsController.load();
               },
             );
           }
@@ -188,8 +225,8 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
           return RefreshIndicator(
             onRefresh: () async {
               await Future.wait([
-                _profileController.load(),
-                _metricsController.load(),
+                profileController.load(),
+                metricsController.load(),
               ]);
             },
             child: ListView(
@@ -212,13 +249,16 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
                               style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 8),
                           Text(l10n.noBodyMetricsMessage),
-                          const SizedBox(height: 12),
-                          FilledButton.icon(
-                            onPressed: _profileController.saving
-                                ? null
-                                : () => _editProfile(profile),
-                            icon: const Icon(Icons.person_outline),
-                            label: Text(l10n.adaptiveGoalCompleteProfile),
+                          const SizedBox(height: 14),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: profileController.saving
+                                  ? null
+                                  : () => _editProfile(profile),
+                              icon: const Icon(Icons.person_outline),
+                              label: Text(l10n.adaptiveGoalCompleteProfile),
+                            ),
                           ),
                         ],
                       ),
@@ -227,39 +267,55 @@ class _BodyMetricsScreenState extends State<BodyMetricsScreen>
                 else ...[
                   _ProfileSummary(profile: profile),
                   const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: _profileController.saving
-                        ? null
-                        : () => _editProfile(profile),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(l10n.adaptiveGoalCompleteProfile),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: profileController.saving
+                          ? null
+                          : () => _editProfile(profile),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: Text(l10n.adaptiveGoalCompleteProfile),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.bodyMetricHistory,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed:
-                          _metricsController.saving ? null : () => _logMetric(),
-                      icon: const Icon(Icons.add),
-                      label: Text(l10n.adaptiveGoalUpdateMeasurements),
-                    ),
-                  ],
+                Text(
+                  l10n.bodyMetricHistory,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.tonalIcon(
+                    onPressed:
+                        metricsController.saving ? null : () => _logMetric(),
+                    icon: const Icon(Icons.add),
+                    label: Text(l10n.adaptiveGoalUpdateMeasurements),
+                  ),
+                ),
+                const SizedBox(height: 10),
                 if (latest != null) _LatestMetricCard(metric: latest),
-                const SizedBox(height: 8),
+                if (latest != null) const SizedBox(height: 8),
                 if (metrics.isEmpty)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text(l10n.adaptiveGoalNoMeasurement),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.straighten_outlined,
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.noBodyMetricsMessage,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 else
@@ -384,8 +440,12 @@ class _ProfileSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final gender = _genderLabel(profile.gender, l10n);
+    final fitness = _fitnessLabel(profile.fitnessLevel, l10n);
+    final hand = _handLabel(profile.handDominance, l10n);
+    final target = _targetLabel(profile.exerciseTarget, l10n);
     final values = <(String, String)>[
-      (l10n.genderLabel, profile.gender ?? '--'),
+      (l10n.genderLabel, gender),
       (
         l10n.bodyProfileBirthDate,
         profile.birthDate == null ? '--' : AppFormatters.date(profile.birthDate!),
@@ -393,9 +453,9 @@ class _ProfileSummary extends StatelessWidget {
       (l10n.heightCm, _number(profile.heightCm, 'cm')),
       (l10n.weightKg, _number(profile.weightKg, 'kg')),
       (l10n.waistCm, _number(profile.waistCm, 'cm')),
-      (l10n.fitnessLevel, profile.fitnessLevel ?? '--'),
-      (l10n.handDominance, profile.handDominance ?? '--'),
-      (l10n.exerciseTarget, profile.exerciseTarget ?? '--'),
+      (l10n.fitnessLevel, fitness),
+      (l10n.handDominance, hand),
+      (l10n.exerciseTarget, target),
     ];
     return Card(
       child: Padding(
@@ -418,7 +478,7 @@ class _ProfileSummary extends StatelessWidget {
                 Expanded(
                   child: _SummaryValue(
                     label: l10n.exerciseTarget,
-                    value: profile.exerciseTarget ?? '--',
+                    value: target,
                     icon: Icons.flag_outlined,
                   ),
                 ),
@@ -509,10 +569,30 @@ class _BodyProfileFormSheetState extends State<_BodyProfileFormSheet> {
     _weight = TextEditingController(text: _text(profile?.weightKg));
     _waist = TextEditingController(text: _text(profile?.waistCm));
     _birthDate = profile?.birthDate ?? DateTime(2000, 1, 1);
-    _gender = profile?.gender;
-    _fitnessLevel = profile?.fitnessLevel;
-    _handDominance = profile?.handDominance;
-    _exerciseTarget = profile?.exerciseTarget;
+    _gender = _allowed(profile?.gender, const {'male', 'female', 'other'});
+    _fitnessLevel = _allowed(
+      profile?.fitnessLevel,
+      const {'beginner', 'moderate', 'advanced'},
+    );
+    _handDominance = _allowed(
+      profile?.handDominance,
+      const {'left', 'right', 'ambidextrous'},
+    );
+    _exerciseTarget = _allowed(
+      profile?.exerciseTarget,
+      const {
+        'improve_endurance',
+        'build_strength',
+        'manage_weight',
+        'maintain_fitness',
+      },
+    );
+  }
+
+  static String? _allowed(String? value, Set<String> options) {
+    final normalized = value?.trim().toLowerCase();
+    if (normalized == null || !options.contains(normalized)) return null;
+    return normalized;
   }
 
   String _text(double? value) => value == null ? '' : value.toString();
@@ -858,3 +938,36 @@ class _BodyMetricFormSheetState extends State<_BodyMetricFormSheet> {
     );
   }
 }
+
+String _genderLabel(String? value, AppLocalizations l10n) =>
+    switch (value?.trim().toLowerCase()) {
+      'male' => l10n.genderMale,
+      'female' => l10n.genderFemale,
+      'other' => l10n.genderOther,
+      _ => '--',
+    };
+
+String _fitnessLabel(String? value, AppLocalizations l10n) =>
+    switch (value?.trim().toLowerCase()) {
+      'beginner' => l10n.fitnessBeginner,
+      'moderate' => l10n.fitnessModerate,
+      'advanced' => l10n.fitnessAdvanced,
+      _ => '--',
+    };
+
+String _handLabel(String? value, AppLocalizations l10n) =>
+    switch (value?.trim().toLowerCase()) {
+      'left' => l10n.handLeft,
+      'right' => l10n.handRight,
+      'ambidextrous' => l10n.handAmbidextrous,
+      _ => '--',
+    };
+
+String _targetLabel(String? value, AppLocalizations l10n) =>
+    switch (value?.trim().toLowerCase()) {
+      'improve_endurance' => l10n.targetEndurance,
+      'build_strength' => l10n.targetStrength,
+      'manage_weight' => l10n.targetWeight,
+      'maintain_fitness' => l10n.targetGeneral,
+      _ => '--',
+    };

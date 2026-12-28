@@ -144,6 +144,7 @@ class ActivityLogInput {
     this.distanceMeters,
     this.elevationGainMeters,
     this.route,
+    this.source = 'manual',
   });
 
   final ActivityKind kind;
@@ -155,6 +156,7 @@ class ActivityLogInput {
   final double? distanceMeters;
   final double? elevationGainMeters;
   final List<Map<String, double>>? route;
+  final String source;
 
   Map<String, dynamic> toJson() => {
     'kind': kind.apiValue,
@@ -167,6 +169,7 @@ class ActivityLogInput {
     if (distanceMeters != null) 'distanceMeters': distanceMeters,
     if (elevationGainMeters != null) 'elevationGainMeters': elevationGainMeters,
     if (route != null) 'route': route,
+    'source': source,
   };
 }
 

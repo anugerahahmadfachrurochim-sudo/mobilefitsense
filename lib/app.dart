@@ -5,7 +5,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'bindings/app_bindings.dart';
 import 'data/services/preferences_service.dart';
+import 'data/services/wear_device_service.dart';
 import 'features/authentication/screens/splash_screen.dart';
+import 'features/wear/screens/wear_home_screen.dart';
+import 'features/wear/services/wear_local_store.dart';
+import 'features/wear/wear_mode_scope.dart';
 import 'localization/app_localizations.dart';
 import 'localization/app_text_store.dart';
 import 'localization/locale_controller.dart';
@@ -20,12 +24,16 @@ class FitSenseApp extends StatefulWidget {
     this.initialLocale = const Locale('en'),
     this.preferences,
     this.bindings,
+    this.wearDeviceInfo = const WearDeviceInfo(),
+    this.wearDeviceService,
   });
 
   final FitSenseThemeMode initialThemeMode;
   final Locale initialLocale;
   final PreferencesService? preferences;
   final AppBindings? bindings;
+  final WearDeviceInfo wearDeviceInfo;
+  final WearDeviceService? wearDeviceService;
 
   @override
   State<FitSenseApp> createState() => _FitSenseAppState();
@@ -102,7 +110,9 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
               title: 'FitSense',
               theme: FitSenseTheme.data,
               darkTheme: FitSenseTheme.darkData,
-              themeMode: _themeController.mode.materialMode,
+              themeMode: widget.wearDeviceInfo.isWatch
+                  ? ThemeMode.dark
+                  : _themeController.mode.materialMode,
               locale: _localeController.locale,
               localizationsDelegates: [
                 textStore == null
@@ -122,11 +132,19 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
                   child: child ?? const SizedBox.shrink(),
                 ),
               ),
-              home: const SplashScreen(),
+              home: widget.wearDeviceInfo.isWatch
+                  ? const WearHomeScreen()
+                  : const SplashScreen(),
+            );
+            final scoped = WearModeScope(
+              info: widget.wearDeviceInfo,
+              deviceService:
+                  widget.wearDeviceService ?? const WearDeviceService(),
+              child: app,
             );
             final bindings = widget.bindings;
-            if (bindings == null) return app;
-            return AppBindingsScope(bindings: bindings, child: app);
+            if (bindings == null) return scoped;
+            return AppBindingsScope(bindings: bindings, child: scoped);
           },
         ),
       ),
@@ -232,15 +250,55 @@ class _WearSyncBootstrapper extends StatefulWidget {
 
 class _WearSyncBootstrapperState extends State<_WearSyncBootstrapper>
     with WidgetsBindingObserver {
+  StreamSubscription<String>? _wearChangesSub;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sync();
+      _listenToWearChanges();
+    });
+  }
+
+  void _listenToWearChanges() {
+    final bindings = widget.bindings;
+    if (bindings == null) return;
+    _wearChangesSub?.cancel();
+    _wearChangesSub = bindings.wearSyncRepository.bridge.changes().listen(
+      (path) {
+        if (path.startsWith('/fitsense/outbox')) {
+          unawaited(_sync());
+        } else if (path == '/fitsense/state/session') {
+          unawaited(_applyCompanionLocale());
+        }
+      },
+      onError: (_) {
+        // Optional live Data Layer listener.
+      },
+    );
+  }
+
+  Future<void> _applyCompanionLocale() async {
+    final bindings = widget.bindings;
+    if (bindings == null) return;
+    try {
+      final session = await bindings.wearSyncRepository.readSession();
+      final lang = session?['language']?.toString().toLowerCase();
+      if (lang == 'id' || lang == 'en') {
+        if (widget.localeController.locale.languageCode != lang) {
+          widget.localeController.setLocale(Locale(lang!));
+        }
+      }
+    } catch (_) {
+      // Optional companion session read.
+    }
   }
 
   @override
   void dispose() {
+    _wearChangesSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -261,14 +319,40 @@ class _WearSyncBootstrapperState extends State<_WearSyncBootstrapper>
 
   Future<void> _sync() async {
     final bindings = widget.bindings;
-    final user = FirebaseAuth.instance.currentUser;
-    if (bindings == null || user == null) return;
+    if (bindings == null) return;
+    User? user;
     try {
+      user = FirebaseAuth.instance.currentUser;
+    } catch (_) {
+      return;
+    }
+    if (user == null) return;
+    try {
+      await WearLocalStore().flushToBackend(
+        activityRepository: bindings.activityRepository,
+        healthApi: bindings.healthApi,
+      );
       await bindings.wearSyncRepository.syncPending(ownerUid: user.uid);
       await bindings.wearSyncRepository.publishSession(
         ownerUid: user.uid,
         language: widget.localeController.locale.languageCode,
+        email: user.email,
+        displayName: user.displayName,
       );
+      try {
+        final cachedHome = await bindings.homeRepository.getHomeCached();
+        final home = cachedHome.data;
+        await bindings.wearSyncRepository.publishSummary({
+          'activeMinutes': home.activeMinutes,
+          'activeMinuteTarget': home.activeMinuteTarget,
+          'caloriesBurned': home.caloriesBurned,
+          'averageHeartRate': home.averageHeartRate,
+          'streakDays': home.streakDays,
+          'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        });
+      } catch (_) {
+        // Optional summary push when home data is unavailable.
+      }
     } catch (_) {
       // Best-effort background sync.
     }

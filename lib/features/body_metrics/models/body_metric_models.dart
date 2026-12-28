@@ -185,3 +185,57 @@ class BodyMetricInput {
     if (measuredAt != null) 'measuredAt': measuredAt!.toUtc().toIso8601String(),
   };
 }
+
+/// Maps canonical profile activity levels to the values accepted by
+/// `/api/body-profile` (`beginner`, `moderate`, `advanced`).
+String? mapActivityLevelToFitnessLevel(String? activityLevel) {
+  final v = activityLevel?.trim().toLowerCase();
+  if (v == null || v.isEmpty) return null;
+  return switch (v) {
+    'sedentary' || 'low' || 'light' || 'beginner' => 'beginner',
+    'moderate' || 'active' || 'intermediate' => 'moderate',
+    'very_active' || 'extreme' || 'advanced' => 'advanced',
+    _ => null,
+  };
+}
+
+/// Maps `/api/body-profile` fitness levels back to canonical profile activity
+/// levels.
+String? mapFitnessLevelToActivityLevel(String? fitnessLevel) {
+  final v = fitnessLevel?.trim().toLowerCase();
+  if (v == null || v.isEmpty) return null;
+  return switch (v) {
+    'beginner' => 'low',
+    'moderate' || 'intermediate' => 'moderate',
+    'advanced' => 'active',
+    _ => null,
+  };
+}
+
+/// Maps canonical profile fitness goals to `/api/body-profile` exercise
+/// targets.
+String? mapGoalToExerciseTarget(String? goal) {
+  final v = goal?.trim().toLowerCase();
+  if (v == null || v.isEmpty) return null;
+  return switch (v) {
+    'lose_weight' || 'manage_weight' || 'weight_loss' => 'manage_weight',
+    'gain_muscle' || 'gain_weight' || 'build_strength' || 'strength' =>
+      'build_strength',
+    'endurance' || 'improve_endurance' || 'cardio' => 'improve_endurance',
+    'maintain' || 'maintain_fitness' || 'general_fitness' => 'maintain_fitness',
+    _ => null,
+  };
+}
+
+/// Maps `/api/body-profile` exercise targets back to canonical profile goals.
+String? mapExerciseTargetToGoal(String? target) {
+  final v = target?.trim().toLowerCase();
+  if (v == null || v.isEmpty) return null;
+  return switch (v) {
+    'manage_weight' => 'lose_weight',
+    'build_strength' => 'gain_muscle',
+    'improve_endurance' => 'endurance',
+    'maintain_fitness' => 'maintain',
+    _ => null,
+  };
+}

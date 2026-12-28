@@ -80,6 +80,14 @@ const Map<String, String> settingsId = {
   'settings.notification_health_title': 'Notifikasi kesehatan',
   'settings.notification_health_body': 'Peringatan kesehatan hanya membantu mengingatkan peninjauan data; bukan diagnosis dan bukan pengganti layanan medis.',
   'settings.notification_no_alerts': 'Belum ada peringatan kesehatan.',
+  'settings.watch': 'Jam Tangan',
+  'settings.watch_subtitle': 'Sinkronkan data dari jam',
+  'settings.watch_sync_done': 'Sinkronisasi jam selesai ({count} data).',
+  'settings.watch_sync_failed': 'Sinkronisasi jam gagal. Coba lagi.',
+  'settings.licenses_search_hint': 'Cari paket atau lisensi…',
+  'settings.licenses_empty': 'Tidak ada lisensi yang cocok.',
+  'settings.licenses_package_one': 'paket',
+  'settings.licenses_package_other': 'paket',
 };
 
 const Map<String, String> settingsEn = {
@@ -162,6 +170,14 @@ const Map<String, String> settingsEn = {
   'settings.notification_health_title': 'Health notifications',
   'settings.notification_health_body': 'Health alerts only help you remember to review your data; they are not a diagnosis and not a replacement for medical care.',
   'settings.notification_no_alerts': 'No health alerts yet.',
+  'settings.watch': 'Watch',
+  'settings.watch_subtitle': 'Sync data from watch',
+  'settings.watch_sync_done': 'Watch sync complete ({count} items).',
+  'settings.watch_sync_failed': 'Watch sync failed. Please try again.',
+  'settings.licenses_search_hint': 'Search packages or licenses…',
+  'settings.licenses_empty': 'No matching licenses.',
+  'settings.licenses_package_one': 'package',
+  'settings.licenses_package_other': 'packages',
 };
 
 extension SettingsText on AppLocalizations {
@@ -304,4 +320,25 @@ extension SettingsText on AppLocalizations {
       _text('settings.notification_health_body', settingsId, settingsEn);
   String get notificationNoAlerts =>
       _text('settings.notification_no_alerts', settingsId, settingsEn);
+  String get settingsWatch =>
+      _text('settings.watch', settingsId, settingsEn);
+  String get settingsWatchSubtitle =>
+      _text('settings.watch_subtitle', settingsId, settingsEn);
+  String settingsWatchSyncDone(int count) => _format(
+    _text('settings.watch_sync_done', settingsId, settingsEn),
+    {'count': '$count'},
+  );
+  String get settingsWatchSyncFailed =>
+      _text('settings.watch_sync_failed', settingsId, settingsEn);
+  String get settingsLicensesSearchHint =>
+      _text('settings.licenses_search_hint', settingsId, settingsEn);
+  String get settingsLicensesEmpty =>
+      _text('settings.licenses_empty', settingsId, settingsEn);
+  String settingsLicensesPackageUnit(int count) => _text(
+    count == 1
+        ? 'settings.licenses_package_one'
+        : 'settings.licenses_package_other',
+    settingsId,
+    settingsEn,
+  );
 }

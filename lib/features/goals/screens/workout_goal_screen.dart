@@ -131,45 +131,6 @@ class _PageData {
 }
 
 
-String _actionLabel(AdaptiveGoalActionStep step, String lang) {
-  final en = lang == 'en';
-  final p = step.params;
-  switch (step.key) {
-    case 'routine_schedule':
-      final parts = p.split('|');
-      if (parts.length == 3) {
-        return en
-            ? 'Routine: ${parts[0]}x/day, ${parts[1]} days/week, ${parts[2]} min/session'
-            : 'Rutinitas: ${parts[0]}x/hari, ${parts[1]} hari/minggu, ${parts[2]} menit/sesi';
-      }
-      return en ? 'Follow the recommended routine' : 'Ikuti rutinitas yang direkomendasikan';
-    case 'calorie_deficit':
-      return en ? 'Maintain a safe calorie deficit (balanced portions)' : 'Jaga defisit kalori aman (porsi seimbang)';
-    case 'cardio_strength_mix':
-      return en ? 'Mix cardio with strength training' : 'Gabungkan kardio dengan latihan kekuatan';
-    case 'daily_steps':
-      return en ? 'Increase daily steps / active movement' : 'Tingkatkan langkah harian / gerak aktif';
-    case 'low_impact_start':
-      return en ? 'Start with low-impact sessions if needed' : 'Mulai dari sesi low-impact bila perlu';
-    case 'sleep_hydration':
-      return en ? 'Prioritize sleep and hydration' : 'Prioritaskan tidur dan hidrasi';
-    case 'monitor_weekly':
-      return en ? 'Monitor progress weekly and adjust gradually' : 'Pantau progres mingguan dan sesuaikan bertahap';
-    case 'calorie_surplus':
-      return en ? 'Add a safe calorie surplus (nutrient-dense foods)' : 'Tambah surplus kalori aman (makanan bergizi)';
-    case 'strength_training':
-      return en ? 'Do regular strength training' : 'Lakukan latihan kekuatan rutin';
-    case 'protein_intake':
-      return en ? 'Meet daily protein needs' : 'Penuhi kebutuhan protein harian';
-    case 'strength_progressive':
-      return en ? 'Progressive strength training (increase gradually)' : 'Latihan kekuatan progresif (naik bertahap)';
-    case 'calorie_control':
-      return en ? 'Control calories with balanced nutrition' : 'Kontrol kalori dengan nutrisi seimbang';
-    default:
-      final label = step.key.replaceAll('_', ' ');
-      return p.isEmpty ? label : '$label ($p)';
-  }
-}
 class _Body extends StatelessWidget {
   const _Body({required this.mode, required this.data, required this.onReload});
   final _TrainingMode mode;
@@ -291,7 +252,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 8),
           if (isWorkout)
             WorkoutTrainingCard(
-              title: 'Workout',
+              title: l10n.workoutCategoryWorkout,
               subtitle: l10n.trainingWorkoutSubtitle,
               badge: goal == 'lose_weight' ? l10n.badgeRecommended : l10n.badgeForYou,
               highlights: [
@@ -305,7 +266,7 @@ class _Body extends StatelessWidget {
             )
           else
             GymTrainingCard(
-              title: 'Gym',
+              title: l10n.gymTitle,
               subtitle: l10n.trainingGymSubtitle,
               badge: (goal == 'gain_muscle' || goal == 'gain_weight') ? l10n.badgeRecommended : l10n.badgeForYou,
               highlights: [
@@ -324,13 +285,13 @@ class _Body extends StatelessWidget {
           const SizedBox(height: 8),
           if (isWorkout)
             GymTrainingCard(
-              title: 'Gym',
+              title: l10n.gymTitle,
               subtitle: l10n.trainingGymSubtitle,
               onTap: () => AppRouter.open(context, RouteNames.gym),
             )
           else
             WorkoutTrainingCard(
-              title: 'Workout',
+              title: l10n.workoutCategoryWorkout,
               subtitle: l10n.trainingWorkoutSubtitle,
               onTap: () => AppRouter.open(context, RouteNames.workout),
             ),
@@ -347,7 +308,7 @@ class _Body extends StatelessWidget {
                   for (final step in rec.actionSteps)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('• ${_actionLabel(step, l10n.locale.languageCode)}',
+                      child: Text('• ${l10n.adaptiveGoalStepLabel(step.key, params: step.params)}',
                           style: const TextStyle(fontSize: 13)),
                     ),
                 ]),

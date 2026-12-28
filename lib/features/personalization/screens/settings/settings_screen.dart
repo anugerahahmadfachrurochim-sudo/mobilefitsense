@@ -11,6 +11,7 @@ import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/theme/theme_picker.dart';
 import '../../../authentication/actions/sign_out_action.dart';
 import '../edit_profile/edit_profile_screen.dart';
+import '../../../wear/services/wear_local_store.dart';
 import 'account_settings_screen.dart';
 import 'help/help_about_screen.dart';
 import 'health_data_settings_screen.dart';
@@ -88,28 +89,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final bindings = AppBindingsScope.maybeOf(context) ?? AppBindings.production();
     final ownerUid = widget.user?.uid ?? '';
+    var synced = 0;
     try {
-      final synced = await bindings.wearSyncRepository.syncPending(ownerUid: ownerUid);
+      synced += await WearLocalStore().flushToBackend(
+        activityRepository: bindings.activityRepository,
+        healthApi: bindings.healthApi,
+      );
+      final flushed = await bindings.flushPendingWrites();
+      synced += flushed.completed;
+      try {
+        synced += await bindings.wearSyncRepository.syncPending(ownerUid: ownerUid);
+        if (ownerUid.isNotEmpty) {
+          await bindings.wearSyncRepository.publishSession(
+            ownerUid: ownerUid,
+            language: l10n.locale.languageCode,
+            email: widget.user?.email ?? widget.email,
+            displayName: widget.user?.displayName,
+          );
+          final cachedHome = await bindings.homeRepository.getHomeCached();
+          final home = cachedHome.data;
+          await bindings.wearSyncRepository.publishSummary({
+            'activeMinutes': home.activeMinutes,
+            'activeMinuteTarget': home.activeMinuteTarget,
+            'caloriesBurned': home.caloriesBurned,
+            'averageHeartRate': home.averageHeartRate,
+            'streakDays': home.streakDays,
+            'updatedAt': DateTime.now().toUtc().toIso8601String(),
+          });
+        }
+      } catch (_) {
+        // Companion watch bridge is optional on phones without a paired watch.
+      }
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.isIndonesian
-                ? 'Sinkronisasi jam selesai ($synced data).'
-                : 'Watch sync complete ($synced items).',
-          ),
-        ),
+        SnackBar(content: Text(l10n.settingsWatchSyncDone(synced))),
       );
     } catch (_) {
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            l10n.isIndonesian
-                ? 'Sinkronisasi jam gagal. Coba lagi.'
-                : 'Watch sync failed. Please try again.',
-          ),
-        ),
+        SnackBar(content: Text(l10n.settingsWatchSyncFailed)),
       );
     }
   }
@@ -230,8 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               _tile(
                 icon: Icons.watch_outlined,
-                title: l10n.isIndonesian ? 'Jam Tangan' : 'Watch',
-                subtitle: l10n.isIndonesian ? 'Sinkronkan data dari jam' : 'Sync data from watch',
+                title: l10n.settingsWatch,
+                subtitle: l10n.settingsWatchSubtitle,
                 onTap: () => _syncWatch(context),
               ),
             ]),

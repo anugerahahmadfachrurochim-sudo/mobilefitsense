@@ -32,10 +32,18 @@ class FitSenseLocaleScope extends InheritedNotifier<LocaleController> {
     required super.child,
   }) : super(notifier: controller);
 
+  static LocaleController? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<FitSenseLocaleScope>()
+        ?.notifier;
+  }
+
   static LocaleController of(BuildContext context) {
-    final scope = context
-        .dependOnInheritedWidgetOfExactType<FitSenseLocaleScope>();
-    assert(scope != null, 'FitSenseLocaleScope is missing above this context.');
-    return scope!.notifier!;
+    final controller = maybeOf(context);
+    assert(
+      controller != null,
+      'FitSenseLocaleScope is missing above this context.',
+    );
+    return controller!;
   }
 }

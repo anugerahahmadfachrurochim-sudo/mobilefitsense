@@ -32,17 +32,18 @@ class GoalFlowScreen extends StatefulWidget {
 }
 
 class _GoalFlowScreenState extends State<GoalFlowScreen> {
-  late Future<GoalPlanModel> _future;
+  Future<GoalPlanModel>? _future;
 
   @override
-  void initState() {
-    super.initState();
-    _future = _load();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _future ??= _load();
   }
 
   Future<GoalPlanModel> _load() {
-    return widget.loader?.call() ??
-        AppBindings.production().goalPlanRepository.getPlan(widget.goal);
+    if (widget.loader != null) return widget.loader!.call();
+    final bindings = AppBindingsScope.maybeOf(context) ?? AppBindings.production();
+    return bindings.goalPlanRepository.getPlan(widget.goal);
   }
 
   void _retry() {
@@ -138,16 +139,27 @@ class _PlanContentState extends State<_PlanContent> {
     final completed = value ?? false;
     final callback =
         widget.onStepChanged ??
-        (stepId, isCompleted) =>
-            AppBindings.production().goalPlanRepository.updateStep(
-              goal: _plan.goal,
-              stepId: stepId,
-              completed: isCompleted,
-            );
+        (stepId, isCompleted) {
+          final bindings =
+              AppBindingsScope.maybeOf(context) ?? AppBindings.production();
+          return bindings.goalPlanRepository.updateStep(
+            goal: _plan.goal,
+            stepId: stepId,
+            completed: isCompleted,
+          );
+        };
     setState(() => _savingStep = step.id);
     try {
       final next = await callback(step.id, completed);
       if (mounted) setState(() => _plan = next);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).goalPlanLoadFailedMessage),
+          ),
+        );
+      }
     } finally {
       if (mounted) setState(() => _savingStep = null);
     }
@@ -219,7 +231,7 @@ class _PlanContentState extends State<_PlanContent> {
               Text(l10n.trainingChooseMode, style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               WorkoutTrainingCard(
-                title: 'Workout',
+                title: l10n.workoutCategoryWorkout,
                 subtitle: l10n.trainingWorkoutSubtitle,
                 badge: plan.goal == 'lose_weight' ? l10n.badgeRecommended : null,
                 highlights: [
@@ -232,7 +244,7 @@ class _PlanContentState extends State<_PlanContent> {
               ),
               const SizedBox(height: 8),
               GymTrainingCard(
-                title: 'Gym',
+                title: l10n.gymTitle,
                 subtitle: l10n.trainingGymSubtitle,
                 badge: (plan.goal == 'gain_muscle' || plan.goal == 'gain_weight') ? l10n.badgeRecommended : null,
                 highlights: [
@@ -587,7 +599,7 @@ class _BodyIntelligencePanelState extends State<_BodyIntelligencePanel> {
             Text(l10n.adaptiveGoalActionStepsTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
             const SizedBox(height: 4),
             for (final step in rec.actionSteps)
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• ${_goalActionLabel(step, l10n.locale.languageCode)}', style: const TextStyle(fontSize: 12))),
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('• ${l10n.adaptiveGoalStepLabel(step.key, params: step.params)}', style: const TextStyle(fontSize: 12))),
           ],
           if (rec.missingFields.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -604,45 +616,6 @@ class _BodyIntelligencePanelState extends State<_BodyIntelligencePanel> {
 }
 
 
-String _goalActionLabel(AdaptiveGoalActionStep step, String lang) {
-  final en = lang == 'en';
-  final p = step.params;
-  switch (step.key) {
-    case 'routine_schedule':
-      final parts = p.split('|');
-      if (parts.length == 3) {
-        return en
-            ? 'Routine: ${parts[0]}x/day, ${parts[1]} days/week, ${parts[2]} min/session'
-            : 'Rutinitas: ${parts[0]}x/hari, ${parts[1]} hari/minggu, ${parts[2]} menit/sesi';
-      }
-      return en ? 'Follow the recommended routine' : 'Ikuti rutinitas yang direkomendasikan';
-    case 'calorie_deficit':
-      return en ? 'Maintain a safe calorie deficit (balanced portions)' : 'Jaga defisit kalori aman (porsi seimbang)';
-    case 'cardio_strength_mix':
-      return en ? 'Mix cardio with strength training' : 'Gabungkan kardio dengan latihan kekuatan';
-    case 'daily_steps':
-      return en ? 'Increase daily steps / active movement' : 'Tingkatkan langkah harian / gerak aktif';
-    case 'low_impact_start':
-      return en ? 'Start with low-impact sessions if needed' : 'Mulai dari sesi low-impact bila perlu';
-    case 'sleep_hydration':
-      return en ? 'Prioritize sleep and hydration' : 'Prioritaskan tidur dan hidrasi';
-    case 'monitor_weekly':
-      return en ? 'Monitor progress weekly and adjust gradually' : 'Pantau progres mingguan dan sesuaikan bertahap';
-    case 'calorie_surplus':
-      return en ? 'Add a safe calorie surplus (nutrient-dense foods)' : 'Tambah surplus kalori aman (makanan bergizi)';
-    case 'strength_training':
-      return en ? 'Do regular strength training' : 'Lakukan latihan kekuatan rutin';
-    case 'protein_intake':
-      return en ? 'Meet daily protein needs' : 'Penuhi kebutuhan protein harian';
-    case 'strength_progressive':
-      return en ? 'Progressive strength training (increase gradually)' : 'Latihan kekuatan progresif (naik bertahap)';
-    case 'calorie_control':
-      return en ? 'Control calories with balanced nutrition' : 'Kontrol kalori dengan nutrisi seimbang';
-    default:
-      final label = step.key.replaceAll('_', ' ');
-      return p.isEmpty ? label : '$label ($p)';
-  }
-}
 class _ScoreChip extends StatelessWidget {
   const _ScoreChip({required this.label, required this.value});
   final String label;

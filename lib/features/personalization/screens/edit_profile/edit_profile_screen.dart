@@ -425,6 +425,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         gender: _gender!,
         birthDate: _birthDate!,
         activityLevel: _activityLevel,
+        goal: _goal,
       );
       if (mounted) {
         final l10n = AppLocalizations.of(context);
@@ -449,6 +450,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     required String gender,
     required DateTime birthDate,
     required String? activityLevel,
+    required String? goal,
   }) async {
     final bindings = AppBindingsScope.maybeOf(context);
     if (bindings == null) return;
@@ -466,18 +468,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           : (existing?.weightKg != null && existing!.weightKg! > 0 ? existing.weightKg : null);
       if (resolvedHeight == null || resolvedWeight == null) return;
 
-      final fitnessLevel = _mapActivityToFitnessLevel(activityLevel) ??
+      final fitnessLevel =
+          mapActivityLevelToFitnessLevel(activityLevel) ??
           existing?.fitnessLevel ??
-          'beginner';
+          'moderate';
       final waistCm = (existing?.waistCm != null && existing!.waistCm! > 0)
           ? existing.waistCm!
           : 75.0; // sensible default; user can update in body metrics
       final handDominance = (existing?.handDominance?.trim().isNotEmpty ?? false)
           ? existing!.handDominance!
           : 'right';
-      final exerciseTarget = (existing?.exerciseTarget?.trim().isNotEmpty ?? false)
-          ? existing!.exerciseTarget!
-          : 'general_fitness';
+      final exerciseTarget =
+          mapGoalToExerciseTarget(goal) ??
+          existing?.exerciseTarget ??
+          'maintain_fitness';
 
       await bindings.bodyProfileRepository.save(BodyProfileInput(
         gender: gender,
@@ -502,25 +506,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
     } catch (_) {
       // Best-effort sync; canonical profile is already saved.
-    }
-  }
-
-  String? _mapActivityToFitnessLevel(String? activityLevel) {
-    final v = activityLevel?.trim().toLowerCase();
-    if (v == null || v.isEmpty) return null;
-    switch (v) {
-      case 'sedentary':
-      case 'low':
-      case 'light':
-        return 'beginner';
-      case 'moderate':
-      case 'active':
-        return 'intermediate';
-      case 'very_active':
-      case 'extreme':
-        return 'advanced';
-      default:
-        return v;
     }
   }
 }

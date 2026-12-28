@@ -1,14 +1,20 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/gestures.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/app_sheets.dart';
+import 'package:mobile/data/models/google_account.dart';
 import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 import 'package:mobile/data/repositories/settings_content_repository.dart';
 import 'package:mobile/data/services/auth_service.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
+import 'package:mobile/features/wear/screens/wear_home_screen.dart';
+import 'package:mobile/features/wear/services/wear_local_store.dart';
+import 'package:mobile/features/wear/wear_mode_scope.dart';
+import 'package:mobile/features/wear/wear_scaffold.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/helpers/profile_route.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
@@ -95,6 +101,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         widget.authService ?? bindings?.authService ?? AuthService();
     final profileService =
         widget.profileService ?? bindings?.profileService ?? ProfileService();
+    final isWatch = WearModeScope.isWatch(context);
 
     setState(() {
       _isLoading = true;
@@ -104,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       // One Google UI only: the full account picker, which also offers
       // "Add another account".
-      final account = await authService.signInWithGoogleAccount();
+      final GoogleAccount account = await authService.signInWithGoogleAccount();
       final credential = account.credential;
       final user = credential.user;
       if (user == null) {
@@ -134,6 +141,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         displayName: account.displayName,
       );
 
+      if (isWatch) {
+        if (bindings != null) {
+          try {
+            await WearLocalStore().flushToBackend(
+              activityRepository: bindings.activityRepository,
+              healthApi: bindings.healthApi,
+            );
+          } catch (_) {
+            // Optional best-effort flush immediately after watch sign-in.
+          }
+        }
+        if (!mounted) return;
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const WearHomeScreen()),
+          (route) => false,
+        );
+        return;
+      }
+
       final hasProfile = await profileService.hasProfile(user.uid);
       if (!mounted) return;
       final destination = profileDestination(hasProfile: hasProfile);
@@ -153,12 +179,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
         (route) => false,
       );
+    } on GoogleSignInException catch (error) {
+      debugPrint('Google sign-in failed: ${error.code} - ${error.description}');
+      if (!mounted) return;
+      final unsupportedOnWatch =
+          isWatch &&
+          (error.code == GoogleSignInExceptionCode.unknownError ||
+              error.code ==
+                  GoogleSignInExceptionCode.providerConfigurationError ||
+              error.code == GoogleSignInExceptionCode.uiUnavailable);
+      final detail = (error.description ?? '').trim();
+      setState(() {
+        _errorMessage = unsupportedOnWatch
+            ? l10n.wearSignInUnavailable
+            : (detail.isEmpty
+                  ? '${l10n.loginFailed} (${error.code.name})'
+                  : '${l10n.loginFailed} (${error.code.name}: $detail)');
+      });
     } on FirebaseAuthException catch (error) {
       debugPrint('Google sign-in failed: ${error.code}');
       if (!mounted) return;
       setState(() {
         // Firebase messages are English-only; the UI stays in ID or EN.
-        _errorMessage = l10n.loginFailed;
+        _errorMessage = '${l10n.loginFailed} (${error.code})';
       });
     } catch (error) {
       debugPrint('Google sign-in failed: ${error.runtimeType}: $error');
@@ -321,6 +364,102 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    if (WearModeScope.isWatch(context)) {
+      return WearScaffold(
+        title: l10n.wearSignIn,
+        showBackButton: true,
+        children: [
+          Center(
+            child: Image.asset(
+              'assets/logo/logo-foreground.png',
+              width: 30,
+              height: 30,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.appName,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: FitSenseTheme.lime,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 8),
+            WearCard(
+              borderColor: const Color(0xFFFF453A),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFFFF8A80),
+                  fontSize: 10,
+                  height: 1.3,
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _isLoading ? null : _continueWithGoogle,
+              icon: _isLoading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: FitSenseTheme.ink,
+                      ),
+                    )
+                  : Image.asset(
+                      'assets/icons/images/google/google.png',
+                      width: 18,
+                      height: 18,
+                    ),
+              label: Text(
+                l10n.continueWithGoogle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: FitSenseTheme.orange,
+                foregroundColor: FitSenseTheme.ink,
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Instrument Sans',
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.wearSignedOutHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: FitSenseTheme.muted,
+              fontSize: 9,
+              height: 1.3,
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+      );
+    }
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Stack(

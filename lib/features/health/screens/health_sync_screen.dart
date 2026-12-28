@@ -74,6 +74,13 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
         measuredAt: DateTime.now(),
         heartRate: snapshot.heartRate,
         weightKg: snapshot.weightKg,
+        sleepMinutes: snapshot.sleepMinutes > 0 ? snapshot.sleepMinutes : null,
+        oxygenSaturation: snapshot.oxygenSaturation,
+        steps: snapshot.steps > 0 ? snapshot.steps : null,
+        calories: snapshot.calories > 0 ? snapshot.calories : null,
+        distanceMeters:
+            snapshot.distanceMeters > 0 ? snapshot.distanceMeters : null,
+        source: 'health_connect',
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -94,7 +101,13 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
     final snapshot = _snapshot;
     final canSend =
         snapshot != null &&
-        (snapshot.heartRate != null || snapshot.weightKg != null);
+        (snapshot.heartRate != null ||
+            snapshot.weightKg != null ||
+            snapshot.sleepMinutes > 0 ||
+            snapshot.oxygenSaturation != null ||
+            snapshot.steps > 0 ||
+            snapshot.calories > 0 ||
+            snapshot.distanceMeters > 0);
     return Scaffold(
       appBar: AppBar(title: Text(titleCase(l10n.healthSync))),
       body: ListView(

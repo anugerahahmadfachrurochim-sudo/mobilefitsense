@@ -357,6 +357,7 @@ const Map<String, String> goalPlanEn = {
   'goal_step.mark_complete': 'Mark step complete',
   'goal_step.savings': 'Saving progress...',
   'goal_step.saving': 'Saving progress...',
+  'goal_step.safety': 'Safety',
   'goal_step.open_workout': 'Open Workout',
   'goal_step.open_nutrition': 'Open Nutrition',
   'goal_step.retry': 'Retry',
