@@ -1,13 +1,19 @@
+import 'package:mobile/features/body_assessment/screens/body_assessment_screen.dart';
 import 'package:mobile/features/goals/screens/gain_muscle_goal_screen.dart';
 import 'package:mobile/features/goals/screens/gain_weight_goal_screen.dart';
+import 'package:mobile/features/goals/screens/goals_screen.dart';
 import 'package:mobile/features/goals/screens/lose_weight_goal_screen.dart';
 import 'package:mobile/features/goals/screens/recommended_goal_screen.dart';
 import 'package:mobile/features/goals/screens/workout_goal_screen.dart';
-import 'package:mobile/features/body_assessment/screens/body_assessment_screen.dart';
 import 'package:mobile/router/route_definition.dart';
 import 'package:mobile/router/route_names.dart';
 
 final List<RouteDefinition> goalRoutes = [
+  RouteDefinition(
+    name: RouteNames.goals,
+    requiresAuth: true,
+    builder: (context, arguments) => const GoalsScreen(),
+  ),
   RouteDefinition(
     name: RouteNames.bodyAssessment,
     requiresAuth: true,

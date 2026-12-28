@@ -459,6 +459,7 @@ class _HomeContentState extends State<_HomeContent>
   Future<void> _load() async {
     final loader = widget.loader;
     final cachedLoader = _resolvedCachedLoader;
+    final watchBindings = AppBindingsScope.maybeOf(context);
     if (loader == null && cachedLoader == null) {
       setState(() {
         _loading = false;
@@ -483,6 +484,9 @@ class _HomeContentState extends State<_HomeContent>
         _pendingWrites = result.pendingWrites;
         _loading = false;
       });
+      if (watchBindings != null) {
+        unawaited(_publishWatchSummary(watchBindings, result.data));
+      }
     } on ApiFailure {
       if (!mounted) return;
       setState(() {
@@ -495,6 +499,27 @@ class _HomeContentState extends State<_HomeContent>
         _error = true;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _publishWatchSummary(
+    AppBindings bindings,
+    HomeModel home,
+  ) async {
+    try {
+      await bindings.wearSyncRepository.publishSummary({
+        'date': home.date.toIso8601String().split('T').first,
+        'activeMinutes': home.activeMinutes,
+        'caloriesBurned': home.caloriesBurned,
+        'averageHeartRate': home.averageHeartRate,
+        'streakDays': home.streakDays,
+        'activeMinuteTarget': home.activeMinuteTarget,
+        'weeklyWorkoutTarget': home.weeklyWorkoutTarget,
+        'weeklyWorkouts': home.completedWorkouts,
+        'updatedAt': DateTime.now().toUtc().toIso8601String(),
+      });
+    } catch (_) {
+      // Wear OS companion is optional; ignore publish failures.
     }
   }
 

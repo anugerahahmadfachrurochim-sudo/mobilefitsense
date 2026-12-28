@@ -3,14 +3,127 @@ import 'dart:ui' show Locale;
 import '../../../data/repositories/health_intelligence_repository.dart';
 import '../../../localization/app_localizations.dart';
 import '../../body_metrics/models/body_metric_models.dart';
+import '../../personalization/models/profile_models.dart';
 import '../models/adaptive_goal_models.dart';
 
-/// Hybrid ML + BMI rules goal recommendation service.
+/// Effective body data merged from body-profile, latest metric, and canonical
+/// /users/me profile. Used so the UI never asks to "complete profile" when the
+/// canonical profile already has the essential fields.
+class EffectiveBodyData {
+  const EffectiveBodyData({
+    required this.profile,
+    required this.latestMetric,
+    required this.missingEssential,
+  });
+  final BodyProfile profile;
+  final BodyMetric? latestMetric;
+  /// Only essential fields (height, weight) missing. Empty = profile usable.
+  final List<String> missingEssential;
+
+  bool get hasEssentials => missingEssential.isEmpty;
+}
+
+/// Hybrid ML + BMI rules goal recommendation.
 ///
-/// - Uses the backend ML/DL intelligence service (`/api/intelligence/analyze`)
-///   when available, sending ALL known user body measurements.
-/// - Falls back to deterministic BMI rules when ML is unavailable.
+/// ML path: sends the full body profile to the backend ML /analyze endpoint
+/// (the same engine used by the AI coach) and maps the predicted goal +
+/// confidence to an [AdaptiveGoalRecommendation]. This uses ALL available body
+/// data (height, weight, waist, body fat, muscle mass, age, sex, activity).
+///
+/// Fallback: deterministic on-device BMI/waist rules when the ML service is
+/// unavailable, so the feature still works offline.
 class AdaptiveGoalService {
+  /// Merges body-profile, latest metric, and canonical /users/me profile.
+  /// Per-field priority: body profile > latest metric > canonical profile.
+  /// Only height + weight are treated as essential for "complete profile".
+  static EffectiveBodyData resolveEffective({
+    BodyProfile? bodyProfile,
+    BodyMetric? latestMetric,
+    ProfileDraft? canonicalProfile,
+  }) {
+    final profile = bodyProfile ?? const BodyProfile();
+    final canonical = canonicalProfile;
+
+    double? pos(double? v) => (v != null && v > 0) ? v : null;
+    String? nonEmpty(String? v) =>
+        (v != null && v.trim().isNotEmpty) ? v.trim() : null;
+
+    final heightCm = pos(profile.heightCm) ?? pos(canonical?.heightCm);
+    final profileWeight = pos(profile.weightKg) ?? pos(canonical?.weightKg);
+    final waistCm = pos(latestMetric?.waistCm) ?? pos(profile.waistCm);
+    final gender = nonEmpty(profile.gender) ?? nonEmpty(canonical?.gender);
+    final birthDate = profile.birthDate ?? canonical?.birthDate;
+    final fitnessLevel = nonEmpty(profile.fitnessLevel) ??
+        _mapActivityToFitnessLevel(canonical?.activityLevel);
+    final bmi = profile.bmi ??
+        ((heightCm != null &&
+                (pos(latestMetric?.weightKg) ?? profileWeight) != null)
+            ? _calcBmi(heightCm, pos(latestMetric?.weightKg) ?? profileWeight!)
+            : null);
+
+    final merged = BodyProfile(
+      gender: gender,
+      birthDate: birthDate,
+      heightCm: heightCm,
+      weightKg: profileWeight,
+      waistCm: waistCm,
+      fitnessLevel: fitnessLevel,
+      handDominance: profile.handDominance,
+      exerciseTarget: profile.exerciseTarget,
+      bmi: bmi,
+    );
+
+    final missingEssential = <String>[
+      if (heightCm == null) 'heightCm',
+      if ((pos(latestMetric?.weightKg) ?? profileWeight) == null) 'weightKg',
+    ];
+
+    return EffectiveBodyData(
+      profile: merged,
+      latestMetric: latestMetric,
+      missingEssential: missingEssential,
+    );
+  }
+
+  /// Pick the latest metric by measuredAt (desc). Falls back to first.
+  static BodyMetric? pickLatestMetric(List<BodyMetric> items) {
+    if (items.isEmpty) return null;
+    BodyMetric best = items.first;
+    for (final m in items) {
+      final at = m.measuredAt;
+      final bt = best.measuredAt;
+      if (at == null) continue;
+      if (bt == null || at.isAfter(bt)) best = m;
+    }
+    return best;
+  }
+
+  static String? _mapActivityToFitnessLevel(String? activityLevel) {
+    final v = activityLevel?.trim().toLowerCase();
+    if (v == null || v.isEmpty) return null;
+    switch (v) {
+      case 'sedentary':
+      case 'low':
+      case 'light':
+        return 'beginner';
+      case 'moderate':
+      case 'active':
+        return 'intermediate';
+      case 'very_active':
+      case 'extreme':
+        return 'advanced';
+      default:
+        return v;
+    }
+  }
+
+  static double _calcBmi(double heightCm, double weightKg) {
+    final h = heightCm / 100;
+    if (h <= 0) return 0;
+    return weightKg / (h * h);
+  }
+
+  static double? _positive(double? v) => (v != null && v > 0) ? v : null;
   const AdaptiveGoalService._();
 
   static const _defaultL10n = AppLocalizations(Locale('id'));
@@ -429,18 +542,16 @@ class AdaptiveGoalService {
     }
   }
 
+    /// Essential fields required before showing goal recommendations.
+  /// Other measurements (waist/body fat/muscle/age) improve accuracy but are
+  /// optional and must not block a user whose profile already has height+weight.
   static List<String> _missingFields(BodyProfile profile, {BodyMetric? latestMetric}) {
     final missing = <String>[];
-    if (profile.heightCm == null) missing.add('heightCm');
-    final weight = latestMetric?.weightKg ?? profile.weightKg;
+    if (_positive(profile.heightCm) == null) missing.add('heightCm');
+    final weight = _positive(latestMetric?.weightKg) ?? _positive(profile.weightKg);
     if (weight == null) missing.add('weightKg');
-    if ((latestMetric?.waistCm ?? profile.waistCm) == null) missing.add('waistCm');
-    if (latestMetric?.bodyFatPercent == null) missing.add('bodyFatPercent');
-    if (latestMetric?.muscleMassKg == null) missing.add('muscleMassKg');
-    if (_ageYears(profile.birthDate) == null) missing.add('ageYears');
     return missing;
   }
-
   static double? _resolveBmi(BodyProfile profile, {BodyMetric? latestMetric}) {
     final weight = latestMetric?.weightKg ?? profile.weightKg;
     final h = profile.heightCm;

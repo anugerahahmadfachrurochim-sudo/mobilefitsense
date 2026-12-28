@@ -56,7 +56,7 @@ void main() {
   });
 
   test('does not inject a user for routes without auth requirement', () {
-    final route = generate(RouteNames.nutrition, const RouteArguments());
+    final route = generate(RouteNames.notifications, const RouteArguments());
     final args = route!.settings.arguments as RouteArguments;
     expect(args.user, isNull);
   });
