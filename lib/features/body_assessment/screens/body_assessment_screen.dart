@@ -29,6 +29,18 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
     _future ??= widget.loader?.call() ?? _load();
   }
 
+  void _reload() {
+    setState(() {
+      _future = widget.loader?.call() ?? _load();
+    });
+  }
+
+  Future<void> _openAndReload(String route) async {
+    await AppRouter.open(context, route);
+    if (!mounted) return;
+    _reload();
+  }
+
   Future<AdaptiveGoalRecommendation> _load() async {
     final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
@@ -147,14 +159,12 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
                       recommendation.missingFields.length,
                     ),
                   ),
-                  onTap: () =>
-                      AppRouter.open(context, RouteNames.bodyMetrics),
+                  onTap: () => _openAndReload(RouteNames.bodyMetrics),
                 ),
               ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
-              onPressed: () =>
-                  AppRouter.open(context, RouteNames.bodyMetrics),
+              onPressed: () => _openAndReload(RouteNames.bodyMetrics),
               icon: const Icon(Icons.straighten_outlined),
               label: Text(l10n.adaptiveGoalUpdateMeasurements),
             ),

@@ -13,6 +13,26 @@ const Map<String, String> goalsId = {
   'goals.save_goals': 'Simpan target',
   'goals.saved': 'Target berhasil disimpan.',
   'goals.save_failed': 'Gagal menyimpan target.',
+  'goals.training_choose_mode': 'Pilih latihanmu (Workout atau Gym) — dipersonalisasi untuk tujuanmu',
+  'goals.training_workout_subtitle': 'Sesi rumah/kardio/bodyweight sesuai data tubuh & tujuanmu',
+  'goals.training_gym_subtitle': 'Latihan beban/mesin sesuai data tubuh & tujuanmu',
+  'goals.recommended_for_you': 'Direkomendasikan untukmu',
+  'goals.other_option': 'Opsi lainnya',
+  'goals.see_full_ai_recommendation': 'Lihat rekomendasi AI lengkap',
+  'goals.body_data_used_ai': 'Data tubuhmu (dipakai AI/ML)',
+  'goals.ai_personalized_subtitle': 'Dipersonalisasi otomatis dari seluruh data tubuhmu (analisis AI/ML).',
+  'goals.badge_recommended': 'Disarankan',
+  'goals.badge_for_you': 'Untukmu',
+  'goals.highlight_fat_burn': 'Bakar lemak',
+  'goals.highlight_light_cardio': 'Kardio ringan',
+  'goals.highlight_endurance': 'Daya tahan',
+  'goals.highlight_no_equipment': 'Tanpa alat',
+  'goals.highlight_hypertrophy': 'Hipertrofi',
+  'goals.highlight_strength': 'Kekuatan',
+  'goals.highlight_strength_burn': 'Kekuatan + bakar',
+  'goals.highlight_equipment': 'Dengan alat',
+  'goals.workout_page_subtitle': 'Rencana rumah/kardio/bodyweight yang dipersonalisasi dari seluruh data tubuhmu (AI/ML).',
+  'goals.gym_page_subtitle': 'Rencana gym/latihan beban yang dipersonalisasi dari seluruh data tubuhmu (AI/ML).',
 };
 
 const Map<String, String> goalsEn = {
@@ -26,6 +46,26 @@ const Map<String, String> goalsEn = {
   'goals.save_goals': 'Save goals',
   'goals.saved': 'Goals saved.',
   'goals.save_failed': 'Could not save goals.',
+  'goals.training_choose_mode': 'Choose your training (Workout or Gym) — personalized for your goal',
+  'goals.training_workout_subtitle': 'Home/cardio/bodyweight sessions matched to your body & goal',
+  'goals.training_gym_subtitle': 'Strength/machine training matched to your body & goal',
+  'goals.recommended_for_you': 'Recommended for you',
+  'goals.other_option': 'Other option',
+  'goals.see_full_ai_recommendation': 'See full AI recommendation',
+  'goals.body_data_used_ai': 'Your body data (used by AI/ML)',
+  'goals.ai_personalized_subtitle': 'Personalized automatically from your full body data (AI/ML analysis).',
+  'goals.badge_recommended': 'Recommended',
+  'goals.badge_for_you': 'For you',
+  'goals.highlight_fat_burn': 'Fat burn',
+  'goals.highlight_light_cardio': 'Light cardio',
+  'goals.highlight_endurance': 'Endurance',
+  'goals.highlight_no_equipment': 'No equipment',
+  'goals.highlight_hypertrophy': 'Hypertrophy',
+  'goals.highlight_strength': 'Strength',
+  'goals.highlight_strength_burn': 'Strength + burn',
+  'goals.highlight_equipment': 'Equipment',
+  'goals.workout_page_subtitle': 'Personalized home/cardio/bodyweight plan based on your full body data (AI/ML).',
+  'goals.gym_page_subtitle': 'Personalized gym/strength plan based on your full body data (AI/ML).',
 };
 
 const Map<String, String> goalPlanId = {
@@ -336,6 +376,26 @@ extension GoalsText on AppLocalizations {
       _text('goals.daily_step_target', goalsId, goalsEn);
   String get weeklyWorkoutTarget =>
       _text('goals.weekly_workout_target', goalsId, goalsEn);
+  String get trainingChooseMode => _text('goals.training_choose_mode', goalsId, goalsEn);
+  String get trainingWorkoutSubtitle => _text('goals.training_workout_subtitle', goalsId, goalsEn);
+  String get trainingGymSubtitle => _text('goals.training_gym_subtitle', goalsId, goalsEn);
+  String get recommendedForYou => _text('goals.recommended_for_you', goalsId, goalsEn);
+  String get otherOption => _text('goals.other_option', goalsId, goalsEn);
+  String get seeFullAiRecommendation => _text('goals.see_full_ai_recommendation', goalsId, goalsEn);
+  String get bodyDataUsedAi => _text('goals.body_data_used_ai', goalsId, goalsEn);
+  String get aiPersonalizedSubtitle => _text('goals.ai_personalized_subtitle', goalsId, goalsEn);
+  String get badgeRecommended => _text('goals.badge_recommended', goalsId, goalsEn);
+  String get badgeForYou => _text('goals.badge_for_you', goalsId, goalsEn);
+  String get highlightFatBurn => _text('goals.highlight_fat_burn', goalsId, goalsEn);
+  String get highlightLightCardio => _text('goals.highlight_light_cardio', goalsId, goalsEn);
+  String get highlightEndurance => _text('goals.highlight_endurance', goalsId, goalsEn);
+  String get highlightNoEquipment => _text('goals.highlight_no_equipment', goalsId, goalsEn);
+  String get highlightHypertrophy => _text('goals.highlight_hypertrophy', goalsId, goalsEn);
+  String get highlightStrength => _text('goals.highlight_strength', goalsId, goalsEn);
+  String get highlightStrengthBurn => _text('goals.highlight_strength_burn', goalsId, goalsEn);
+  String get highlightEquipment => _text('goals.highlight_equipment', goalsId, goalsEn);
+  String get workoutPageSubtitle => _text('goals.workout_page_subtitle', goalsId, goalsEn);
+  String get gymPageSubtitle => _text('goals.gym_page_subtitle', goalsId, goalsEn);
   String get targetWeightLabel =>
       _text('goals.target_weight_label', goalsId, goalsEn);
   String get saveGoals => _text('goals.save_goals', goalsId, goalsEn);

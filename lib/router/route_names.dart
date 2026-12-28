@@ -11,9 +11,9 @@ abstract final class RouteNames {
   static const String symptomChecker = '/health/symptoms';
 
   static const String activity = '/activity';
-  static const String workout = '/workout';
-  static const String gym = '/gym';
-  static const String fitness = '/fitness';
+  static const String workout = '/goals/workout';
+  static const String gym = '/goals/gym';
+  static const String fitness = '/goals/recommended';
   static const String progress = '/progress';
   static const String nutrition = '/nutrition';
   static const String bodyMetrics = '/body-metrics';

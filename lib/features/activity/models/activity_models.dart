@@ -54,6 +54,8 @@ enum ActivityKind {
     ActivityKind.mountainBiking => true,
     _ => false,
   };
+
+  static ActivityKind fromApi(String? value) => _activityKind(value);
 }
 
 class ActivityRecord {

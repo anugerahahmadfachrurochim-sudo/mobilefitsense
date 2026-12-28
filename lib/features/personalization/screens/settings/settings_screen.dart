@@ -5,6 +5,7 @@ import '../../../../common/widgets/app_card.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/preferences_service.dart';
 import '../../../../localization/app_localizations.dart';
+import '../../../../bindings/app_bindings.dart';
 import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/theme/theme_picker.dart';
@@ -80,6 +81,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _open(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  Future<void> _syncWatch(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final bindings = AppBindingsScope.maybeOf(context) ?? AppBindings.production();
+    final ownerUid = widget.user?.uid ?? '';
+    try {
+      final synced = await bindings.wearSyncRepository.syncPending(ownerUid: ownerUid);
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.isIndonesian
+                ? 'Sinkronisasi jam selesai ($synced data).'
+                : 'Watch sync complete ($synced items).',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.isIndonesian
+                ? 'Sinkronisasi jam gagal. Coba lagi.'
+                : 'Watch sync failed. Please try again.',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -195,6 +227,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 title: l10n.appearance,
                 subtitle: l10n.appearanceDescription,
                 onTap: () => showFitSenseThemePicker(context),
+              ),
+              _tile(
+                icon: Icons.watch_outlined,
+                title: l10n.isIndonesian ? 'Jam Tangan' : 'Watch',
+                subtitle: l10n.isIndonesian ? 'Sinkronkan data dari jam' : 'Sync data from watch',
+                onTap: () => _syncWatch(context),
               ),
             ]),
             _section(l10n.privacy, [
