@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config/app_config.dart';
 import '../data/repositories/activity_repository.dart';
+import '../data/repositories/wear_sync_repository.dart';
+import '../data/services/wear_bridge_service.dart';
 import '../data/repositories/app_text_repository.dart';
 import '../data/repositories/body_metrics_repository.dart';
 import '../data/repositories/body_profile_repository.dart';
@@ -123,6 +125,15 @@ class AppBindings {
     uidProvider: uidProvider,
   );
 
+  WearBridgeService get wearBridgeService => WearBridgeService();
+
+  WearSyncRepository get wearSyncRepository => WearSyncRepository(
+    bridge: wearBridgeService,
+    activityRepository: activityRepository,
+    apiClient: apiClient,
+  );
+
+
   HomeRepository get homeRepository => HomeRepository(
     apiClient: apiClient,
     cacheService: cacheService,
@@ -198,7 +209,37 @@ class AppBindings {
     cacheService: cacheService,
     syncService: syncService,
     uidProvider: uidProvider,
+    profileCompleteProvider: hasCompleteBodyProfile,
   );
+
+  /// Height and weight can live in the dedicated body profile, the latest
+  /// body metric, or the canonical user profile. All three count as filled.
+  Future<bool> hasCompleteBodyProfile() async {
+    double? height;
+    double? weight;
+    try {
+      final profile = await bodyProfileRepository.get();
+      height = profile?.heightCm;
+      weight = profile?.weightKg;
+    } catch (_) {
+      // Offline or service error: fall through to other local sources.
+    }
+    try {
+      final metrics = await bodyMetricsRepository.list();
+      if (metrics.isNotEmpty) weight ??= metrics.first.weightKg;
+    } catch (_) {
+      // Ignore and try the cached canonical profile next.
+    }
+    if ((height ?? 0) > 0 && (weight ?? 0) > 0) return true;
+    try {
+      final cached = await personalizationRepository.getProfileCached();
+      final h = cached.data.heightCm ?? height;
+      final w = cached.data.weightKg ?? weight;
+      return (h ?? 0) > 0 && (w ?? 0) > 0;
+    } catch (_) {
+      return false;
+    }
+  }
 
   SettingsContentRepository get settingsContentRepository =>
       SettingsContentRepository(

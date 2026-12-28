@@ -11,9 +11,14 @@ class GoalPlanRepository extends OfflineAwareRepository {
     super.cacheService,
     super.syncService,
     super.uidProvider,
+    this.profileCompleteProvider,
   });
 
   final ApiClient apiClient;
+
+  /// Resolves whether height and weight are known locally so the offline
+  /// fallback never claims a filled profile is incomplete.
+  final Future<bool> Function()? profileCompleteProvider;
 
   Future<GoalPlanModel> getPlan(String goal) async {
     _validateGoal(goal);
@@ -26,6 +31,7 @@ class GoalPlanRepository extends OfflineAwareRepository {
       return GoalPlanFallback.forGoal(
         goal,
         locale: apiClient.localeProvider?.call() ?? 'id',
+        profileComplete: await _resolveProfileComplete(),
       );
     }
   }
@@ -40,7 +46,18 @@ class GoalPlanRepository extends OfflineAwareRepository {
       return GoalPlanFallback.forGoal(
         'gain_muscle',
         locale: apiClient.localeProvider?.call() ?? 'id',
+        profileComplete: await _resolveProfileComplete(),
       );
+    }
+  }
+
+  Future<bool> _resolveProfileComplete() async {
+    final provider = profileCompleteProvider;
+    if (provider == null) return false;
+    try {
+      return await provider();
+    } catch (_) {
+      return false;
     }
   }
 
@@ -80,6 +97,7 @@ class GoalPlanRepository extends OfflineAwareRepository {
         final local = GoalPlanFallback.forGoal(
           goal,
           locale: apiClient.localeProvider?.call() ?? 'id',
+          profileComplete: await _resolveProfileComplete(),
         );
         return GoalPlanFallback.markCompleted(local, stepId, completed);
       }

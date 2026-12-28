@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'bindings/app_bindings.dart';
 import 'data/services/preferences_service.dart';
@@ -114,8 +115,13 @@ class _FitSenseAppState extends State<FitSenseApp> with WidgetsBindingObserver {
               ],
               supportedLocales: AppLocalizations.supportedLocales,
               onGenerateRoute: AppRouter.onGenerateRoute,
-              builder: (context, child) =>
-                  _AppBackground(child: child ?? const SizedBox.shrink()),
+              builder: (context, child) => _AppBackground(
+                child: _WearSyncBootstrapper(
+                  bindings: widget.bindings,
+                  localeController: _localeController,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
               home: const SplashScreen(),
             );
             final bindings = widget.bindings;
@@ -206,4 +212,68 @@ class _Glow extends StatelessWidget {
       ),
     );
   }
+}
+
+
+class _WearSyncBootstrapper extends StatefulWidget {
+  const _WearSyncBootstrapper({
+    required this.bindings,
+    required this.localeController,
+    required this.child,
+  });
+
+  final AppBindings? bindings;
+  final LocaleController localeController;
+  final Widget child;
+
+  @override
+  State<_WearSyncBootstrapper> createState() => _WearSyncBootstrapperState();
+}
+
+class _WearSyncBootstrapperState extends State<_WearSyncBootstrapper>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _WearSyncBootstrapper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.localeController.locale.languageCode !=
+        widget.localeController.locale.languageCode) {
+      _sync();
+    }
+  }
+
+  Future<void> _sync() async {
+    final bindings = widget.bindings;
+    final user = FirebaseAuth.instance.currentUser;
+    if (bindings == null || user == null) return;
+    try {
+      await bindings.wearSyncRepository.syncPending(ownerUid: user.uid);
+      await bindings.wearSyncRepository.publishSession(
+        ownerUid: user.uid,
+        language: widget.localeController.locale.languageCode,
+      );
+    } catch (_) {
+      // Best-effort background sync.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

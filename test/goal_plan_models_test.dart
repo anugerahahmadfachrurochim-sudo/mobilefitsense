@@ -54,9 +54,22 @@ void main() {
     expect(model.progress.completedSteps, 0);
   });
 
-  test('rejects an unknown goal', () {
+  test('accepts a dynamic ML-recommended goal slug', () {
+    final model = GoalPlanModel.fromJson({
+      'goal': 'swim_endurance',
+      'goalLabel': 'Daya tahan renang',
+      'profileComplete': true,
+      'title': 'Program renang',
+      'summary': 'Latihan renang bertahap.',
+      'steps': [],
+    });
+    expect(model.goal, 'swim_endurance');
+    expect(model.profileComplete, isTrue);
+  });
+
+  test('rejects a malformed goal slug', () {
     expect(
-      () => GoalPlanModel.fromJson({'goal': 'unknown'}),
+      () => GoalPlanModel.fromJson({'goal': 'Not A Goal!'}),
       throwsFormatException,
     );
   });

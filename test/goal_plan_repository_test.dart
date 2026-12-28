@@ -131,6 +131,31 @@ void main() {
         ),
         isTrue,
       );
+      expect(plan.profileComplete, isFalse);
+    },
+  );
+
+  test(
+    'offline fallback reports a completed profile when local data has height and weight',
+    () async {
+      final apiClient = ApiClient(
+        baseUrl: 'https://example.test',
+        localeProvider: () => 'en',
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({'message': 'The ML goal-plan service is unavailable.'}),
+            503,
+          ),
+        ),
+      );
+
+      final plan = await GoalPlanRepository(
+        apiClient: apiClient,
+        profileCompleteProvider: () async => true,
+      ).getRecommended();
+
+      expect(plan.modelVersion, 'local-fallback');
+      expect(plan.profileComplete, isTrue);
     },
   );
 }

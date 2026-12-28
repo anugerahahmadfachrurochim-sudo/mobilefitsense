@@ -1,4 +1,6 @@
-const _supportedGoals = {'gain_weight', 'gain_muscle', 'lose_weight'};
+/// Dynamic goal slugs are validated by shape instead of a fixed template list
+/// so ML-recommended programs for any sport can be rendered.
+final _goalSlugPattern = RegExp(r'^[a-z0-9_\-]{2,64}$');
 
 class GoalStepModel {
   const GoalStepModel({
@@ -153,7 +155,7 @@ class GoalPlanModel {
 
   factory GoalPlanModel.fromJson(Map<String, dynamic> json) {
     final goal = json['goal'] as String?;
-    if (goal == null || !_supportedGoals.contains(goal)) {
+    if (goal == null || !_goalSlugPattern.hasMatch(goal)) {
       throw const FormatException('Unsupported goal');
     }
     final rawSteps = json['steps'];

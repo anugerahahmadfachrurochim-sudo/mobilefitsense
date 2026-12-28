@@ -31,13 +31,17 @@ class ActivityRepository extends OfflineAwareRepository {
     );
   }
 
-  Future<ActivityRecord> logActivity(ActivityLogInput input) async {
-    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('activity');
+  Future<ActivityRecord> logActivity(
+    ActivityLogInput input, {
+    String? idempotencyKey,
+  }) async {
+    final resolvedIdempotencyKey =
+        idempotencyKey ?? OfflineAwareRepository.newIdempotencyKey('activity');
     try {
       final response = await apiClient.postJson(
         '/api/activity',
         body: input.toJson(),
-        idempotencyKey: idempotencyKey,
+        idempotencyKey: resolvedIdempotencyKey,
       );
       return ActivityRecord.fromJson(response);
     } on ApiFailure catch (failure) {
@@ -45,7 +49,7 @@ class ActivityRepository extends OfflineAwareRepository {
         method: 'POST',
         path: '/api/activity',
         body: input.toJson(),
-        idempotencyKey: idempotencyKey,
+        idempotencyKey: resolvedIdempotencyKey,
         failure: failure,
       );
       if (queued) {

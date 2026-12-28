@@ -6,7 +6,11 @@ import '../../features/goals/models/goal_plan_models.dart';
 class GoalPlanFallback {
   const GoalPlanFallback._();
 
-  static GoalPlanModel forGoal(String goal, {String locale = 'id'}) {
+  static GoalPlanModel forGoal(
+    String goal, {
+    String locale = 'id',
+    bool profileComplete = false,
+  }) {
     final isEnglish = locale == 'en';
     final content = _content[goal] ?? _content['gain_muscle']!;
     final steps = (content['steps']! as List<List<String>>)
@@ -46,7 +50,7 @@ class GoalPlanFallback {
     return GoalPlanModel(
       goal: goal,
       goalLabel: label,
-      profileComplete: false,
+      profileComplete: profileComplete,
       title: title,
       summary: summary,
       safetyNotices: isEnglish
@@ -99,6 +103,7 @@ class GoalPlanFallback {
     }
     return forGoal(
       plan.goal,
+      profileComplete: plan.profileComplete,
       locale:
           plan.goalLabel == 'Gain weight' ||
               plan.goalLabel == 'Gain muscle' ||
