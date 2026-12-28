@@ -215,32 +215,43 @@ class AppBindings {
   /// Height and weight can live in the dedicated body profile, the latest
   /// body metric, or the canonical user profile. All three count as filled.
   Future<bool> hasCompleteBodyProfile() async {
+    double? pos(double? v) => (v != null && v > 0) ? v : null;
     double? height;
     double? weight;
     try {
       final profile = await bodyProfileRepository.get();
-      height = profile?.heightCm;
-      weight = profile?.weightKg;
+      height = pos(profile?.heightCm);
+      weight = pos(profile?.weightKg);
     } catch (_) {
       // Offline or service error: fall through to other local sources.
     }
     try {
       final metrics = await bodyMetricsRepository.list();
-      if (metrics.isNotEmpty) weight ??= metrics.first.weightKg;
+      if (metrics.isNotEmpty) {
+        final sorted = [...metrics];
+        sorted.sort((a, b) {
+          final at = a.measuredAt;
+          final bt = b.measuredAt;
+          if (at == null && bt == null) return 0;
+          if (at == null) return 1;
+          if (bt == null) return -1;
+          return bt.compareTo(at);
+        });
+        weight ??= pos(sorted.first.weightKg);
+      }
     } catch (_) {
       // Ignore and try the cached canonical profile next.
     }
-    if ((height ?? 0) > 0 && (weight ?? 0) > 0) return true;
+    if (height != null && weight != null) return true;
     try {
       final cached = await personalizationRepository.getProfileCached();
-      final h = cached.data.heightCm ?? height;
-      final w = cached.data.weightKg ?? weight;
-      return (h ?? 0) > 0 && (w ?? 0) > 0;
+      height ??= pos(cached.data.heightCm);
+      weight ??= pos(cached.data.weightKg);
+      return height != null && weight != null;
     } catch (_) {
       return false;
     }
   }
-
   SettingsContentRepository get settingsContentRepository =>
       SettingsContentRepository(
         apiClient: apiClient,

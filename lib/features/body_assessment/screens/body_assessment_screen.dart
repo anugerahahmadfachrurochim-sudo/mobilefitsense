@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
 import '../../../features/body_metrics/models/body_metric_models.dart';
+import '../../../features/personalization/models/profile_models.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../router/app_router.dart';
 import '../../../router/route_names.dart';
@@ -51,24 +52,40 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
     final intelligenceRepo =
         bindings?.healthIntelligenceRepository ??
         AppBindings.production().healthIntelligenceRepository;
+    final personalizationRepo =
+        bindings?.personalizationRepository ??
+        AppBindings.production().personalizationRepository;
 
-    final profile = await profileRepo.get() ?? const BodyProfile();
+    BodyProfile? bodyProfile;
+    try {
+      bodyProfile = await profileRepo.get();
+    } catch (_) {}
     BodyMetric? latestMetric;
     try {
       final metrics = await metricsRepo.list();
-      if (metrics.isNotEmpty) latestMetric = metrics.first;
+      latestMetric = AdaptiveGoalService.pickLatestMetric(metrics);
     } catch (_) {
       // Latest metric is optional; recommendation can still run.
     }
+    ProfileDraft? canonical;
+    try {
+      final cached = await personalizationRepo.getProfileCached();
+      canonical = cached.data;
+    } catch (_) {}
+
+    final effective = AdaptiveGoalService.resolveEffective(
+      bodyProfile: bodyProfile,
+      latestMetric: latestMetric,
+      canonicalProfile: canonical,
+    );
 
     return AdaptiveGoalService.recommendWithIntelligence(
-      profile: profile,
-      latestMetric: latestMetric,
+      profile: effective.profile,
+      latestMetric: effective.latestMetric,
       intelligenceRepository: intelligenceRepo,
       l10n: l10n,
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -94,8 +111,8 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
             const SizedBox(height: 8),
             Text(
               recommendation.isMlDriven
-                  ? 'Rekomendasi dipersonalisasi dari data tubuh & analisis cerdas.'
-                  : 'Rekomendasi dasar dari data tubuh yang tersedia.',
+                  ? l10n.adaptiveGoalPersonalized
+                  : l10n.adaptiveGoalBasic,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 20),
@@ -134,7 +151,7 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Data tubuh yang dipakai',
+                        l10n.bodyDataUsedAi,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),

@@ -5,6 +5,7 @@ import '../../localization/app_localizations.dart';
 import '../../router/app_router.dart';
 import '../../router/route_names.dart';
 import '../../features/body_metrics/models/body_metric_models.dart';
+import '../../features/personalization/models/profile_models.dart';
 import '../../features/body_assessment/models/adaptive_goal_models.dart';
 import '../../features/body_assessment/services/adaptive_goal_service.dart';
 
@@ -52,40 +53,59 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
   }
 
   Future<_GoalData> _load() async {
-    final profile = await (widget.loader?.call() ?? AppBindings.production().bodyProfileRepository.get());
+    final bindings = widget.loader == null ? AppBindings.production() : null;
+    final bodyProfile = await (widget.loader?.call() ?? bindings!.bodyProfileRepository.get());
+
     BodyMetric? latestMetric;
     try {
       if (widget.metricLoader != null) {
         latestMetric = await widget.metricLoader!.call();
       } else if (widget.loader == null) {
-        latestMetric = await _loadLatestMetric(AppBindings.production());
+        final items = await bindings!.bodyMetricsRepository.list();
+        latestMetric = AdaptiveGoalService.pickLatestMetric(items);
       }
     } catch (_) {
       latestMetric = null;
     }
-    if (profile == null) {
-      return const _GoalData(profile: null, latestMetric: null, recommendation: null);
+
+    ProfileDraft? canonical;
+    if (widget.loader == null) {
+      try {
+        final cached = await bindings!.personalizationRepository.getProfileCached();
+        canonical = cached.data;
+      } catch (_) {
+        canonical = null;
+      }
     }
+
+    final effective = AdaptiveGoalService.resolveEffective(
+      bodyProfile: bodyProfile,
+      latestMetric: latestMetric,
+      canonicalProfile: canonical,
+    );
 
     final l10n = _l10n();
+    final AdaptiveGoalRecommendation recommendation;
     if (widget.recommendationLoader != null) {
-      final recommendation = await widget.recommendationLoader!.call(profile, latestMetric);
-      return _GoalData(profile: profile, latestMetric: latestMetric, recommendation: recommendation);
+      recommendation = await widget.recommendationLoader!.call(
+        effective.profile,
+        effective.latestMetric,
+      );
+    } else {
+      recommendation = await AdaptiveGoalService.recommendWithIntelligence(
+        profile: effective.profile,
+        latestMetric: effective.latestMetric,
+        intelligenceRepository:
+            widget.loader == null ? bindings!.healthIntelligenceRepository : null,
+        l10n: l10n,
+      );
     }
-    final recommendation = await AdaptiveGoalService.recommendWithIntelligence(
-      profile: profile,
-      latestMetric: latestMetric,
-      intelligenceRepository: widget.loader == null ? AppBindings.production().healthIntelligenceRepository : null,
-      l10n: l10n,
+    return _GoalData(
+      profile: effective.profile,
+      latestMetric: effective.latestMetric,
+      recommendation: recommendation,
+      missingEssential: effective.missingEssential,
     );
-    return _GoalData(profile: profile, latestMetric: latestMetric, recommendation: recommendation);
-  }
-
-  Future<BodyMetric?> _loadLatestMetric(AppBindings bindings) async {
-    final items = await bindings.bodyMetricsRepository.list();
-    if (items.isEmpty) return null;
-    // items are ordered by measuredAt desc from backend in general; pick first.
-    return items.first;
   }
 
   AppLocalizations _l10n() {
@@ -113,12 +133,12 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
           );
         }
         final data = snapshot.data;
-        final profile = data?.profile;
         final recommendation = data?.recommendation;
-        if (profile == null || recommendation == null || !recommendation.hasGoal) {
-          return _buildAssessmentPrompt(context, l10n, recommendation);
+        final missingEssential = data?.missingEssential ?? const <String>[];
+        if (recommendation == null || !recommendation.hasGoal || missingEssential.isNotEmpty) {
+          return _buildAssessmentPrompt(context, l10n, recommendation, missingEssential);
         }
-        return _buildRecommendationCard(context, l10n, recommendation);
+        return _buildRecommendationCard(context, l10n, recommendation, missingEssential);
       },
     );
   }
@@ -127,8 +147,10 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
     BuildContext context,
     AppLocalizations l10n,
     AdaptiveGoalRecommendation? recommendation,
+    List<String> missingEssential,
   ) {
     final measurements = recommendation?.measurements ?? const <String, String>{};
+    final needsEssentials = missingEssential.isNotEmpty;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -148,13 +170,24 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
               _MeasurementsWrap(measurements: measurements),
               const SizedBox(height: 8),
             ],
-            Text(l10n.adaptiveGoalMissingData),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () => AppRouter.open(context, RouteNames.bodyAssessment),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l10n.adaptiveGoalCompleteProfile),
-            ),
+            if (needsEssentials) ...[
+              Text(l10n.adaptiveGoalMissingData),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: () => AppRouter.open(context, RouteNames.bodyAssessment),
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(l10n.adaptiveGoalCompleteProfile),
+              ),
+            ] else ...[
+              // Have essentials but no recommendation yet — show gentle nudge, not a block.
+              Text(l10n.adaptiveGoalSubtitle),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => AppRouter.open(context, RouteNames.bodyAssessment),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(l10n.adaptiveGoalOpenPlan),
+              ),
+            ],
           ],
         ),
       ),
@@ -165,6 +198,7 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
     BuildContext context,
     AppLocalizations l10n,
     AdaptiveGoalRecommendation recommendation,
+    List<String> missingEssential,
   ) {
     final scheme = Theme.of(context).colorScheme;
     final goal = recommendation.goal!;
@@ -258,10 +292,10 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
                   child: Text('• $reason', style: const TextStyle(fontSize: 12)),
                 ),
             ],
-            if (recommendation.missingFields.isNotEmpty) ...[
+            if (missingEssential.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                l10n.adaptiveGoalMissingFields(recommendation.missingFields.length),
+                l10n.adaptiveGoalMissingFields(missingEssential.length),
                 style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
               ),
             ],
@@ -270,12 +304,14 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
               onPressed: () => AppRouter.open(context, _goalRoute(goal)),
               child: Text(l10n.adaptiveGoalOpenPlan),
             ),
-            const SizedBox(height: 4),
-            OutlinedButton.icon(
-              onPressed: () => AppRouter.open(context, RouteNames.bodyAssessment),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l10n.adaptiveGoalCompleteProfile),
-            ),
+            if (missingEssential.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              OutlinedButton.icon(
+                onPressed: () => AppRouter.open(context, RouteNames.bodyAssessment),
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(l10n.adaptiveGoalCompleteProfile),
+              ),
+            ],
           ],
         ),
       ),
@@ -290,10 +326,11 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
 }
 
 class _GoalData {
-  const _GoalData({required this.profile, required this.latestMetric, required this.recommendation});
+  const _GoalData({required this.profile, required this.latestMetric, required this.recommendation, required this.missingEssential});
   final BodyProfile? profile;
   final BodyMetric? latestMetric;
   final AdaptiveGoalRecommendation? recommendation;
+  final List<String> missingEssential;
 }
 
 class _MeasurementsWrap extends StatelessWidget {

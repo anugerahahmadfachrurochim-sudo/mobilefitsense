@@ -9,6 +9,7 @@ import '../models/goal_plan_models.dart';
 import '../../body_assessment/models/adaptive_goal_models.dart';
 import '../../body_assessment/services/adaptive_goal_service.dart';
 import '../../body_metrics/models/body_metric_models.dart';
+import '../../personalization/models/profile_models.dart';
 
 import '../../../common/widgets/workout_training_card.dart';
 import '../../../common/widgets/gym_training_card.dart';
@@ -113,11 +114,24 @@ class _PlanContent extends StatefulWidget {
 class _PlanContentState extends State<_PlanContent> {
   late GoalPlanModel _plan;
   String? _savingStep;
+  bool? _localProfileComplete; // null = unknown (no scope / not checked yet)
 
   @override
   void initState() {
     super.initState();
     _plan = widget.plan;
+    _checkLocalProfile();
+  }
+
+  Future<void> _checkLocalProfile() async {
+    try {
+      final scope = AppBindingsScope.maybeOf(context);
+      if (scope == null) return; // keep null -> fall back to plan flag
+      final complete = await scope.hasCompleteBodyProfile();
+      if (mounted) setState(() => _localProfileComplete = complete);
+    } catch (_) {
+      // unknown -> fall back to plan flag
+    }
   }
 
   Future<void> _toggle(GoalStepModel step, bool? value) async {
@@ -152,7 +166,7 @@ class _PlanContentState extends State<_PlanContent> {
         const SizedBox(height: 16),
         _BodyIntelligencePanel(goal: plan.goal),
         const SizedBox(height: 16),
-        if (!plan.profileComplete)
+        if (!plan.profileComplete && (_localProfileComplete != true))
            Card(
              color: Theme.of(context).colorScheme.errorContainer,
              child: ListTile(
@@ -468,18 +482,31 @@ class _BodyIntelligencePanelState extends State<_BodyIntelligencePanel> {
       final scope = AppBindingsScope.maybeOf(context);
       if (scope == null) return;
       final l10n = AppLocalizations.of(context);
-      final profile = await scope.bodyProfileRepository.get() ?? const BodyProfile();
+
+      BodyProfile? bodyProfile;
+      try {
+        bodyProfile = await scope.bodyProfileRepository.get();
+      } catch (_) {}
       BodyMetric? metric;
       try {
         final items = await scope.bodyMetricsRepository.list();
-        metric = items.isEmpty ? null : items.first;
-      } catch (_) {
-        metric = null;
-      }
+        metric = AdaptiveGoalService.pickLatestMetric(items);
+      } catch (_) {}
+      ProfileDraft? canonical;
+      try {
+        final cached = await scope.personalizationRepository.getProfileCached();
+        canonical = cached.data;
+      } catch (_) {}
+
       if (!mounted) return;
-      final rec = await AdaptiveGoalService.recommendWithIntelligence(
-        profile: profile,
+      final effective = AdaptiveGoalService.resolveEffective(
+        bodyProfile: bodyProfile,
         latestMetric: metric,
+        canonicalProfile: canonical,
+      );
+      final rec = await AdaptiveGoalService.recommendWithIntelligence(
+        profile: effective.profile,
+        latestMetric: effective.latestMetric,
         intelligenceRepository: scope.healthIntelligenceRepository,
         l10n: l10n,
       );

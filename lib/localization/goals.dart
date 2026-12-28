@@ -72,6 +72,8 @@ const Map<String, String> goalPlanId = {
   'adaptive_goal.title': 'Analisis tubuh cerdas',
   'adaptive_goal.subtitle': 'Gabungkan profil tubuh, aktivitas, dan data wearable untuk menentukan fokus Anda.',
   'adaptive_goal.missing_data': 'Data tubuh belum cukup',
+  'adaptive_goal.personalized': 'Rekomendasi dipersonalisasi dari data tubuh & analisis cerdas.',
+  'adaptive_goal.basic': 'Rekomendasi dasar dari data tubuh yang tersedia.',
   'adaptive_goal.confidence': 'Keyakinan rekomendasi',
   'adaptive_goal.complete_profile': 'Lengkapi data tubuh',
   'adaptive_goal.missing_fields': 'Masih ada {count} data yang perlu dilengkapi.',
@@ -222,6 +224,8 @@ const Map<String, String> goalPlanEn = {
   'adaptive_goal.subtitle':
       'Combine body profile, activity, and wearable data to choose your focus.',
   'adaptive_goal.missing_data': 'More body data is needed',
+  'adaptive_goal.personalized': 'Personalized recommendation from your body data and smart analysis.',
+  'adaptive_goal.basic': 'Basic recommendation from the body data available.',
   'adaptive_goal.confidence': 'Recommendation confidence',
   'adaptive_goal.complete_profile': 'Complete body data',
   'adaptive_goal.missing_fields': '{count} data points still need to be completed.',
@@ -429,6 +433,12 @@ extension GoalPlanText on AppLocalizations {
 
   String get adaptiveGoalMissingData =>
       _text('adaptive_goal.missing_data', goalPlanId, goalPlanEn);
+
+  String get adaptiveGoalPersonalized =>
+      _text('adaptive_goal.personalized', goalPlanId, goalPlanEn);
+
+  String get adaptiveGoalBasic =>
+      _text('adaptive_goal.basic', goalPlanId, goalPlanEn);
 
   String get adaptiveGoalConfidence =>
       _text('adaptive_goal.confidence', goalPlanId, goalPlanEn);

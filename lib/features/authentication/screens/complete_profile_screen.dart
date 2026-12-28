@@ -7,6 +7,8 @@ import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
+import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
 
 class CompleteProfileScreen extends StatefulWidget {
@@ -42,7 +44,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
   final _birthPlace = TextEditingController();
   final _height = TextEditingController();
   final _weight = TextEditingController();
-  final _bio = TextEditingController();
   String _gender = 'other';
   String _activityLevel = 'moderate';
   String _goal = 'maintain';
@@ -84,7 +85,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       _birthPlace,
       _height,
       _weight,
-      _bio,
     ]) {
       controller.dispose();
     }
@@ -129,6 +129,8 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
       _errorMessage = null;
     });
     try {
+      final heightCm = double.tryParse(_height.text.trim());
+      final weightKg = double.tryParse(_weight.text.trim());
       await widget.profileService.saveProfile(
         user: widget.user,
         email: _accountEmail,
@@ -139,13 +141,20 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
         birthPlace: _birthPlace.text,
         birthDate: _birthDate!,
         gender: _gender,
-        heightCM: double.parse(_height.text),
-        weightKG: double.parse(_weight.text),
+        heightCM: heightCm,
+        weightKG: weightKg,
         activityLevel: _activityLevel,
         goal: _goal,
         locale: Localizations.localeOf(context).languageCode,
-        bio: _bio.text,
+        bio: '',
         avatarUrl: _avatarUrl,
+      );
+      await _syncBodyProfile(
+        heightCm: heightCm,
+        weightKg: weightKg,
+        gender: _gender,
+        birthDate: _birthDate!,
+        activityLevel: _activityLevel,
       );
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
@@ -161,6 +170,67 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
     }
   }
 
+  Future<void> _syncBodyProfile({
+    required double? heightCm,
+    required double? weightKg,
+    required String gender,
+    required DateTime birthDate,
+    required String? activityLevel,
+  }) async {
+    final bindings = AppBindingsScope.maybeOf(context);
+    if (bindings == null) return;
+    try {
+      BodyProfile? existing;
+      try { existing = await bindings.bodyProfileRepository.get(); } catch (_) {}
+
+      final resolvedHeight = (heightCm != null && heightCm > 0)
+          ? heightCm
+          : (existing?.heightCm != null && existing!.heightCm! > 0 ? existing.heightCm : null);
+      final resolvedWeight = (weightKg != null && weightKg > 0)
+          ? weightKg
+          : (existing?.weightKg != null && existing!.weightKg! > 0 ? existing.weightKg : null);
+      if (resolvedHeight == null || resolvedWeight == null) return;
+
+      final fitnessLevel = _mapActivityToFitnessLevel(activityLevel) ?? existing?.fitnessLevel ?? 'beginner';
+      final waistCm = (existing?.waistCm != null && existing!.waistCm! > 0) ? existing.waistCm! : 75.0;
+      final handDominance = (existing?.handDominance?.trim().isNotEmpty ?? false) ? existing!.handDominance! : 'right';
+      final exerciseTarget = (existing?.exerciseTarget?.trim().isNotEmpty ?? false) ? existing!.exerciseTarget! : 'general_fitness';
+
+      await bindings.bodyProfileRepository.save(BodyProfileInput(
+        gender: gender,
+        birthDate: birthDate,
+        heightCm: resolvedHeight,
+        weightKg: resolvedWeight,
+        waistCm: waistCm,
+        fitnessLevel: fitnessLevel,
+        handDominance: handDominance,
+        exerciseTarget: exerciseTarget,
+      ));
+
+      if (weightKg != null && weightKg > 0) {
+        try { await bindings.bodyMetricsRepository.add(BodyMetricInput(weightKg: weightKg)); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  String? _mapActivityToFitnessLevel(String? activityLevel) {
+    final v = activityLevel?.trim().toLowerCase();
+    if (v == null || v.isEmpty) return null;
+    switch (v) {
+      case 'sedentary':
+      case 'low':
+      case 'light':
+        return 'beginner';
+      case 'moderate':
+      case 'active':
+        return 'intermediate';
+      case 'very_active':
+      case 'extreme':
+        return 'advanced';
+      default:
+        return v;
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final fullName = _fullName;
@@ -277,7 +347,6 @@ class _CompleteProfileScreenState extends State<CompleteProfileScreen> {
                   },
                   onChanged: (value) => setState(() => _goal = value),
                 ),
-                _field(_bio, l10n.bioOptional, maxLines: 3),
               ]),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),

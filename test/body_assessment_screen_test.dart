@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile/features/body_assessment/models/adaptive_goal_models.dart';
 import 'package:mobile/features/body_assessment/screens/body_assessment_screen.dart';
-import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 
 void main() {
@@ -17,11 +17,13 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('id'),
         home: BodyAssessmentScreen(
-          loader: () async => const BodyProfile(
-            heightCm: 170,
-            weightKg: 90,
-            bmi: 31.14,
-            waistCm: 100,
+          loader: () async => const AdaptiveGoalRecommendation(
+            goal: 'lose_weight',
+            confidence: 0.82,
+            reasons: ['BMI tinggi'],
+            sources: ['body_profile'],
+            missingFields: [],
+            measurements: {'Tinggi': '170 cm', 'Berat': '90 kg'},
           ),
         ),
       ),

@@ -15,6 +15,7 @@ import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
+import 'package:mobile/features/body_metrics/models/body_metric_models.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({
@@ -42,7 +43,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _birthPlace;
   late final TextEditingController _height;
   late final TextEditingController _weight;
-  late final TextEditingController _bio;
   DateTime? _birthDate;
   String? _gender;
   String? _activityLevel;
@@ -106,7 +106,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _birthPlace.text = profile.birthPlace;
     _height.text = profile.heightCm?.toString() ?? '';
     _weight.text = profile.weightKg?.toString() ?? '';
-    _bio.text = profile.bio;
     setState(() {
       _birthDate = profile.birthDate;
       _gender = _emptyToNull(profile.gender);
@@ -152,7 +151,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _birthPlace = TextEditingController();
     _height = TextEditingController();
     _weight = TextEditingController();
-    _bio = TextEditingController();
   }
 
   @override
@@ -166,7 +164,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _birthPlace,
       _height,
       _weight,
-      _bio,
     ]) {
       controller.dispose();
     }
@@ -286,13 +283,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               value: _goalLabel(l10n),
               onTap: () => _chooseGoal(l10n),
             ),
-            const SizedBox(height: AppSizes.medium),
-            AppTextField(
-              controller: _bio,
-              label: l10n.bioOptional,
-              icon: Icons.notes_outlined,
-              maxLines: 3,
-            ),
             const SizedBox(height: AppSizes.extraLarge),
             AppButton(
               label: l10n.saveChanges,
@@ -409,6 +399,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
     setState(() => _saving = true);
     try {
+      final heightCm = double.tryParse(_height.text.trim());
+      final weightKg = double.tryParse(_weight.text.trim());
       final result = await (_resolvedService ?? ProfileService()).saveProfile(
         user: user,
         email: _email.text.trim(),
@@ -419,13 +411,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         birthPlace: _birthPlace.text.trim(),
         birthDate: _birthDate!,
         gender: _gender!,
-        heightCM: double.tryParse(_height.text) ?? 0,
-        weightKG: double.tryParse(_weight.text) ?? 0,
+        heightCM: heightCm,
+        weightKG: weightKg,
         activityLevel: _activityLevel ?? 'moderate',
         goal: _goal ?? 'maintain',
         locale: Localizations.localeOf(context).languageCode,
-        bio: _bio.text.trim(),
+        bio: '',
         avatarUrl: _avatarUrl,
+      );
+      await _syncBodyProfile(
+        heightCm: heightCm,
+        weightKg: weightKg,
+        gender: _gender!,
+        birthDate: _birthDate!,
+        activityLevel: _activityLevel,
       );
       if (mounted) {
         final l10n = AppLocalizations.of(context);
@@ -443,8 +442,88 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (mounted) setState(() => _saving = false);
     }
   }
-}
 
+  Future<void> _syncBodyProfile({
+    required double? heightCm,
+    required double? weightKg,
+    required String gender,
+    required DateTime birthDate,
+    required String? activityLevel,
+  }) async {
+    final bindings = AppBindingsScope.maybeOf(context);
+    if (bindings == null) return;
+    try {
+      BodyProfile? existing;
+      try {
+        existing = await bindings.bodyProfileRepository.get();
+      } catch (_) {}
+
+      final resolvedHeight = (heightCm != null && heightCm > 0)
+          ? heightCm
+          : (existing?.heightCm != null && existing!.heightCm! > 0 ? existing.heightCm : null);
+      final resolvedWeight = (weightKg != null && weightKg > 0)
+          ? weightKg
+          : (existing?.weightKg != null && existing!.weightKg! > 0 ? existing.weightKg : null);
+      if (resolvedHeight == null || resolvedWeight == null) return;
+
+      final fitnessLevel = _mapActivityToFitnessLevel(activityLevel) ??
+          existing?.fitnessLevel ??
+          'beginner';
+      final waistCm = (existing?.waistCm != null && existing!.waistCm! > 0)
+          ? existing.waistCm!
+          : 75.0; // sensible default; user can update in body metrics
+      final handDominance = (existing?.handDominance?.trim().isNotEmpty ?? false)
+          ? existing!.handDominance!
+          : 'right';
+      final exerciseTarget = (existing?.exerciseTarget?.trim().isNotEmpty ?? false)
+          ? existing!.exerciseTarget!
+          : 'general_fitness';
+
+      await bindings.bodyProfileRepository.save(BodyProfileInput(
+        gender: gender,
+        birthDate: birthDate,
+        heightCm: resolvedHeight,
+        weightKg: resolvedWeight,
+        waistCm: waistCm,
+        fitnessLevel: fitnessLevel,
+        handDominance: handDominance,
+        exerciseTarget: exerciseTarget,
+      ));
+
+      // Also record weight as a body metric entry when provided.
+      if (weightKg != null && weightKg > 0) {
+        try {
+          await bindings.bodyMetricsRepository.add(BodyMetricInput(
+            weightKg: weightKg,
+          ));
+        } catch (_) {
+          // Non-fatal: profile sync already succeeded.
+        }
+      }
+    } catch (_) {
+      // Best-effort sync; canonical profile is already saved.
+    }
+  }
+
+  String? _mapActivityToFitnessLevel(String? activityLevel) {
+    final v = activityLevel?.trim().toLowerCase();
+    if (v == null || v.isEmpty) return null;
+    switch (v) {
+      case 'sedentary':
+      case 'low':
+      case 'light':
+        return 'beginner';
+      case 'moderate':
+      case 'active':
+        return 'intermediate';
+      case 'very_active':
+      case 'extreme':
+        return 'advanced';
+      default:
+        return v;
+    }
+  }
+}
 class _DateField extends StatelessWidget {
   const _DateField({
     required this.label,

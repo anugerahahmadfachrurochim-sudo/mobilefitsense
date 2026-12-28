@@ -9,6 +9,7 @@ import '../../../router/route_names.dart';
 import '../../body_assessment/models/adaptive_goal_models.dart';
 import '../../body_assessment/services/adaptive_goal_service.dart';
 import '../../body_metrics/models/body_metric_models.dart';
+import '../../personalization/models/profile_models.dart';
 import '../models/goal_plan_models.dart';
 
 class WorkoutGoalScreen extends StatelessWidget {
@@ -54,17 +55,31 @@ class _TrainingModeScreenState extends State<_TrainingModeScreen> {
     } catch (_) {
       plan = null;
     }
-    final profile = await bindings.bodyProfileRepository.get() ?? const BodyProfile();
+    BodyProfile? bodyProfile;
+    try {
+      bodyProfile = await bindings.bodyProfileRepository.get();
+    } catch (_) {}
     BodyMetric? metric;
     try {
       final items = await bindings.bodyMetricsRepository.list();
-      metric = items.isEmpty ? null : items.first;
+      metric = AdaptiveGoalService.pickLatestMetric(items);
     } catch (_) {
       metric = null;
     }
-    final rec = await AdaptiveGoalService.recommendWithIntelligence(
-      profile: profile,
+    ProfileDraft? canonical;
+    try {
+      final cached = await bindings.personalizationRepository.getProfileCached();
+      canonical = cached.data;
+    } catch (_) {}
+
+    final effective = AdaptiveGoalService.resolveEffective(
+      bodyProfile: bodyProfile,
       latestMetric: metric,
+      canonicalProfile: canonical,
+    );
+    final rec = await AdaptiveGoalService.recommendWithIntelligence(
+      profile: effective.profile,
+      latestMetric: effective.latestMetric,
       intelligenceRepository: bindings.healthIntelligenceRepository,
       l10n: l10n,
     );
