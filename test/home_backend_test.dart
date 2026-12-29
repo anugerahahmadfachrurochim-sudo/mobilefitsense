@@ -56,13 +56,18 @@ void main() {
 
     expect(find.textContaining('75%'), findsOneWidget);
     await tester.scrollUntilVisible(
+      find.text('640'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('640'), findsOneWidget);
+    expect(find.text('72'), findsOneWidget);
+    await tester.scrollUntilVisible(
       find.text('126'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('126'), findsOneWidget);
-    expect(find.text('640'), findsOneWidget);
-    expect(find.text('72'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Keep going'),
       300,

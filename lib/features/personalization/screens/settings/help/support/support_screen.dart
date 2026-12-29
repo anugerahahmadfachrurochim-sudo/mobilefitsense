@@ -49,14 +49,14 @@ class HelpSupportScreen extends StatelessWidget {
     await repository.submit(input);
   }
 
-  static String _emailFor(SettingsContentItem item) {
+  static String _emailFor(SettingsContentItem item, {String fallback = fallbackEmail}) {
     final text = [
       item.title,
       item.subtitle ?? '',
       item.body ?? '',
       for (final point in item.points) '${point.title} ${point.body}',
     ].join(' ');
-    return _emailPattern.firstMatch(text)?.group(0) ?? fallbackEmail;
+    return _emailPattern.firstMatch(text)?.group(0) ?? fallback;
   }
 
   @override
@@ -71,7 +71,14 @@ class HelpSupportScreen extends StatelessWidget {
         );
         final support =
             content.item('help.support') ?? fallback.item('help.support')!;
-        final email = _emailFor(support);
+        final configuredEmail =
+            AppBindingsScope.maybeOf(context)?.remoteConfigService.supportEmail;
+        final email = _emailFor(
+          support,
+          fallback: (configuredEmail != null && configuredEmail.isNotEmpty)
+              ? configuredEmail
+              : fallbackEmail,
+        );
         final l10n = AppLocalizations.of(context);
         final colors = Theme.of(context).colorScheme;
         return Scaffold(

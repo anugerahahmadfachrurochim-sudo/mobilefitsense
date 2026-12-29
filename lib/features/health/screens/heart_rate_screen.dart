@@ -4,6 +4,7 @@ import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
 
 import 'health_format.dart';
+import 'health_sync_screen.dart';
 
 class HeartRateScreen extends StatelessWidget {
   const HeartRateScreen({super.key, required this.summary});
@@ -128,6 +129,16 @@ class HeartRateScreen extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonalIcon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HealthSyncScreen(),
+              ),
+            ),
+            icon: const Icon(Icons.watch_outlined),
+            label: Text(titleCase(l10n.healthSync)),
           ),
           const SizedBox(height: 16),
           Text(

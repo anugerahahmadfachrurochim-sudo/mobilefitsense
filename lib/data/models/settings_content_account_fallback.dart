@@ -40,8 +40,8 @@ List<SettingsContentItem> accountFallback(bool en) {
       type: 'item',
       title: en ? 'Edit profile' : 'Edit profil',
       subtitle: en
-          ? 'Update your name, username, bio, body data, goals, and activity level.'
-          : 'Perbarui nama, username, bio, data tubuh, tujuan, dan tingkat aktivitas.',
+          ? 'Update your name, username, body data, goals, and activity level.'
+          : 'Perbarui nama, username, data tubuh, tujuan, dan tingkat aktivitas.',
       body: en
           ? 'Complete information gradually. Unknown body data can remain empty; FitSense will not invent values you have not measured.'
           : 'Lengkapi informasi secara bertahap. Data tubuh yang belum diketahui boleh kosong; FitSense tidak akan menebak nilai yang belum kamu ukur.',

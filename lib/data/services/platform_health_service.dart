@@ -71,6 +71,25 @@ class PlatformHealthService {
     return status == HealthConnectSdkStatus.sdkAvailable;
   }
 
+  /// Whether FitSense has been granted read access to at least one wearable
+  /// metric. On iOS HealthKit never discloses read authorization, so access is
+  /// assumed and reads are still attempted (they simply return no samples).
+  Future<bool> hasReadAccess() async {
+    await _ensureConfigured();
+    if (defaultTargetPlatform != TargetPlatform.android) return true;
+    try {
+      for (final type in readTypes) {
+        final granted = await _health.hasPermissions([
+          type,
+        ], permissions: [HealthDataAccess.READ]);
+        if (granted ?? false) return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Opens the permission dialog for reading wearable data and writing
   /// FitSense activities back to the store.
   Future<bool> requestAccess() async {

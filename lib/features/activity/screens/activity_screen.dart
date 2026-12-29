@@ -8,12 +8,13 @@ import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
-import 'package:mobile/data/repositories/activity_repository.dart';
+import 'package:mobile/features/activity/controllers/activity_controller.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
+import 'package:mobile/features/health/screens/health_sync_screen.dart';
 import '../activity_labels.dart';
 import 'activity_detail_screen.dart';
 import 'log_activity_screen.dart';
@@ -34,6 +35,7 @@ class ActivityScreen extends StatefulWidget {
 
 class _ActivityScreenState extends State<ActivityScreen>
     with ReloadOnLocaleChange<ActivityScreen> {
+  ActivityController? _controller;
   ActivityOverview? _overview;
   bool _loading = true;
   bool _error = false;
@@ -45,12 +47,28 @@ class _ActivityScreenState extends State<ActivityScreen>
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  ActivityController? _ensureController() {
+    if (_controller != null) return _controller;
     final loader = widget.loader;
-    final ActivityRepository? repository = loader == null
+    final repository = loader == null
         ? AppBindingsScope.maybeOf(context)?.activityRepository
         : null;
-    if (loader == null && repository == null) {
+    if (loader == null && repository == null) return null;
+    return _controller = ActivityController(
+      loader: loader,
+      repository: repository,
+    );
+  }
+
+  Future<void> _load() async {
+    final controller = _ensureController();
+    if (controller == null) {
       setState(() {
         _loading = false;
         _error = true;
@@ -61,22 +79,18 @@ class _ActivityScreenState extends State<ActivityScreen>
       _loading = _overview == null;
       _error = false;
     });
-    try {
-      final overview = loader != null
-          ? await loader()
-          : (await repository!.getOverviewCached()).data;
-      if (!mounted) return;
-      setState(() {
-        _overview = overview;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
+    await controller.loadCached();
+    if (!mounted) return;
+    final state = controller.state;
+    setState(() {
+      if (state.isSuccess) {
+        _overview = state.data;
+        _error = false;
+      } else if (state.hasError) {
         _error = true;
-        _loading = false;
-      });
-    }
+      }
+      _loading = false;
+    });
   }
 
   Future<void> _openLogActivity() async {
@@ -114,11 +128,36 @@ class _ActivityScreenState extends State<ActivityScreen>
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.activity,
-                  style: Theme.of(context).textTheme.headlineMedium,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.activity,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.healthSyncSubtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              IconButton.filledTonal(
+                tooltip: titleCase(l10n.healthSync),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HealthSyncScreen(),
+                  ),
+                ),
+                icon: const Icon(Icons.watch_outlined),
+              ),
+              const SizedBox(width: 8),
               IconButton.filledTonal(
                 tooltip: l10n.addActivity,
                 onPressed: _openLogActivity,
@@ -261,9 +300,14 @@ class _ActivityScreenState extends State<ActivityScreen>
   Future<void> _delete(BuildContext context, ActivityRecord record) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final repository = AppBindingsScope.maybeOf(context)?.activityRepository;
+    final controller = _ensureController();
     try {
-      if (repository != null) await repository.deleteActivity(record.id);
+      if (controller != null) {
+        await controller.deleteActivity(record.id);
+        if (mounted && controller.state.isSuccess) {
+          setState(() => _overview = controller.state.data);
+        }
+      }
       messenger.showSnackBar(SnackBar(content: Text(l10n.activityDeleted)));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailed)));

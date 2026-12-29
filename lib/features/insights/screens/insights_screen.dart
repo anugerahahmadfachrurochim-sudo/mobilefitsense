@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/styles/app_styles.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/insight_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
-import 'package:mobile/data/repositories/insights_repository.dart';
+import 'package:mobile/features/insights/controllers/insights_controller.dart';
 import 'package:mobile/features/insights/models/insight_models.dart';
 import 'package:mobile/features/insights/insight_detail.dart';
 import 'package:mobile/localization/app_localizations.dart';
@@ -25,6 +26,7 @@ class InsightsScreen extends StatefulWidget {
 
 class _InsightsScreenState extends State<InsightsScreen>
     with ReloadOnLocaleChange<InsightsScreen> {
+  InsightsController? _controller;
   InsightFeedModel? _feed;
   bool _loading = true;
   bool _error = false;
@@ -36,12 +38,28 @@ class _InsightsScreenState extends State<InsightsScreen>
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  InsightsController? _ensureController() {
+    if (_controller != null) return _controller;
     final loader = widget.loader;
-    final InsightsRepository? repository = loader == null
+    final repository = loader == null
         ? AppBindingsScope.maybeOf(context)?.insightsRepository
         : null;
-    if (loader == null && repository == null) {
+    if (loader == null && repository == null) return null;
+    return _controller = InsightsController(
+      loader: loader,
+      repository: repository,
+    );
+  }
+
+  Future<void> _load() async {
+    final controller = _ensureController();
+    if (controller == null) {
       setState(() {
         _loading = false;
         _error = true;
@@ -52,22 +70,18 @@ class _InsightsScreenState extends State<InsightsScreen>
       _loading = _feed == null;
       _error = false;
     });
-    try {
-      final feed = loader != null
-          ? await loader()
-          : (await repository!.getFeedCached()).data;
-      if (!mounted) return;
-      setState(() {
-        _feed = feed;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
+    await controller.loadCached();
+    if (!mounted) return;
+    final state = controller.state;
+    setState(() {
+      if (state.isSuccess) {
+        _feed = state.data;
+        _error = false;
+      } else if (state.hasError) {
         _error = true;
-        _loading = false;
-      });
-    }
+      }
+      _loading = false;
+    });
   }
 
   @override
@@ -77,7 +91,7 @@ class _InsightsScreenState extends State<InsightsScreen>
     return Scaffold(
       appBar: AppBar(title: Text(titleCase(l10n.personalInsights))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(24, 10, 24, 32),
+        padding: AppStyles.pagePadding,
         children: [
           Text(
             l10n.insightDisclaimer,

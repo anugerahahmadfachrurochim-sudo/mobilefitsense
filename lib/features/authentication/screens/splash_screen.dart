@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/constants/app_colors.dart';
 
 import 'onboarding_screen.dart';
 
@@ -37,7 +39,7 @@ class _SplashScreenState extends State<SplashScreen> {
             Text(
               l10n.appName,
               style: const TextStyle(
-                color: Color(0xFFB8F44A),
+                color: AppColors.lime,
                 fontSize: 34,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -1,
@@ -60,6 +62,10 @@ class _PulseLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset('assets/logo/logo-foreground.png', width: 112, height: 112);
+    return const AppAssetImage(
+      'assets/logo/logo-foreground.png',
+      size: 112,
+      fallbackIcon: Icons.fitness_center,
+    );
   }
 }

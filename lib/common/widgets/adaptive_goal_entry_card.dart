@@ -5,9 +5,8 @@ import '../../localization/app_localizations.dart';
 import '../../router/app_router.dart';
 import '../../router/route_names.dart';
 import '../../features/body_metrics/models/body_metric_models.dart';
-import '../../features/personalization/models/profile_models.dart';
 import '../../features/body_assessment/models/adaptive_goal_models.dart';
-import '../../features/body_assessment/services/adaptive_goal_service.dart';
+import '../../features/body_assessment/controllers/body_assessment_controller.dart';
 
 /// Card showing an automatic ML/DL goal recommendation based on ALL user body data.
 ///
@@ -53,64 +52,35 @@ class _AdaptiveGoalEntryCardState extends State<AdaptiveGoalEntryCard> {
   }
 
   Future<_GoalData> _load() async {
-    final bindings = widget.loader == null ? AppBindings.production() : null;
-    final bodyProfile = await (widget.loader?.call() ?? bindings!.bodyProfileRepository.get());
-
-    BodyMetric? latestMetric;
+    final useProduction = widget.loader == null;
+    final bindings = useProduction ? AppBindings.production() : null;
+    final profileOverride = useProduction ? null : await widget.loader!.call();
+    final metricOverride = widget.metricLoader != null
+        ? await widget.metricLoader!.call()
+        : null;
+    final controller = BodyAssessmentController(
+      bodyProfileRepository: bindings?.bodyProfileRepository,
+      bodyMetricsRepository: bindings?.bodyMetricsRepository,
+      healthIntelligenceRepository: bindings?.healthIntelligenceRepository,
+      personalizationRepository: bindings?.personalizationRepository,
+      localeProvider: () => WidgetsBinding.instance.platformDispatcher.locale,
+    );
     try {
-      if (widget.metricLoader != null) {
-        latestMetric = await widget.metricLoader!.call();
-      } else if (widget.loader == null) {
-        final items = await bindings!.bodyMetricsRepository.list();
-        latestMetric = AdaptiveGoalService.pickLatestMetric(items);
-      }
-    } catch (_) {
-      latestMetric = null;
-    }
-
-    ProfileDraft? canonical;
-    if (widget.loader == null) {
-      try {
-        final cached = await bindings!.personalizationRepository.getProfileCached();
-        canonical = cached.data;
-      } catch (_) {
-        canonical = null;
-      }
-    }
-
-    final effective = AdaptiveGoalService.resolveEffective(
-      bodyProfile: bodyProfile,
-      latestMetric: latestMetric,
-      canonicalProfile: canonical,
-    );
-
-    final l10n = _l10n();
-    final AdaptiveGoalRecommendation recommendation;
-    if (widget.recommendationLoader != null) {
-      recommendation = await widget.recommendationLoader!.call(
-        effective.profile,
-        effective.latestMetric,
+      final result = await controller.loadAssessment(
+        profileOverride: profileOverride,
+        metricOverride: metricOverride,
+        useCanonicalProfile: useProduction,
+        recommendationOverride: widget.recommendationLoader,
       );
-    } else {
-      recommendation = await AdaptiveGoalService.recommendWithIntelligence(
-        profile: effective.profile,
-        latestMetric: effective.latestMetric,
-        intelligenceRepository:
-            widget.loader == null ? bindings!.healthIntelligenceRepository : null,
-        l10n: l10n,
+      return _GoalData(
+        profile: result.effective.profile,
+        latestMetric: result.effective.latestMetric,
+        recommendation: result.recommendation,
+        missingEssential: result.effective.missingEssential,
       );
+    } finally {
+      controller.dispose();
     }
-    return _GoalData(
-      profile: effective.profile,
-      latestMetric: effective.latestMetric,
-      recommendation: recommendation,
-      missingEssential: effective.missingEssential,
-    );
-  }
-
-  AppLocalizations _l10n() {
-    final locale = WidgetsBinding.instance.platformDispatcher.locale;
-    return AppLocalizations(locale);
   }
 
   @override

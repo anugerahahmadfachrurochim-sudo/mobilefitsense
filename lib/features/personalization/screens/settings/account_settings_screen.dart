@@ -8,7 +8,9 @@ import '../../../../config/app_config.dart';
 import '../../../../data/models/account_identity.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/device_settings_service.dart';
+import '../../../../bindings/app_bindings.dart';
 import '../../../../data/services/preferences_service.dart';
+import '../../../../data/services/saved_accounts_service.dart';
 import '../../../../localization/app_localizations.dart';
 import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
@@ -205,14 +207,9 @@ class AccountSettingsScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSizes.small),
-                AppCard(
-                  padding: EdgeInsets.zero,
-                  child: ListTile(
-                    leading: const Icon(Icons.person_add_alt_1_outlined),
-                    title: Text(AppLocalizations.of(context).addGoogleAccount),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _openAccountSettings(context),
-                  ),
+                _SavedAccountsCard(
+                  activeUid: _account?.uid,
+                  onAddAccount: () => _openAccountSettings(context),
                 ),
                 if (kDebugMode) ...[
                   const SizedBox(height: AppSizes.small),
@@ -305,6 +302,97 @@ class _AccountEmail extends StatelessWidget {
         final value = AccountIdentity.email(snapshot.data);
         return Text(value.isEmpty ? '—' : value);
       },
+    );
+  }
+}
+
+class _SavedAccountsCard extends StatefulWidget {
+  const _SavedAccountsCard({
+    required this.activeUid,
+    required this.onAddAccount,
+  });
+
+  final String? activeUid;
+  final VoidCallback onAddAccount;
+
+  @override
+  State<_SavedAccountsCard> createState() => _SavedAccountsCardState();
+}
+
+class _SavedAccountsCardState extends State<_SavedAccountsCard> {
+  List<SavedAccount> _accounts = const [];
+  bool _loaded = false;
+
+  SavedAccountsService get _service =>
+      AppBindingsScope.maybeOf(context)?.savedAccountsService ??
+      SavedAccountsService();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_loaded) return;
+    _loaded = true;
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final accounts = await _service.load();
+      if (!mounted) return;
+      setState(() => _accounts = accounts);
+    } catch (_) {
+      // Storage may be unavailable in isolated widget tests.
+    }
+  }
+
+  Future<void> _remove(String uid) async {
+    try {
+      final next = await _service.remove(uid);
+      if (!mounted) return;
+      setState(() => _accounts = next);
+    } catch (_) {
+      // Ignore storage errors silently.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (final account in _accounts) ...[
+            ListTile(
+              leading: const Icon(Icons.account_circle_outlined),
+              title: Text(
+                account.displayName.isNotEmpty
+                    ? account.displayName
+                    : (account.email.isNotEmpty ? account.email : account.uid),
+              ),
+              subtitle: account.email.isEmpty ? null : Text(account.email),
+              trailing: account.uid == widget.activeUid
+                  ? Icon(
+                      Icons.check_circle,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 18,
+                    )
+                  : IconButton(
+                      tooltip: l10n.deleteLabel,
+                      icon: const Icon(Icons.close, size: 18),
+                      onPressed: () => _remove(account.uid),
+                    ),
+            ),
+            const Divider(height: 1),
+          ],
+          ListTile(
+            leading: const Icon(Icons.person_add_alt_1_outlined),
+            title: Text(l10n.addGoogleAccount),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: widget.onAddAccount,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../../../data/repositories/motion_prediction_repository.dart';
+
 import '../models/activity_models.dart';
 import '../models/motion_models.dart';
 import '../services/motion_capture_service.dart';
@@ -31,7 +33,9 @@ class LiveActivityController extends ChangeNotifier {
   );
   OnDeviceActivityClassifier _motionClassifier =
       const OnDeviceActivityClassifier();
+  MotionPredictionRepository? _fallbackPredictor;
   VoidCallback? _disposeMotionModel;
+  int _motionWindowCounter = 0;
 
   LiveActivitySession? get session => _session;
 
@@ -47,6 +51,12 @@ class LiveActivityController extends ChangeNotifier {
     _disposeMotionModel?.call();
     _motionClassifier = OnDeviceActivityClassifier(modelRunner: runner);
     _disposeMotionModel = disposeModel;
+  }
+
+  /// Connects the backend `/api/activity/fallback-prediction` endpoint so
+  /// uncertain on-device motion windows can be classified server-side.
+  void configureFallbackPredictor(MotionPredictionRepository? repository) {
+    _fallbackPredictor = repository;
   }
 
   void start(ActivityKind kind) {
@@ -269,8 +279,56 @@ class LiveActivityController extends ChangeNotifier {
   }
 
   void _onMotionWindow(MotionWindow window) {
-    _motionPrediction = _motionClassifier.classify(window);
+    final local = _motionClassifier.classify(window);
+    _motionPrediction = local;
     notifyListeners();
+    final predictor = _fallbackPredictor;
+    if (predictor != null && (local.isUnknown || local.confidence < 0.55)) {
+      unawaited(_predictMotionFallback(predictor, window));
+    }
+  }
+
+  Future<void> _predictMotionFallback(
+    MotionPredictionRepository predictor,
+    MotionWindow window,
+  ) async {
+    try {
+      final windowId =
+          'win_${DateTime.now().millisecondsSinceEpoch}_${_motionWindowCounter++}';
+      final samples = [
+        for (final sample in window.samples)
+          {
+            'accelerometerX': sample.accelerometerX,
+            'accelerometerY': sample.accelerometerY,
+            'accelerometerZ': sample.accelerometerZ,
+            'gyroscopeX': sample.gyroscopeX,
+            'gyroscopeY': sample.gyroscopeY,
+            'gyroscopeZ': sample.gyroscopeZ,
+          },
+      ];
+      final response = await predictor.predictFallback(
+        windowId: windowId,
+        samples: samples,
+      );
+      if (_session == null) return;
+      final activityRaw = response['activity']?.toString();
+      final confidence = (response['confidence'] as num?)?.toDouble();
+      if (activityRaw == null || confidence == null) return;
+      final kind = ActivityKind.values.firstWhere(
+        (candidate) => candidate.apiValue == activityRaw || candidate.name == activityRaw,
+        orElse: () => ActivityKind.other,
+      );
+      _motionPrediction = OnDeviceActivityPrediction(
+        kind: kind,
+        confidence: confidence.clamp(0.0, 1.0).toDouble(),
+        source: response['source']?.toString() ?? 'backend_fallback',
+        isUnknown: false,
+        modelVersion: response['modelVersion']?.toString() ?? 'backend-fallback-v1',
+      );
+      notifyListeners();
+    } catch (_) {
+      // Keep the on-device prediction when the fallback service is offline.
+    }
   }
 
   @override

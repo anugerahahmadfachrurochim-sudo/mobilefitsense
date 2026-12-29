@@ -5,19 +5,18 @@ import '../../../../common/widgets/app_card.dart';
 import '../../../../data/models/settings_content.dart';
 import '../../../../data/services/preferences_service.dart';
 import '../../../../localization/app_localizations.dart';
-import '../../../../bindings/app_bindings.dart';
 import '../../../../localization/language_picker.dart';
 import '../../../../utils/constants/app_sizes.dart';
 import '../../../../utils/theme/theme_picker.dart';
 import '../../../authentication/actions/sign_out_action.dart';
 import '../edit_profile/edit_profile_screen.dart';
-import '../../../wear/services/wear_local_store.dart';
 import 'account_settings_screen.dart';
 import 'help/help_about_screen.dart';
 import 'health_data_settings_screen.dart';
 import 'licenses_screen.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_security_screen.dart';
+import '../../../health/screens/health_sync_screen.dart';
 import 'settings_content_widgets.dart';
 
 /// Concise settings navigation hub.
@@ -82,54 +81,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _open(BuildContext context, Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
-  }
-
-  Future<void> _syncWatch(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final bindings = AppBindingsScope.maybeOf(context) ?? AppBindings.production();
-    final ownerUid = widget.user?.uid ?? '';
-    var synced = 0;
-    try {
-      synced += await WearLocalStore().flushToBackend(
-        activityRepository: bindings.activityRepository,
-        healthApi: bindings.healthApi,
-      );
-      final flushed = await bindings.flushPendingWrites();
-      synced += flushed.completed;
-      try {
-        synced += await bindings.wearSyncRepository.syncPending(ownerUid: ownerUid);
-        if (ownerUid.isNotEmpty) {
-          await bindings.wearSyncRepository.publishSession(
-            ownerUid: ownerUid,
-            language: l10n.locale.languageCode,
-            email: widget.user?.email ?? widget.email,
-            displayName: widget.user?.displayName,
-          );
-          final cachedHome = await bindings.homeRepository.getHomeCached();
-          final home = cachedHome.data;
-          await bindings.wearSyncRepository.publishSummary({
-            'activeMinutes': home.activeMinutes,
-            'activeMinuteTarget': home.activeMinuteTarget,
-            'caloriesBurned': home.caloriesBurned,
-            'averageHeartRate': home.averageHeartRate,
-            'streakDays': home.streakDays,
-            'updatedAt': DateTime.now().toUtc().toIso8601String(),
-          });
-        }
-      } catch (_) {
-        // Companion watch bridge is optional on phones without a paired watch.
-      }
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.settingsWatchSyncDone(synced))),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.settingsWatchSyncFailed)),
-      );
-    }
   }
 
   @override
@@ -250,7 +201,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 icon: Icons.watch_outlined,
                 title: l10n.settingsWatch,
                 subtitle: l10n.settingsWatchSubtitle,
-                onTap: () => _syncWatch(context),
+                onTap: () => _open(context, const HealthSyncScreen()),
               ),
             ]),
             _section(l10n.privacy, [

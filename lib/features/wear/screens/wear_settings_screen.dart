@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,13 +8,14 @@ import '../../../data/services/wear_device_service.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../localization/locale_controller.dart';
 import '../../../utils/theme/app_theme.dart';
-import '../../authentication/screens/onboarding_screen.dart';
 import '../services/wear_local_store.dart';
 import '../wear_mode_scope.dart';
 import '../wear_scaffold.dart';
+import 'wear_link_code_screen.dart';
 
-/// Compact Wear OS settings for language switching, local-queue sync,
-/// account sign-in/out, and watch sensor diagnostics.
+/// Compact Wear OS settings for account linking (6-digit pairing code or
+/// Data Layer auto-sync), language switching, local-queue sync, and watch
+/// sensor diagnostics.
 class WearSettingsScreen extends StatefulWidget {
   const WearSettingsScreen({super.key, this.localStore});
 
@@ -26,13 +29,43 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
   late final WearLocalStore _localStore = widget.localStore ?? WearLocalStore();
   int _pending = 0;
   bool _syncing = false;
+  String? _statusMessage;
+  bool _statusIsError = false;
+  LinkedWearAccount? _linkedAccount;
   WearDeviceInfo _device = const WearDeviceInfo();
   Map<String, dynamic>? _companionSession;
+  List<String> _connectedNodes = const [];
+  StreamSubscription<String>? _wearChangesSub;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _load();
+      _listenCompanionSession();
+    });
+  }
+
+  void _listenCompanionSession() {
+    final bindings = AppBindingsScope.maybeOf(context);
+    if (bindings == null) return;
+    _wearChangesSub?.cancel();
+    _wearChangesSub = bindings.wearSyncRepository.bridge.changes().listen(
+      (path) {
+        if (path == '/fitsense/state/session') {
+          _load();
+        }
+      },
+      onError: (_) {
+        // Optional live Data Layer listener.
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _wearChangesSub?.cancel();
+    super.dispose();
   }
 
   User? _currentUser() {
@@ -43,39 +76,85 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
     }
   }
 
+  void _setStatus(String message, {bool isError = false}) {
+    if (!mounted) return;
+    setState(() {
+      _statusMessage = message;
+      _statusIsError = isError;
+    });
+  }
+
   Future<void> _load() async {
-    final service = WearModeScope.maybeOf(context)?.deviceService ??
+    final service =
+        WearModeScope.maybeOf(context)?.deviceService ??
         const WearDeviceService();
     final bindings = AppBindingsScope.maybeOf(context);
     final pending = await _localStore.pendingCount();
+    final linked = await _localStore.loadLinkedAccount();
     final info = await service.getDeviceInfo();
     Map<String, dynamic>? companionSession;
+    List<String> connectedNodes = const [];
     if (bindings != null) {
       try {
         companionSession = await bindings.wearSyncRepository.readSession();
       } catch (_) {
         // Optional Data Layer session read.
       }
+      try {
+        connectedNodes = await bindings.wearSyncRepository
+            .connectedDeviceNames();
+      } catch (_) {
+        // Optional Wearable NodeClient query.
+      }
     }
     if (!mounted) return;
     setState(() {
       _pending = pending;
+      _linkedAccount = linked;
       _device = info;
       _companionSession = companionSession;
+      _connectedNodes = connectedNodes;
     });
+  }
+
+  Future<void> _openLinkCode() async {
+    final l10n = AppLocalizations.of(context);
+    final linked = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => WearLinkCodeScreen(localStore: _localStore),
+      ),
+    );
+    if (!mounted) return;
+    await _load();
+    if (linked == true) {
+      _setStatus(l10n.wearLinkSuccess);
+    }
   }
 
   Future<void> _syncNow() async {
     final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
     final user = _currentUser();
-    if (bindings == null || user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.wearSyncNeedLogin)),
-      );
+    final linked = _linkedAccount ?? await _localStore.loadLinkedAccount();
+    if (bindings == null) return;
+
+    if (user == null && (linked == null || !linked.isValid)) {
+      // Ask paired phone to push its session over Data Layer, and show compact
+      // inline status instead of a huge snackbar covering the round screen.
+      try {
+        await bindings.wearSyncRepository.requestSession();
+      } catch (_) {
+        // Optional Data Layer request.
+      }
+      await _load();
+      _setStatus(l10n.wearWaitingPhoneSync);
       return;
     }
-    setState(() => _syncing = true);
+
+    setState(() {
+      _syncing = true;
+      _statusMessage = null;
+    });
     var total = 0;
     try {
       total += await _localStore.flushToBackend(
@@ -84,45 +163,47 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
       );
       final flushed = await bindings.flushPendingWrites();
       total += flushed.completed;
-      try {
-        total += await bindings.wearSyncRepository.syncPending(
-          ownerUid: user.uid,
-        );
-        await bindings.wearSyncRepository.publishSession(
-          ownerUid: user.uid,
-          language: l10n.locale.languageCode,
-          email: user.email,
-          displayName: user.displayName,
-        );
-        final cachedHome = await bindings.homeRepository.getHomeCached();
-        final home = cachedHome.data;
-        await bindings.wearSyncRepository.publishSummary({
-          'activeMinutes': home.activeMinutes,
-          'activeMinuteTarget': home.activeMinuteTarget,
-          'caloriesBurned': home.caloriesBurned,
-          'averageHeartRate': home.averageHeartRate,
-          'streakDays': home.streakDays,
-          'updatedAt': DateTime.now().toUtc().toIso8601String(),
-        });
-      } catch (_) {
-        // Optional Wear Data Layer companion bridge.
+      if (user != null) {
+        try {
+          total += await bindings.wearSyncRepository.syncPending(
+            ownerUid: user.uid,
+          );
+          await bindings.wearSyncRepository.publishSession(
+            ownerUid: user.uid,
+            language: l10n.locale.languageCode,
+            email: user.email,
+            displayName: user.displayName,
+          );
+          final cachedHome = await bindings.homeRepository.getHomeCached();
+          final home = cachedHome.data;
+          await bindings.wearSyncRepository.publishSummary({
+            'activeMinutes': home.activeMinutes,
+            if (home.activeMinuteTarget > 0)
+              'activeMinuteTarget': home.activeMinuteTarget,
+            'caloriesBurned': home.caloriesBurned,
+            'averageHeartRate': home.averageHeartRate,
+            'streakDays': home.streakDays,
+            'updatedAt': DateTime.now().toUtc().toIso8601String(),
+          });
+        } catch (_) {
+          // Optional Wear Data Layer companion bridge.
+        }
+      } else {
+        // Refresh cached home using the linked phone Firebase account token.
+        try {
+          await bindings.homeRepository.getHomeCached();
+        } catch (_) {
+          // Offline or backend temporarily unreachable.
+        }
       }
       await _load();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            total == 0 && _pending == 0
-                ? l10n.wearSyncDone
-                : l10n.wearSyncResult(total),
-          ),
-        ),
+      _setStatus(
+        total == 0 && _pending == 0
+            ? l10n.wearSyncDone
+            : l10n.wearSyncResult(total),
       );
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.wearWorkoutSaveFailed)),
-      );
+      _setStatus(l10n.wearWorkoutSaveFailed, isError: true);
     } finally {
       if (mounted) setState(() => _syncing = false);
     }
@@ -138,18 +219,49 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
   }
 
   Future<void> _signOut() async {
+    final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
     if (bindings == null) return;
-    await bindings.clearLocalData();
-    await bindings.authService.signOut();
+    final user = _currentUser();
+    if (user != null) {
+      await bindings.clearLocalData();
+      await bindings.authService.signOut();
+    } else if (_linkedAccount != null) {
+      try {
+        await bindings.wearLinkRepository.unlinkSelf();
+      } catch (_) {
+        // Still clear local token even when offline.
+      }
+      await bindings.clearLocalData(uid: _linkedAccount!.uid);
+      await _localStore.clearLinkedAccount();
+    }
     if (!mounted) return;
-    setState(() {});
+    setState(() => _linkedAccount = null);
+    _setStatus(l10n.wearUnlinked);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final user = _currentUser();
+    final linked = _linkedAccount;
+
+    final companionEmail = _companionSession?['email']?.toString() ?? '';
+    final companionName = _companionSession?['displayName']?.toString() ?? '';
+    final companionUid = _companionSession?['ownerUid']?.toString() ?? '';
+    final hasCompanionSession =
+        companionUid.isNotEmpty ||
+        companionEmail.isNotEmpty ||
+        companionName.isNotEmpty;
+    final isAuthenticated = user != null || (linked != null && linked.isValid);
+    final accountLabel = user?.email ??
+        (linked != null && linked.isValid
+            ? linked.label
+            : (companionEmail.isNotEmpty
+                  ? companionEmail
+                  : (companionName.isNotEmpty
+                        ? companionName
+                        : l10n.wearSignedOutHint)));
 
     return WearScaffold(
       title: l10n.wearSettings,
@@ -169,6 +281,20 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
                 icon: Icons.sync,
                 onPressed: _syncing ? null : _syncNow,
               ),
+              if (_statusMessage != null) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _statusMessage!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _statusIsError
+                        ? const Color(0xFFFF453A)
+                        : FitSenseTheme.lime,
+                    fontSize: 10,
+                    height: 1.3,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -195,39 +321,46 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
               ),
               const SizedBox(height: 2),
               Text(
-                user?.email ??
-                    (_companionSession?['email']?.toString().isNotEmpty == true
-                        ? _companionSession!['email'].toString()
-                        : (_companionSession?['displayName']
-                                      ?.toString()
-                                      .isNotEmpty ==
-                                  true
-                              ? _companionSession!['displayName'].toString()
-                              : l10n.wearSignedOutHint)),
+                accountLabel,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white, fontSize: 11),
               ),
-              const SizedBox(height: 6),
-              if (user == null)
-                WearActionButton(
-                  label: l10n.wearSignIn,
-                  icon: Icons.login,
-                  backgroundColor: FitSenseTheme.lime,
-                  foregroundColor: FitSenseTheme.ink,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const OnboardingScreen(),
-                    ),
+              if (linked != null && linked.isValid) ...[
+                const SizedBox(height: 2),
+                Text(
+                  l10n.wearLinkedViaCode,
+                  style: const TextStyle(
+                    color: FitSenseTheme.lime,
+                    fontSize: 9,
                   ),
-                )
-              else
+                ),
+              ] else if (user == null && hasCompanionSession) ...[
+                const SizedBox(height: 2),
+                Text(
+                  l10n.wearSyncedFromPhone,
+                  style: const TextStyle(
+                    color: FitSenseTheme.lime,
+                    fontSize: 9,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 6),
+              if (isAuthenticated)
                 WearActionButton(
-                  label: l10n.wearSignOut,
+                  label: user != null ? l10n.wearSignOut : l10n.wearUnlink,
                   icon: Icons.logout,
                   backgroundColor: FitSenseTheme.darkCard,
                   foregroundColor: const Color(0xFFFF453A),
                   onPressed: _signOut,
+                )
+              else
+                WearActionButton(
+                  label: l10n.wearLinkWithCode,
+                  icon: Icons.pin_outlined,
+                  backgroundColor: FitSenseTheme.lime,
+                  foregroundColor: FitSenseTheme.ink,
+                  onPressed: _openLinkCode,
                 ),
             ],
           ),
@@ -245,6 +378,14 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 4),
+              _InfoRow(
+                l10n.wearConnectedDevice,
+                _connectedNodes.isNotEmpty
+                    ? '${l10n.wearConnected} (${_connectedNodes.first})'
+                    : (linked != null && linked.isValid
+                          ? l10n.wearConnected
+                          : l10n.wearNotConnected),
+              ),
               _InfoRow(
                 l10n.wearWatchMode,
                 _device.isWatch ? l10n.wearYes : l10n.wearNo,

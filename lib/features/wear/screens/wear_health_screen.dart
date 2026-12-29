@@ -74,11 +74,14 @@ class _WearHealthScreenState extends State<WearHealthScreen> {
   Future<void> _sendToFitSense() async {
     final snapshot = _snapshot;
     final bindings = AppBindingsScope.maybeOf(context);
-    final user = _currentUser();
     final l10n = AppLocalizations.of(context);
     if (snapshot == null || _sending) return;
+    final user = _currentUser();
+    final linked = await WearLocalStore().loadLinkedAccount();
+    final isAuthenticated = user != null || (linked != null && linked.isValid);
+    final ownerUid = user?.uid ?? linked?.uid ?? '';
     final now = DateTime.now().toUtc();
-    if (bindings == null || user == null) {
+    if (bindings == null || !isAuthenticated) {
       await WearLocalStore().saveHealthSnapshot(
         measuredAt: now,
         heartRate: snapshot.heartRate,
@@ -129,7 +132,7 @@ class _WearHealthScreenState extends State<WearHealthScreen> {
         calories: snapshot.calories > 0 ? snapshot.calories : null,
         distanceMeters:
             snapshot.distanceMeters > 0 ? snapshot.distanceMeters : null,
-        ownerUid: user.uid,
+        ownerUid: ownerUid,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

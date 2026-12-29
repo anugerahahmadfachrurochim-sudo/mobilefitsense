@@ -5,9 +5,12 @@ import 'package:mobile/common/widgets/app_button.dart';
 import 'package:mobile/common/widgets/app_snackbar.dart';
 import 'package:mobile/common/widgets/app_text_field.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/features/health/controllers/health_controller.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/data/services/health_api.dart';
 import 'package:mobile/common/widgets/health_alert_card.dart';
+import 'package:mobile/utils/validators/app_validators.dart';
+import 'health_sync_screen.dart';
 
 /// Legacy poster signature kept so existing callers and tests keep working.
 typedef MeasurementPoster = Future<List<HealthAlertModel>> Function({
@@ -49,7 +52,7 @@ class _LogHealthMeasurementScreenState
   bool _saved = false;
   bool _queued = false;
   List<HealthAlertModel> _alerts = const [];
-  MeasurementSubmitter? _resolvedSubmitter;
+  HealthController? _healthController;
   bool _resolved = false;
 
   @override
@@ -58,12 +61,18 @@ class _LogHealthMeasurementScreenState
     if (_resolved) return;
     _resolved = true;
     final bindings = AppBindingsScope.maybeOf(context);
-    _resolvedSubmitter =
-        widget.submitter ?? bindings?.healthApi.submitMeasurement;
+    _healthController = HealthController(
+      api: bindings?.healthApi,
+      measurementPoster: widget.poster,
+      measurementSubmitter:
+          widget.submitter ??
+          (widget.poster == null ? bindings?.healthApi.submitMeasurement : null),
+    );
   }
 
   @override
   void dispose() {
+    _healthController?.dispose();
     for (final controller in [
       _restingController,
       _heartRateController,
@@ -88,10 +97,54 @@ class _LogHealthMeasurementScreenState
               child: ListView(
                 padding: AppSizes.pagePadding,
                 children: [
+                  if (_saved) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Icon(
+                              _queued
+                                  ? Icons.cloud_upload_outlined
+                                  : Icons.check_circle_outline,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _queued
+                                    ? l10n.measurementQueued
+                                    : l10n.measurementSaved,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSizes.medium),
+                  ],
                   Text(
                     l10n.noHealthDataMessage,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.watch_outlined),
+                      title: Text(l10n.healthSync),
+                      subtitle: Text(
+                        l10n.healthSyncSubtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const HealthSyncScreen(),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(height: AppSizes.large),
@@ -134,32 +187,6 @@ class _LogHealthMeasurementScreenState
                     validator: (value) =>
                         _validateInt(value, min: 0, max: 1440),
                   ),
-                  if (_saved) ...[
-                    const SizedBox(height: AppSizes.large),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            Icon(
-                              _queued
-                                  ? Icons.cloud_upload_outlined
-                                  : Icons.check_circle_outline,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                _queued
-                                    ? l10n.measurementQueued
-                                    : l10n.measurementSaved,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
                   ..._alerts.map(
                     (alert) => Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -191,15 +218,16 @@ class _LogHealthMeasurementScreenState
     required int max,
   }) {
     final l10n = AppLocalizations.of(context);
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) {
-      return requiredField ? l10n.fillRequired : null;
+    if (requiredField) {
+      final missing = AppValidators.required(value, message: l10n.fillRequired);
+      if (missing != null) return missing;
     }
-    final parsed = int.tryParse(text);
-    if (parsed == null || parsed < min || parsed > max) {
-      return l10n.invalidNumber;
-    }
-    return null;
+    return AppValidators.integer(
+      value,
+      min: min,
+      max: max,
+      message: l10n.invalidNumber,
+    );
   }
 
   String? _validateDouble(
@@ -208,13 +236,12 @@ class _LogHealthMeasurementScreenState
     required double max,
   }) {
     final l10n = AppLocalizations.of(context);
-    final text = value?.trim() ?? '';
-    if (text.isEmpty) return null;
-    final parsed = double.tryParse(text.replaceAll(',', '.'));
-    if (parsed == null || parsed < min || parsed > max) {
-      return l10n.invalidNumber;
-    }
-    return null;
+    return AppValidators.decimal(
+      value,
+      min: min,
+      max: max,
+      message: l10n.invalidNumber,
+    );
   }
 
   int? _optionalInt(TextEditingController controller) {
@@ -229,63 +256,28 @@ class _LogHealthMeasurementScreenState
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final controller = _healthController;
+    if (controller == null) return;
     setState(() => _saving = true);
-    try {
-      final result = await _submitMeasurement(
-        measuredAt: DateTime.now(),
-        heartRate: _optionalInt(_heartRateController),
-        restingHeartRate: _optionalInt(_restingController),
-        weightKg: _optionalDouble(_weightController),
-        sleepMinutes: _optionalInt(_sleepController),
-      );
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _saved = true;
-        _queued = result.queued;
-        _alerts = result.alerts;
-      });
-    } catch (_) {
-      if (!mounted) return;
+    await controller.submitMeasurement(
+      measuredAt: DateTime.now(),
+      heartRate: _optionalInt(_heartRateController),
+      restingHeartRate: _optionalInt(_restingController),
+      weightKg: _optionalDouble(_weightController),
+      sleepMinutes: _optionalInt(_sleepController),
+    );
+    if (!mounted) return;
+    final alertsState = controller.alertsState;
+    if (alertsState.hasError) {
       setState(() => _saving = false);
       AppSnackBar.show(context, AppLocalizations.of(context).saveFailed);
+      return;
     }
-  }
-
-  Future<HealthSubmissionResult> _submitMeasurement({
-    required DateTime measuredAt,
-    int? heartRate,
-    int? restingHeartRate,
-    double? weightKg,
-    int? sleepMinutes,
-  }) async {
-    final poster = widget.poster;
-    if (poster != null) {
-      final alerts = await poster(
-        measuredAt: measuredAt,
-        heartRate: heartRate,
-        restingHeartRate: restingHeartRate,
-        weightKg: weightKg,
-        sleepMinutes: sleepMinutes,
-      );
-      return HealthSubmissionResult(alerts: alerts);
-    }
-    final submitter = _resolvedSubmitter;
-    if (submitter != null) {
-      return submitter(
-        measuredAt: measuredAt,
-        heartRate: heartRate,
-        restingHeartRate: restingHeartRate,
-        weightKg: weightKg,
-        sleepMinutes: sleepMinutes,
-      );
-    }
-    return HealthApi().submitMeasurement(
-      measuredAt: measuredAt,
-      heartRate: heartRate,
-      restingHeartRate: restingHeartRate,
-      weightKg: weightKg,
-      sleepMinutes: sleepMinutes,
-    );
+    setState(() {
+      _saving = false;
+      _saved = true;
+      _queued = controller.lastSubmissionQueued;
+      _alerts = alertsState.data ?? const [];
+    });
   }
 }

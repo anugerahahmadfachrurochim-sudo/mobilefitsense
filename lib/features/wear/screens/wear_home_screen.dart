@@ -31,11 +31,9 @@ class WearHomeScreen extends StatefulWidget {
 }
 
 class _WearHomeScreenState extends State<WearHomeScreen> {
-  static const int _defaultCalorieTarget = 500;
-  static const int _defaultStepTarget = 8000;
-
   late final WearLocalStore _localStore = widget.localStore ?? WearLocalStore();
   HomeModel? _home;
+  LinkedWearAccount? _linkedAccount;
   Map<String, dynamic>? _companionSummary;
   WearLocalSummary _local = const WearLocalSummary();
   StreamSubscription<WearStepReading>? _stepSub;
@@ -116,10 +114,13 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
     setState(() => _loading = true);
     try {
       final local = await _localStore.loadSummary();
+      final linked = await _localStore.loadLinkedAccount();
       HomeModel? home;
       Map<String, dynamic>? companionSummary;
       final user = _currentUser();
-      if (bindings != null && user != null) {
+      final isAuthenticated =
+          user != null || (linked != null && linked.isValid);
+      if (bindings != null && isAuthenticated) {
         try {
           final cached = await bindings.homeRepository.getHomeCached();
           home = cached.data;
@@ -127,7 +128,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
           // Offline or no cached home; keep showing local/companion metrics.
         }
       }
-      if (home == null && bindings != null) {
+      if (bindings != null) {
         try {
           companionSummary = await bindings.wearSyncRepository.readSummary();
         } catch (_) {
@@ -137,6 +138,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
       if (!mounted) return;
       setState(() {
         _local = local;
+        _linkedAccount = linked;
         _home = home;
         _companionSummary = companionSummary;
         _loading = false;
@@ -159,35 +161,61 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
     final l10n = AppLocalizations.of(context);
     final home = _home;
     final companion = _companionSummary;
-    final baseActiveMinutes =
-        home?.activeMinutes ?? (companion?['activeMinutes'] as num?)?.toInt() ?? 0;
-    final activeMinutes =
-        baseActiveMinutes +
-        (_local.pendingCount > 0 ? _local.activeMinutes : 0);
+    final hasPendingTotals = _local.pendingCount > 0;
+    final companionActiveMinutes =
+        (companion?['activeMinutes'] as num?)?.toInt() ?? 0;
+    final baseActiveMinutes = home?.activeMinutes ?? companionActiveMinutes;
+    final activeMinutes = baseActiveMinutes > 0
+        ? baseActiveMinutes + (hasPendingTotals ? _local.activeMinutes : 0)
+        : _local.activeMinutes;
     final activeTarget =
-        (home?.activeMinuteTarget ??
-                (companion?['activeMinuteTarget'] as num?)?.toInt() ??
-                30)
-            .clamp(1, 999);
-    final baseCalories =
-        home?.caloriesBurned ??
-        (companion?['caloriesBurned'] as num?)?.toDouble() ??
-        0.0;
-    final calories =
-        baseCalories +
-        (_local.pendingCount > 0 ? _local.caloriesBurned : 0);
-    final companionBpm = (companion?['averageHeartRate'] as num?)?.toInt();
-    final bpm = home != null && home.averageHeartRate > 0
-        ? home.averageHeartRate
+        home?.activeMinuteTarget ??
+        (companion?['activeMinuteTarget'] as num?)?.toInt() ??
+        0;
+    final calorieTarget =
+        home?.calorieTarget ??
+        (companion?['calorieTarget'] as num?)?.toInt() ??
+        0;
+    final stepTarget = (companion?['stepTarget'] as num?)?.toInt() ?? 0;
+    final companionCalories =
+        (companion?['caloriesBurned'] as num?)?.toDouble() ?? 0.0;
+    final baseCalories = home?.caloriesBurned ?? companionCalories;
+    final localCalories =
+        _local.caloriesBurned > 0
+            ? _local.caloriesBurned
+            : _local.platformCalories;
+    final calories = baseCalories > 0
+        ? baseCalories + (hasPendingTotals ? _local.caloriesBurned : 0)
+        : localCalories;
+    final companionBpm =
+        (companion?['averageHeartRate'] as num?)?.toInt() ??
+        (companion?['heartRate'] as num?)?.toInt();
+    final homeBpm = home?.averageHeartRate ?? 0;
+    final localBpm = _local.platformHeartRate ?? _local.lastHeartRate ?? 0;
+    final bpm = homeBpm > 0
+        ? homeBpm
         : (companionBpm != null && companionBpm > 0
               ? companionBpm
-              : _local.lastHeartRate);
+              : (localBpm > 0 ? localBpm : null));
     final streak =
         home?.streakDays ?? (companion?['streakDays'] as num?)?.toInt() ?? 0;
-    final steps = _liveSteps;
-    final activeProgress = (activeMinutes / activeTarget).clamp(0.0, 1.0);
-    final caloriesProgress = (calories / _defaultCalorieTarget).clamp(0.0, 1.0);
-    final stepsProgress = (steps / _defaultStepTarget).clamp(0.0, 1.0);
+    // Steps come from the watch's own Health Connect snapshot, the phone
+    // summary, or the live step sensor (whichever has the most today).
+    final companionSteps = (companion?['steps'] as num?)?.toInt() ?? 0;
+    final steps = [
+      _liveSteps,
+      _local.steps,
+      companionSteps,
+    ].reduce((a, b) => a > b ? a : b);
+    final activeProgress = activeTarget > 0
+        ? (activeMinutes / activeTarget).clamp(0.0, 1.0)
+        : (activeMinutes > 0 ? 1.0 : 0.0);
+    final caloriesProgress = calorieTarget > 0
+        ? (calories / calorieTarget).clamp(0.0, 1.0)
+        : (calories > 0 ? 1.0 : 0.0);
+    final stepsProgress = stepTarget > 0
+        ? (steps / stepTarget).clamp(0.0, 1.0)
+        : (steps > 0 ? 1.0 : 0.0);
     final user = _currentUser();
 
     return WearScaffold(
@@ -231,7 +259,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '$activeMinutes',
+                    activeMinutes > 0 ? '$activeMinutes' : '--',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
@@ -240,13 +268,14 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                       fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
-                  Text(
-                    '/$activeTarget min',
-                    style: const TextStyle(
-                      color: FitSenseTheme.muted,
-                      fontSize: 9,
+                  if (activeMinutes > 0)
+                    const Text(
+                      'min',
+                      style: TextStyle(
+                        color: FitSenseTheme.muted,
+                        fontSize: 9,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -287,7 +316,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${calories.round()}',
+                      calories > 0 ? '${calories.round()}' : '--',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,
@@ -351,7 +380,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '$steps',
+                      steps > 0 ? '$steps' : '--',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,
@@ -435,7 +464,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(color: FitSenseTheme.orange, fontSize: 10),
           ),
-        ] else if (user == null) ...[
+        ] else if (user == null && (_linkedAccount == null || !_linkedAccount!.isValid)) ...[
           const SizedBox(height: 8),
           Text(
             l10n.wearSignedOutHint,

@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config/app_config.dart';
 import '../data/repositories/activity_repository.dart';
+import '../data/repositories/wear_link_repository.dart';
 import '../data/repositories/wear_sync_repository.dart';
 import '../data/services/wear_bridge_service.dart';
+import '../features/wear/services/wear_local_store.dart';
 import '../data/repositories/app_text_repository.dart';
 import '../data/repositories/body_metrics_repository.dart';
 import '../data/repositories/body_profile_repository.dart';
@@ -13,6 +15,7 @@ import '../data/repositories/goal_plan_repository.dart';
 import '../data/repositories/health_intelligence_repository.dart';
 import '../data/repositories/home_repository.dart';
 import '../data/repositories/insights_repository.dart';
+import '../data/repositories/motion_prediction_repository.dart';
 import '../data/repositories/nutrition_repository.dart';
 import '../data/repositories/notification_repository.dart';
 import '../data/repositories/personalization_repository.dart';
@@ -26,11 +29,14 @@ import '../data/services/auth_service.dart';
 import '../data/services/cache_service.dart';
 import '../data/services/fitness_api.dart';
 import '../data/services/health_api.dart';
+import '../data/services/platform_health_service.dart';
 import '../data/repositories/profile_service.dart';
 import '../data/services/remote_config_service.dart';
+import '../data/services/saved_accounts_service.dart';
 import '../data/services/sync_service.dart';
 import '../localization/app_text_store.dart';
 import '../utils/http/api_client.dart';
+import '../utils/logging/app_logger.dart';
 
 /// Composition root for the mobile application.
 ///
@@ -46,8 +52,11 @@ class AppBindings {
     UidProvider? uidProvider,
     FitnessApi? fitnessApi,
     HealthApi? healthApi,
+    PlatformHealthService? platformHealthService,
     ProfileService? profileService,
     RemoteConfigService? remoteConfigService,
+    SavedAccountsService? savedAccountsService,
+    AppLogger? logger,
   }) {
     final resolvedApiClient = apiClient ?? _productionApiClient();
     final resolvedCache = cacheService ?? CacheService();
@@ -79,6 +88,7 @@ class AppBindings {
             syncService: resolvedSync,
             uidProvider: resolvedUid,
           ),
+      platformHealthService: platformHealthService,
       profileService:
           profileService ??
           ProfileService(
@@ -88,6 +98,8 @@ class AppBindings {
             uidProvider: resolvedUid,
           ),
       remoteConfigService: remoteConfigService ?? RemoteConfigService(),
+      savedAccountsService: savedAccountsService ?? SavedAccountsService(),
+      logger: logger ?? AppLogger(),
     );
   }
 
@@ -101,7 +113,10 @@ class AppBindings {
     required this.healthApi,
     required this.profileService,
     required this.remoteConfigService,
-  });
+    required this.savedAccountsService,
+    required this.logger,
+    PlatformHealthService? platformHealthService,
+  }) : _platformHealth = platformHealthService;
 
   final AuthService authService;
   final ApiClient apiClient;
@@ -112,6 +127,15 @@ class AppBindings {
   final HealthApi healthApi;
   final ProfileService profileService;
   final RemoteConfigService remoteConfigService;
+  final SavedAccountsService savedAccountsService;
+  final AppLogger logger;
+  PlatformHealthService? _platformHealth;
+
+  /// Platform health store bridge (Health Connect / Apple Health). Created
+  /// lazily because the plugin touches platform channels in its constructor
+  /// and screens that never read wearable data must not pay that cost.
+  PlatformHealthService get platformHealthService =>
+      _platformHealth ??= PlatformHealthService();
 
   /// Session-wide bilingual UI catalog shared by the localization delegate.
   late final AppTextStore appTextStore = AppTextStore(
@@ -125,7 +149,13 @@ class AppBindings {
     uidProvider: uidProvider,
   );
 
+  MotionPredictionRepository get motionPredictionRepository =>
+      MotionPredictionRepository(apiClient: apiClient);
+
   WearBridgeService get wearBridgeService => WearBridgeService();
+
+  WearLinkRepository get wearLinkRepository =>
+      WearLinkRepository(apiClient: apiClient);
 
   WearSyncRepository get wearSyncRepository => WearSyncRepository(
     bridge: wearBridgeService,
@@ -275,7 +305,7 @@ class AppBindings {
     if (uid == null) {
       return const SyncFlushResult(completed: 0, failed: 0, pending: 0);
     }
-    return syncService.flush(
+    final result = await syncService.flush(
       uid: uid,
       execute: (operation) async {
         final request = switch (operation.operation) {
@@ -296,6 +326,17 @@ class AppBindings {
         await request;
       },
     );
+    if (result.failed > 0) {
+      logger.warning(
+        'Offline sync flush had failures',
+        data: {
+          'completed': result.completed,
+          'failed': result.failed,
+          'pending': result.pending,
+        },
+      );
+    }
+    return result;
   }
 
   /// Clears cached data and queued writes for the signed-in user. Call this on
@@ -334,8 +375,21 @@ class AppBindings {
     return ApiClient(
       baseUrl: AppConfig.apiBaseUrl,
       tokenProvider: () async {
-        final token = await FirebaseAuth.instance.currentUser?.getIdToken();
-        return token;
+        try {
+          final token = await FirebaseAuth.instance.currentUser?.getIdToken();
+          if (token != null && token.isNotEmpty) return token;
+        } catch (_) {
+          // Firebase may have no user on Wear OS; fall back to linked token.
+        }
+        try {
+          final linked = await WearLocalStore().loadLinkedAccount();
+          if (linked != null && linked.isValid) {
+            return linked.deviceToken;
+          }
+        } catch (_) {
+          // Storage unavailable.
+        }
+        return null;
       },
     );
   }

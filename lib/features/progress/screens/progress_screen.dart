@@ -7,14 +7,20 @@ import 'package:mobile/common/widgets/error_state.dart';
 import 'package:mobile/common/widgets/intelligence_metadata_card.dart';
 import 'package:mobile/common/widgets/loading_skeleton.dart';
 import 'package:mobile/common/widgets/progress_ring.dart';
-import 'package:mobile/data/repositories/progress_repository.dart';
+import 'package:mobile/common/widgets/wear_summary_card.dart';
+import 'package:mobile/features/progress/controllers/progress_controller.dart';
 import 'package:mobile/features/activity/activity_labels.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/features/activity/screens/activity_detail_screen.dart';
+import 'package:mobile/features/activity/screens/activity_screen.dart';
+import 'package:mobile/features/body_metrics/screens/body_metrics_screen.dart';
+import 'package:mobile/features/health/screens/health_summary_screen.dart';
+import 'package:mobile/features/health/screens/health_sync_screen.dart';
 import 'package:mobile/features/progress/models/progress_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
+import 'package:mobile/features/health/services/watch_summary_loader.dart';
 
 /// Progress tab backed by the real progress overview from the backend:
 /// aggregates, the underlying activity records, and the ML prediction for the
@@ -32,7 +38,9 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen>
     with ReloadOnLocaleChange<ProgressScreen> {
+  ProgressController? _controller;
   ProgressOverview? _overview;
+  WatchSummaryData? _watchSummary;
   bool _loading = true;
   bool _error = false;
   String? _selectedDay;
@@ -44,12 +52,26 @@ class _ProgressScreenState extends State<ProgressScreen>
     _load();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  ProgressController? _ensureController(AppBindings? bindings) {
+    if (_controller != null) return _controller;
     final loader = widget.loader;
-    final ProgressRepository? repository = loader == null
-        ? AppBindingsScope.maybeOf(context)?.progressRepository
-        : null;
-    if (loader == null && repository == null) {
+    if (loader == null && bindings == null) return null;
+    return _controller = ProgressController(
+      loader: loader,
+      repository: loader == null ? bindings?.progressRepository : null,
+    );
+  }
+
+  Future<void> _load() async {
+    final bindings = AppBindingsScope.maybeOf(context);
+    final controller = _ensureController(bindings);
+    if (controller == null) {
       setState(() {
         _loading = false;
         _error = true;
@@ -60,22 +82,27 @@ class _ProgressScreenState extends State<ProgressScreen>
       _loading = _overview == null;
       _error = false;
     });
-    try {
-      final overview = loader != null
-          ? await loader()
-          : (await repository!.getOverviewCached()).data;
-      if (!mounted) return;
-      setState(() {
-        _overview = overview;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _error = true;
-        _loading = false;
-      });
+    await controller.loadCached();
+    WatchSummaryData? watch;
+    if (bindings != null) {
+      try {
+        watch = await loadWatchSummary(bindings: bindings);
+      } catch (_) {
+        // Watch summary is optional.
+      }
     }
+    if (!mounted) return;
+    final state = controller.state;
+    setState(() {
+      if (state.isSuccess) {
+        _overview = state.data;
+        _error = false;
+      } else if (state.hasError) {
+        _error = true;
+      }
+      _watchSummary = watch ?? _watchSummary;
+      _loading = false;
+    });
   }
 
   Future<void> _openActivity(ActivityRecord record) async {
@@ -155,8 +182,54 @@ class _ProgressScreenState extends State<ProgressScreen>
               .where((record) => _dateKey(record.startedAt) == _selectedDay)
               .toList(growable: false);
 
+    final watch = _watchSummary;
+    final watchCard = (watch != null && !watch.isEmpty)
+        ? WearSummaryCard(
+            summary: watch,
+            onSyncTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const HealthSyncScreen()),
+            ),
+            onStepsTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ActivityScreen()),
+            ),
+            onHeartRateTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HealthSummaryScreen(),
+              ),
+            ),
+            onSleepTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HealthSummaryScreen(),
+              ),
+            ),
+            onCaloriesTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ActivityScreen()),
+            ),
+            onDistanceTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ActivityScreen()),
+            ),
+            onSpo2Tap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const HealthSummaryScreen(),
+              ),
+            ),
+            onActiveMinutesTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ActivityScreen()),
+            ),
+            onWeightTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const BodyMetricsScreen(),
+              ),
+            ),
+          )
+        : null;
+
     if (overview.activities.isEmpty && overview.completedWorkouts == 0) {
       return [
+        if (watchCard != null) ...[
+          watchCard,
+          const SizedBox(height: 16),
+        ],
         FitSenseEmptyState(
           icon: Icons.insights_outlined,
           title: l10n.progressSummary,
@@ -167,6 +240,10 @@ class _ProgressScreenState extends State<ProgressScreen>
 
     final predictions = _predictionChips(overview, l10n);
     return [
+      if (watchCard != null) ...[
+        watchCard,
+        const SizedBox(height: 16),
+      ],
       Card(
         child: Padding(
           padding: const EdgeInsets.all(20),

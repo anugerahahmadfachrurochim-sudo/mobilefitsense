@@ -115,10 +115,14 @@ class _WearHeartRateScreenState extends State<WearHeartRateScreen> {
     final now = DateTime.now().toUtc();
     final key = 'wear_hr_${now.microsecondsSinceEpoch}';
     final bindings = AppBindingsScope.maybeOf(context);
+    final messenger = ScaffoldMessenger.of(context);
     final user = _currentUser();
+    final linked = await _localStore.loadLinkedAccount();
+    final isAuthenticated = user != null || (linked != null && linked.isValid);
+    final ownerUid = user?.uid ?? linked?.uid ?? '';
 
     try {
-      if (bindings != null && user != null) {
+      if (bindings != null && isAuthenticated) {
         final result = await bindings.healthApi.submitMeasurement(
           measuredAt: now,
           heartRate: bpm,
@@ -127,7 +131,7 @@ class _WearHeartRateScreenState extends State<WearHeartRateScreen> {
         );
         await _localStore.recordLocalBpm(bpm!);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
               result.queued ? l10n.wearWorkoutQueued : l10n.wearHrSaved,
@@ -139,10 +143,10 @@ class _WearHeartRateScreenState extends State<WearHeartRateScreen> {
           bpm: bpm!,
           measuredAt: now,
           idempotencyKey: key,
-          ownerUid: user?.uid ?? '',
+          ownerUid: ownerUid,
         );
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           SnackBar(content: Text(l10n.wearWorkoutQueued)),
         );
       }
@@ -152,10 +156,10 @@ class _WearHeartRateScreenState extends State<WearHeartRateScreen> {
         bpm: bpm!,
         measuredAt: now,
         idempotencyKey: key,
-        ownerUid: user?.uid ?? '',
+        ownerUid: ownerUid,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         SnackBar(content: Text(l10n.wearWorkoutQueued)),
       );
       setState(() => _saving = false);

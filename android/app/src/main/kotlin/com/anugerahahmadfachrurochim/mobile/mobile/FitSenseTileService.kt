@@ -28,9 +28,10 @@ class FitSenseTileService : TileService() {
     ): ListenableFuture<TileBuilders.Tile> {
         val prefs = getSharedPreferences(TILE_PREFS, Context.MODE_PRIVATE)
         val activeMinutes = prefs.getInt(KEY_ACTIVE_MINUTES, 0)
-        val activeTarget = prefs.getInt(KEY_ACTIVE_TARGET, 30).coerceAtLeast(1)
         val calories = prefs.getInt(KEY_CALORIES, 0)
         val bpm = prefs.getInt(KEY_BPM, 0)
+        val activeText = if (activeMinutes > 0) "$activeMinutes min" else "--"
+        val caloriesText = if (calories > 0) "$calories" else "--"
         val bpmText = if (bpm > 0) "$bpm" else "--"
 
         val launchAction = ActionBuilders.LaunchAction.Builder()
@@ -70,13 +71,13 @@ class FitSenseTileService : TileService() {
                     )
                     .addContent(spacer(6f))
                     .addContent(
-                        text("$activeMinutes/$activeTarget min", 22f, 0xFFFFFFFF.toInt(), bold = true)
+                        text(activeText, 22f, 0xFFFFFFFF.toInt(), bold = true)
                     )
                     .addContent(spacer(8f))
                     .addContent(
                         LayoutElementBuilders.Row.Builder()
                             .setVerticalAlignment(LayoutElementBuilders.VERTICAL_ALIGN_CENTER)
-                            .addContent(metricChip("$calories", "kcal", 0xFFFF7A30.toInt()))
+                            .addContent(metricChip(caloriesText, "kcal", 0xFFFF7A30.toInt()))
                             .addContent(horizontalSpacer(10f))
                             .addContent(metricChip(bpmText, "bpm", 0xFFFF453A.toInt()))
                             .build()

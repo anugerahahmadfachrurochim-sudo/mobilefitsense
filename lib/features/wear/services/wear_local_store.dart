@@ -7,9 +7,54 @@ import '../../../data/services/health_api.dart';
 import '../../../data/services/wear_bridge_service.dart';
 import '../../activity/models/activity_models.dart';
 
-/// Persists workouts and heart-rate readings recorded directly on Wear OS
-/// when the user is signed out or offline, then replays them with stable
-/// idempotency keys once an account and connection are available.
+/// Persisted account link obtained by exchanging a 6-digit pairing code from
+/// the paired phone (or synced over Wear OS Data Layer). The `deviceToken`
+/// authenticates the watch against the backend as the phone's exact verified
+/// Google/Firebase account.
+class LinkedWearAccount {
+  const LinkedWearAccount({
+    required this.deviceId,
+    required this.deviceToken,
+    required this.uid,
+    this.email = '',
+    this.displayName = '',
+    this.linkedAt,
+  });
+
+  final String deviceId;
+  final String deviceToken;
+  final String uid;
+  final String email;
+  final String displayName;
+  final DateTime? linkedAt;
+
+  String get label =>
+      email.isNotEmpty ? email : (displayName.isNotEmpty ? displayName : uid);
+
+  Map<String, dynamic> toJson() => {
+    'deviceId': deviceId,
+    'deviceToken': deviceToken,
+    'uid': uid,
+    'email': email,
+    'displayName': displayName,
+    if (linkedAt != null) 'linkedAt': linkedAt!.toUtc().toIso8601String(),
+  };
+
+  factory LinkedWearAccount.fromJson(Map<String, dynamic> json) =>
+      LinkedWearAccount(
+        deviceId: (json['deviceId'] ?? '').toString(),
+        deviceToken: (json['deviceToken'] ?? '').toString(),
+        uid: (json['uid'] ?? '').toString(),
+        email: (json['email'] ?? '').toString(),
+        displayName: (json['displayName'] ?? '').toString(),
+        linkedAt: DateTime.tryParse(json['linkedAt']?.toString() ?? ''),
+      );
+
+  bool get isValid => deviceToken.isNotEmpty && uid.isNotEmpty;
+}
+
+/// Persists workouts, heart-rate readings, platform snapshots, and the linked
+/// Firebase account token recorded directly on Wear OS.
 class WearLocalStore {
   WearLocalStore({WearBridgeService? bridge})
     : _bridge = bridge ?? WearBridgeService();
@@ -19,8 +64,36 @@ class WearLocalStore {
   static const _todayMinutesKey = 'fitsense_wear_today_minutes';
   static const _todayCaloriesKey = 'fitsense_wear_today_calories';
   static const _todayDateKey = 'fitsense_wear_today_date';
+  static const _snapshotKey = 'fitsense_wear_platform_snapshot';
+  static const _linkedAccountKey = 'fitsense_wear_linked_account';
 
   final WearBridgeService _bridge;
+
+  Future<LinkedWearAccount?> loadLinkedAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_linkedAccountKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      final account = LinkedWearAccount.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+      return account.isValid ? account : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  Future<void> saveLinkedAccount(LinkedWearAccount account) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_linkedAccountKey, jsonEncode(account.toJson()));
+  }
+
+  Future<void> clearLinkedAccount() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_linkedAccountKey);
+  }
 
   Future<List<Map<String, dynamic>>> pending() async {
     final prefs = await SharedPreferences.getInstance();
@@ -186,18 +259,81 @@ class WearLocalStore {
     await prefs.setInt(_lastBpmKey, bpm);
   }
 
+  /// Persists today's platform health summary (Health Connect / Apple Health)
+  /// so the watch and the phone dashboard keep showing steps, sleep, distance
+  /// and SpO2 even while the platform store is slow or offline.
+  Future<void> savePlatformSnapshot({
+    int? steps,
+    int? sleepMinutes,
+    double? distanceMeters,
+    double? oxygenSaturation,
+    double? calories,
+    int? heartRate,
+    double? weightKg,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final payload = <String, dynamic>{
+      'date': _todayKey(),
+      'savedAt': DateTime.now().toUtc().toIso8601String(),
+      'steps': ?steps,
+      'sleepMinutes': ?sleepMinutes,
+      'distanceMeters': ?distanceMeters,
+      'oxygenSaturation': ?oxygenSaturation,
+      'calories': ?calories,
+      'heartRate': ?heartRate,
+      'weightKg': ?weightKg,
+    };
+    await prefs.setString(_snapshotKey, jsonEncode(payload));
+  }
+
   Future<WearLocalSummary> loadSummary() async {
     final prefs = await SharedPreferences.getInstance();
     final today = _todayKey();
     final storedDate = prefs.getString(_todayDateKey);
     final sameDay = storedDate == today;
     final items = await pending();
+    final snapshot = _readPlatformSnapshot(prefs, today);
     return WearLocalSummary(
       activeMinutes: sameDay ? (prefs.getInt(_todayMinutesKey) ?? 0) : 0,
       caloriesBurned: sameDay ? (prefs.getDouble(_todayCaloriesKey) ?? 0) : 0,
       lastHeartRate: prefs.getInt(_lastBpmKey),
       pendingCount: items.length,
+      steps: snapshot.steps,
+      sleepMinutes: snapshot.sleepMinutes,
+      distanceMeters: snapshot.distanceMeters,
+      oxygenSaturation: snapshot.oxygenSaturation,
+      platformCalories: snapshot.calories,
+      platformHeartRate: snapshot.heartRate,
+      weightKg: snapshot.weightKg,
+      snapshotSavedAt: snapshot.savedAt,
     );
+  }
+
+  _PlatformSnapshot _readPlatformSnapshot(
+    SharedPreferences prefs,
+    String today,
+  ) {
+    final raw = prefs.getString(_snapshotKey);
+    if (raw == null || raw.isEmpty) return const _PlatformSnapshot();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return const _PlatformSnapshot();
+      if (decoded['date']?.toString() != today) {
+        return const _PlatformSnapshot();
+      }
+      return _PlatformSnapshot(
+        steps: (decoded['steps'] as num?)?.toInt() ?? 0,
+        sleepMinutes: (decoded['sleepMinutes'] as num?)?.toInt() ?? 0,
+        distanceMeters: (decoded['distanceMeters'] as num?)?.toDouble() ?? 0,
+        oxygenSaturation: (decoded['oxygenSaturation'] as num?)?.toDouble(),
+        calories: (decoded['calories'] as num?)?.toDouble() ?? 0,
+        heartRate: (decoded['heartRate'] as num?)?.toInt(),
+        weightKg: (decoded['weightKg'] as num?)?.toDouble(),
+        savedAt: DateTime.tryParse(decoded['savedAt']?.toString() ?? ''),
+      );
+    } on FormatException {
+      return const _PlatformSnapshot();
+    }
   }
 
   /// Uploads queued local watch records to the backend when signed in.
@@ -308,10 +444,59 @@ class WearLocalSummary {
     this.caloriesBurned = 0,
     this.lastHeartRate,
     this.pendingCount = 0,
+    this.steps = 0,
+    this.sleepMinutes = 0,
+    this.distanceMeters = 0,
+    this.oxygenSaturation,
+    this.platformCalories = 0,
+    this.platformHeartRate,
+    this.weightKg,
+    this.snapshotSavedAt,
   });
 
   final int activeMinutes;
   final double caloriesBurned;
   final int? lastHeartRate;
   final int pendingCount;
+
+  /// Fields from today's persisted platform-health snapshot, if any.
+  final int steps;
+  final int sleepMinutes;
+  final double distanceMeters;
+  final double? oxygenSaturation;
+  final double platformCalories;
+  final int? platformHeartRate;
+  final double? weightKg;
+  final DateTime? snapshotSavedAt;
+
+  bool get hasPlatformSnapshot =>
+      steps > 0 ||
+      sleepMinutes > 0 ||
+      distanceMeters > 0 ||
+      oxygenSaturation != null ||
+      platformCalories > 0 ||
+      platformHeartRate != null ||
+      weightKg != null;
+}
+
+class _PlatformSnapshot {
+  const _PlatformSnapshot({
+    this.steps = 0,
+    this.sleepMinutes = 0,
+    this.distanceMeters = 0,
+    this.oxygenSaturation,
+    this.calories = 0,
+    this.heartRate,
+    this.weightKg,
+    this.savedAt,
+  });
+
+  final int steps;
+  final int sleepMinutes;
+  final double distanceMeters;
+  final double? oxygenSaturation;
+  final double calories;
+  final int? heartRate;
+  final double? weightKg;
+  final DateTime? savedAt;
 }

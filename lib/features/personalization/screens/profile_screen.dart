@@ -9,6 +9,7 @@ import 'package:mobile/common/widgets/app_card.dart';
 import 'package:mobile/common/widgets/profile_avatar.dart';
 import 'package:mobile/data/models/account_identity.dart';
 import 'package:mobile/data/models/settings_content.dart';
+import 'package:mobile/features/personalization/controllers/personalization_controller.dart';
 import 'package:mobile/features/personalization/models/profile_completion.dart';
 import 'package:mobile/features/personalization/models/profile_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
@@ -23,6 +24,7 @@ import '../../history/screens/history_screen.dart';
 import '../../health_intelligence/screens/symptom_checker_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
 import 'edit_profile/edit_profile_screen.dart';
+import 'field_profile/profile_field_screen.dart';
 import 'settings/settings_screen.dart';
 import 'settings/help/help_about_screen.dart';
 import 'settings/notification_settings_screen.dart';
@@ -49,7 +51,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   ProfileDraft? _profile;
-  ProfileLoader? _loader;
+  PersonalizationController? _controller;
   bool _profileLoadStarted = false;
 
   @override
@@ -58,23 +60,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_profileLoadStarted) return;
     _profileLoadStarted = true;
 
-    _loader = widget.profileLoader ?? _serviceProfileLoader();
-    if (_loader != null) unawaited(_loadProfile(_loader!));
-  }
-
-  ProfileLoader? _serviceProfileLoader() {
+    final bindings = AppBindingsScope.maybeOf(context);
+    final loader = widget.profileLoader;
+    if (loader != null) {
+      _controller = PersonalizationController(loader: loader);
+      unawaited(_loadProfile());
+      return;
+    }
     final user = widget.user ?? _currentUserOrNull();
-    final service = AppBindingsScope.maybeOf(context)?.profileService;
-    if (user == null || service == null) return null;
-    return () async => (await service.getProfileCached()).data;
+    if (user != null && bindings != null) {
+      _controller = PersonalizationController(
+        cachedLoader: () => bindings.profileService.getProfileCached(),
+        repository: bindings.personalizationRepository,
+      );
+      unawaited(_loadProfile());
+    }
   }
 
-  Future<void> _loadProfile(ProfileLoader loader) async {
-    try {
-      final profile = await loader();
-      if (mounted) setState(() => _profile = profile);
-    } catch (_) {
-      // Firebase account details and the local content catalog remain usable.
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadProfile() async {
+    final controller = _controller;
+    if (controller == null) return;
+    await controller.loadCached();
+    if (!mounted) return;
+    if (controller.state.isSuccess && controller.state.data != null) {
+      setState(() => _profile = controller.state.data);
     }
   }
 
@@ -82,9 +97,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => EditProfileScreen(user: account)),
     );
-    final loader = _loader;
-    if (loader != null) await _loadProfile(loader);
+    await _loadProfile();
     widget.onAvatarChanged?.call(_profile?.avatarUrl);
+  }
+
+  Future<void> _openProfileField(
+    BuildContext context,
+    String fieldKey,
+    ProfileDraft profile,
+  ) async {
+    final updated = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) =>
+            ProfileFieldScreen(fieldKey: fieldKey, profile: profile),
+      ),
+    );
+    if (updated == true) await _loadProfile();
   }
 
   User? _currentUserOrNull() {
@@ -155,12 +183,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: AppSizes.small),
           AppCard(
+            padding: EdgeInsets.zero,
             child: Column(
               children: [
-                _InfoRow(
-                  icon: Icons.email_outlined,
-                  label: l10n.email,
-                  value: account?.email ?? _profile?.email ?? '—',
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: _InfoRow(
+                    icon: Icons.email_outlined,
+                    label: l10n.email,
+                    value: account?.email ?? _profile?.email ?? '—',
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.alternate_email),
+                  title: Text(l10n.username),
+                  subtitle: Text(
+                    profile.username.isEmpty ? '—' : profile.username,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => _openProfileField(context, 'username', profile),
                 ),
               ],
             ),

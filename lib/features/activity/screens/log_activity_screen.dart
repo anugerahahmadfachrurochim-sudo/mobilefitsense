@@ -6,6 +6,7 @@ import 'package:mobile/features/activity/activity_labels.dart';
 import 'package:mobile/data/repositories/repository_support.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/localization/app_localizations.dart';
+import 'package:mobile/utils/validators/app_validators.dart';
 
 /// Manual activity entry that actually persists: the form is validated, turned
 /// into an [ActivityLogInput], and saved through the activity repository
@@ -139,13 +140,14 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
                 labelText: l10n.durationMinutes,
                 prefixIcon: const Icon(Icons.schedule_outlined),
               ),
-              validator: (value) {
-                final minutes = int.tryParse((value ?? '').trim());
-                if (minutes == null || minutes < 1 || minutes > 24 * 60) {
-                  return l10n.durationInvalid;
-                }
-                return null;
-              },
+              validator: (value) =>
+                  AppValidators.required(value, message: l10n.durationInvalid) ??
+                  AppValidators.integer(
+                    value,
+                    min: 1,
+                    max: 24 * 60,
+                    message: l10n.durationInvalid,
+                  ),
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -155,15 +157,12 @@ class _LogActivityScreenState extends State<LogActivityScreen> {
                 labelText: l10n.caloriesBurned,
                 prefixIcon: const Icon(Icons.local_fire_department_outlined),
               ),
-              validator: (value) {
-                final text = (value ?? '').trim();
-                if (text.isEmpty) return null;
-                final calories = double.tryParse(text);
-                if (calories == null || calories < 0 || calories > 5000) {
-                  return l10n.caloriesInvalid;
-                }
-                return null;
-              },
+              validator: (value) => AppValidators.decimal(
+                value,
+                min: 0,
+                max: 5000,
+                message: l10n.caloriesInvalid,
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton(

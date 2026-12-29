@@ -58,11 +58,23 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
 
   bool _outdoor = true;
 
+  bool _motionConfigured = false;
+
   @override
   void initState() {
     super.initState();
     _tracker.addListener(_refresh);
     _loadMotionModel();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_motionConfigured) return;
+    _motionConfigured = true;
+    _tracker.configureFallbackPredictor(
+      AppBindingsScope.maybeOf(context)?.motionPredictionRepository,
+    );
   }
 
   Future<void> _loadMotionModel() async {
@@ -123,8 +135,11 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   String _intelligenceHeadline(AppLocalizations l10n) {
     final intensity = _prediction?.intensity;
     if (intensity == null && _localPrediction != null) {
+      final tag = _localPrediction!.source == 'on_device'
+          ? 'on-device'
+          : _localPrediction!.source;
       return '${l10n.activity}: '
-          '${activityKindLabel(_localPrediction!.kind, l10n)} (on-device)';
+          '${activityKindLabel(_localPrediction!.kind, l10n)} ($tag)';
     }
     if (intensity == null) return l10n.intelligenceInsufficientData;
     return '${l10n.mlIntensity}: ${_intensityLabel(intensity, l10n)}';
@@ -133,7 +148,10 @@ class _LiveActivityScreenState extends State<LiveActivityScreen> {
   String _intelligenceDetail(AppLocalizations l10n) {
     final prediction = _prediction;
     if (prediction == null && _localPrediction != null) {
-      return 'On-device · '
+      final label = _localPrediction!.source == 'on_device'
+          ? 'On-device'
+          : _localPrediction!.source;
+      return '$label · '
           '${(_localPrediction!.confidence * 100).round()}% confidence';
     }
     if (prediction == null) return l10n.intelligenceInsufficientData;

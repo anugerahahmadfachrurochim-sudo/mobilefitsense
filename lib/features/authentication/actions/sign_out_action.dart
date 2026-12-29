@@ -41,6 +41,11 @@ Future<void> confirmSignOut(BuildContext context, AppLocalizations l10n) async {
       // Local cleanup must not block signing out.
     }
     try {
+      await bindings.wearSyncRepository.publishUnlink();
+    } catch (_) {
+      // Unlinking the watch companion must not block signing out.
+    }
+    try {
       await bindings.authService.signOut();
     } catch (_) {
       // Navigation below still returns the user to the auth screen.

@@ -8,6 +8,8 @@ import '../../health/screens/log_health_measurement_screen.dart';
 import '../../../localization/app_localizations.dart';
 import '../intelligence_labels.dart';
 import '../../../utils/locale/reload_on_locale.dart';
+import '../../../bindings/app_bindings.dart';
+import '../controllers/health_assessment_controller.dart';
 import '../controllers/health_screening_controller.dart';
 import '../models/health_intelligence_models.dart';
 
@@ -26,6 +28,8 @@ class HealthAssessmentScreen extends StatefulWidget {
 class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
     with ReloadOnLocaleChange<HealthAssessmentScreen> {
   late final HealthScreeningController _controller;
+  HealthAssessmentController? _fallbackController;
+  bool _triedFallback = false;
 
   @override
   void initState() {
@@ -36,12 +40,36 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (shouldReloadForLocale(context)) _controller.load();
+    final repo = widget.loader == null
+        ? AppBindingsScope.maybeOf(context)?.healthIntelligenceRepository
+        : null;
+    if (_fallbackController == null && repo != null) {
+      _fallbackController = HealthAssessmentController(repository: repo);
+    }
+    if (shouldReloadForLocale(context)) {
+      _triedFallback = false;
+      _loadAll();
+    }
+  }
+
+  Future<void> _loadAll() async {
+    await _controller.load();
+    if (!mounted) return;
+    final screening = _controller.state.data;
+    final fallback = _fallbackController;
+    if (!_triedFallback &&
+        fallback != null &&
+        (screening == null || screening.assessment == null)) {
+      _triedFallback = true;
+      await fallback.load();
+      if (mounted) setState(() {});
+    }
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _fallbackController?.dispose();
     super.dispose();
   }
 
@@ -73,7 +101,7 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
               title: l10n.loadFailedTitle,
               message: l10n.loadFailedMessage,
               retryLabel: l10n.retry,
-              onRetry: _controller.load,
+              onRetry: _loadAll,
             );
           }
           final screening = state.data;
@@ -81,7 +109,8 @@ class _HealthAssessmentScreenState extends State<HealthAssessmentScreen>
           final metadata = IntelligenceMetadataCard(
             intelligence: screening.intelligence,
           );
-          final assessment = screening.assessment;
+          final assessment =
+              screening.assessment ?? _fallbackController?.state.data;
           if (assessment == null) {
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),

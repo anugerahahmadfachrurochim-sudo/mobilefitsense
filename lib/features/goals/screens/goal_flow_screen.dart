@@ -13,6 +13,7 @@ import '../../personalization/models/profile_models.dart';
 
 import '../../../common/widgets/workout_training_card.dart';
 import '../../../common/widgets/gym_training_card.dart';
+import '../../../common/widgets/workout_plan_card.dart';
 
 class GoalFlowScreen extends StatefulWidget {
   const GoalFlowScreen({
@@ -227,6 +228,26 @@ class _PlanContentState extends State<_PlanContent> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text('• $guidance'),
                 ),
+              const SizedBox(height: 12),
+              WorkoutPlanCard(
+                title: plan.title,
+                subtitle: plan.summary,
+                categoryLabel: plan.training.category,
+                durationLabel:
+                    '${plan.steps.fold<int>(0, (sum, step) => sum + step.estimatedMinutes)} ${l10n.goalPlanMinutes}',
+                exerciseLabel: '${plan.steps.length} ${l10n.goalPlanTutorialSteps}',
+                focusLabel: plan.training.guidance.isEmpty
+                    ? null
+                    : plan.training.guidance.first,
+                progress: (plan.progress.completionPercent / 100).clamp(0.0, 1.0),
+                isFeatured: true,
+                onPressed: () => AppRouter.open(
+                  context,
+                  (plan.goal == 'gain_muscle' || plan.goal == 'gain_weight')
+                      ? RouteNames.gym
+                      : RouteNames.workout,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(l10n.trainingChooseMode, style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),

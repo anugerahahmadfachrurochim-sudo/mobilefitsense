@@ -52,6 +52,24 @@ class WearBridgeService {
     }
   }
 
+  /// Sends a direct low-latency message to every connected Wear OS / phone
+  /// node over Bluetooth or Wi-Fi via Play Services `MessageClient`.
+  /// Returns the number of connected nodes targeted.
+  Future<int> sendMessage(String path, [String json = '']) async {
+    if (!_isAndroid) return 0;
+    try {
+      return await _channel.invokeMethod<int>('sendMessage', {
+            'path': path,
+            'json': json,
+          }) ??
+          0;
+    } on MissingPluginException {
+      return 0;
+    } on PlatformException {
+      return 0;
+    }
+  }
+
   Future<String?> getState(String path) async {
     if (!_isAndroid) return null;
     try {
@@ -60,6 +78,23 @@ class WearBridgeService {
       return null;
     } on PlatformException {
       return null;
+    }
+  }
+
+  /// Returns paired Wear OS / phone nodes currently connected over the
+  /// Wearable Data Layer.
+  Future<List<Map<String, dynamic>>> connectedNodes() async {
+    if (!_isAndroid) return const [];
+    try {
+      final items =
+          await _channel.invokeListMethod<Map>('getConnectedNodes') ?? const [];
+      return items
+          .map((item) => item.map((k, v) => MapEntry(k.toString(), v)))
+          .toList(growable: false);
+    } on MissingPluginException {
+      return const [];
+    } on PlatformException {
+      return const [];
     }
   }
 }

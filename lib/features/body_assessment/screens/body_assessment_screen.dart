@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../bindings/app_bindings.dart';
+import '../../../common/widgets/adaptive_goal_entry_card.dart';
 import '../../../features/body_metrics/models/body_metric_models.dart';
-import '../../../features/personalization/models/profile_models.dart';
 import '../../../localization/app_localizations.dart';
 import '../../../router/app_router.dart';
 import '../../../router/route_names.dart';
+import '../controllers/body_assessment_controller.dart';
 import '../models/adaptive_goal_models.dart';
 import '../services/adaptive_goal_service.dart';
 
@@ -22,17 +23,37 @@ class BodyAssessmentScreen extends StatefulWidget {
 }
 
 class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
-  Future<AdaptiveGoalRecommendation>? _future;
+  BodyAssessmentController? _controller;
+  Future<BodyAssessmentData>? _future;
+  bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _future ??= widget.loader?.call() ?? _load();
+    if (_initialized) return;
+    _initialized = true;
+    final bindings = AppBindingsScope.maybeOf(context);
+    final locale = AppLocalizations.of(context).locale;
+    _controller = BodyAssessmentController(
+      loader: widget.loader,
+      bodyProfileRepository: bindings?.bodyProfileRepository,
+      bodyMetricsRepository: bindings?.bodyMetricsRepository,
+      healthIntelligenceRepository: bindings?.healthIntelligenceRepository,
+      personalizationRepository: bindings?.personalizationRepository,
+      localeProvider: () => locale,
+    );
+    _future = _load();
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
   }
 
   void _reload() {
     setState(() {
-      _future = widget.loader?.call() ?? _load();
+      _future = _load();
     });
   }
 
@@ -42,129 +63,50 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
     _reload();
   }
 
-  Future<AdaptiveGoalRecommendation> _load() async {
-    final l10n = AppLocalizations.of(context);
-    final bindings = AppBindingsScope.maybeOf(context);
-    final profileRepo =
-        bindings?.bodyProfileRepository ?? AppBindings.production().bodyProfileRepository;
-    final metricsRepo =
-        bindings?.bodyMetricsRepository ?? AppBindings.production().bodyMetricsRepository;
-    final intelligenceRepo =
-        bindings?.healthIntelligenceRepository ??
-        AppBindings.production().healthIntelligenceRepository;
-    final personalizationRepo =
-        bindings?.personalizationRepository ??
-        AppBindings.production().personalizationRepository;
-
-    BodyProfile? bodyProfile;
-    try {
-      bodyProfile = await profileRepo.get();
-    } catch (_) {}
-    BodyMetric? latestMetric;
-    try {
-      final metrics = await metricsRepo.list();
-      latestMetric = AdaptiveGoalService.pickLatestMetric(metrics);
-    } catch (_) {
-      // Latest metric is optional; recommendation can still run.
+  Future<BodyAssessmentData> _load() async {
+    final override = widget.loader;
+    if (override != null) {
+      final recommendation = await override();
+      return BodyAssessmentData(
+        effective: EffectiveBodyData(
+          profile: const BodyProfile(heightCm: 170, weightKg: 70),
+          latestMetric: null,
+          missingEssential: recommendation.missingFields,
+        ),
+        recommendation: recommendation,
+      );
     }
-    ProfileDraft? canonical;
-    try {
-      final cached = await personalizationRepo.getProfileCached();
-      canonical = cached.data;
-    } catch (_) {}
-
-    final effective = AdaptiveGoalService.resolveEffective(
-      bodyProfile: bodyProfile,
-      latestMetric: latestMetric,
-      canonicalProfile: canonical,
-    );
-
-    return AdaptiveGoalService.recommendWithIntelligence(
-      profile: effective.profile,
-      latestMetric: effective.latestMetric,
-      intelligenceRepository: intelligenceRepo,
-      l10n: l10n,
-    );
+    return _controller!.loadAssessment();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final body = FutureBuilder<AdaptiveGoalRecommendation>(
+    final body = FutureBuilder<BodyAssessmentData>(
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
+        final data = snapshot.data;
         final recommendation =
-            snapshot.data ??
-            AdaptiveGoalService.recommend(
-              const BodyProfile(),
-              l10n: l10n,
+            data?.recommendation ??
+            AdaptiveGoalService.recommend(const BodyProfile(), l10n: l10n);
+        final effective =
+            data?.effective ??
+            EffectiveBodyData(
+              profile: const BodyProfile(),
+              latestMetric: null,
+              missingEssential: recommendation.missingFields,
             );
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
-            Text(
-              l10n.adaptiveGoalSubtitle,
-              style: Theme.of(context).textTheme.titleMedium,
+            AdaptiveGoalEntryCard(
+              loader: () async => effective.profile,
+              metricLoader: () async => effective.latestMetric,
+              recommendationLoader: (_, _) async => recommendation,
             ),
-            const SizedBox(height: 8),
-            Text(
-              recommendation.isMlDriven
-                  ? l10n.adaptiveGoalPersonalized
-                  : l10n.adaptiveGoalBasic,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 20),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      recommendation.goal == null
-                          ? l10n.adaptiveGoalMissingData
-                          : _goalLabel(l10n, recommendation.goal!),
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 8),
-                    if (recommendation.goal != null)
-                      Text(
-                        '${l10n.adaptiveGoalConfidence}: '
-                        '${(recommendation.confidence * 100).round()}%',
-                      ),
-                    for (final reason in recommendation.reasons) ...[
-                      const SizedBox(height: 8),
-                      Text('• $reason'),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            if (recommendation.measurements.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.bodyDataUsedAi,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      for (final entry in recommendation.measurements.entries)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text('${entry.key}: ${entry.value}'),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
             const SizedBox(height: 16),
             if (recommendation.missingFields.isNotEmpty)
               Card(
@@ -192,13 +134,6 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
               icon: const Icon(Icons.watch_outlined),
               label: Text(l10n.adaptiveGoalConnectWearable),
             ),
-            if (recommendation.goal != null) ...[
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => AppRouter.open(context, RouteNames.recommendedGoal),
-                child: Text(l10n.adaptiveGoalOpenPlan),
-              ),
-            ],
           ],
         );
       },
@@ -210,10 +145,4 @@ class _BodyAssessmentScreenState extends State<BodyAssessmentScreen> {
       body: body,
     );
   }
-
-  String _goalLabel(AppLocalizations l10n, String goal) => switch (goal) {
-    'gain_weight' => l10n.goalPlanGainWeight,
-    'gain_muscle' => l10n.goalPlanGainMuscle,
-    _ => l10n.goalPlanLoseWeight,
-  };
 }

@@ -160,6 +160,7 @@ void main() {
     await tester.scrollUntilVisible(find.textContaining('Baseline'), 400);
     expect(find.textContaining('Baseline'), findsOneWidget);
     await tester.ensureVisible(find.textContaining('Baseline'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Baseline'));
     await tester.pumpAndSettle();
     expect(find.text('Detail page'), findsOneWidget);

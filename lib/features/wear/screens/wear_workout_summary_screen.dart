@@ -79,10 +79,13 @@ class _WearWorkoutSummaryScreenState extends State<WearWorkoutSummaryScreen> {
 
     final bindings = AppBindingsScope.maybeOf(context);
     final user = _currentUser();
+    final linked = await _localStore.loadLinkedAccount();
+    final isAuthenticated = user != null || (linked != null && linked.isValid);
+    final ownerUid = user?.uid ?? linked?.uid ?? '';
     String message = l10n.wearWorkoutQueued;
 
     try {
-      if (bindings != null && user != null) {
+      if (bindings != null && isAuthenticated) {
         try {
           await bindings.activityRepository.logActivity(
             input,
@@ -106,7 +109,7 @@ class _WearWorkoutSummaryScreenState extends State<WearWorkoutSummaryScreen> {
         await _localStore.saveWorkout(
           input: input,
           idempotencyKey: idempotencyKey,
-          ownerUid: user?.uid ?? '',
+          ownerUid: ownerUid,
         );
         message = l10n.wearWorkoutQueued;
       }

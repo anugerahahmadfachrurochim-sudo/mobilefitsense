@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/app_colors.dart';
+import '../constants/app_text_styles.dart';
+
 class FitSenseTheme {
-  static const ink = Color(0xFF0D1930);
-  static const navy = ink;
+  static const ink = AppColors.navy;
+  static const navy = AppColors.navy;
   static const orange = Color(0xFFFF6B2C);
   static const orangeSoft = Color(0xFFFFE3D6);
-  static const lime = Color(0xFFB8F44A);
+  static const lime = AppColors.lime;
   static const muted = Color(0xFF8A94A6);
   static const surface = Color(0xFFF7F7F5);
   static const darkSurface = Color(0xFF000000);
@@ -59,10 +62,7 @@ class FitSenseTheme {
               fontSize: 21,
               fontWeight: FontWeight.w600,
             ),
-            titleLarge: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
+            titleLarge: AppTextStyles.sectionTitle,
             titleMedium: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -72,7 +72,7 @@ class FitSenseTheme {
               fontWeight: FontWeight.w600,
             ),
             bodyLarge: const TextStyle(fontSize: 16, height: 1.45),
-            bodyMedium: const TextStyle(fontSize: 14, height: 1.45),
+            bodyMedium: AppTextStyles.body,
             labelLarge: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,

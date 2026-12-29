@@ -4,26 +4,35 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import androidx.wear.tiles.TileService
 import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
+import com.google.android.gms.wearable.MessageClient
+import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
-import org.json.JSONObject
-import kotlin.math.roundToInt
 
+/**
+ * Flutter ↔ Android Wearable Data Layer bridge (Bluetooth & Wi-Fi transport
+ * managed by Google Play Services). Uses both DataClient (persistent state) and
+ * MessageClient (instant low-latency delivery between connected phone & watch).
+ */
 class WearBridge(private val context: Context, messenger: BinaryMessenger) :
-    DataClient.OnDataChangedListener {
+    DataClient.OnDataChangedListener,
+    MessageClient.OnMessageReceivedListener {
+
     private val data: DataClient = Wearable.getDataClient(context)
+    private val messages: MessageClient = Wearable.getMessageClient(context)
+    private val nodes = Wearable.getNodeClient(context)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var eventSink: EventChannel.EventSink? = null
 
     init {
+        activeInstance = this
         MethodChannel(messenger, "fitsense/wear").setMethodCallHandler { call, result ->
             when (call.method) {
                 "getPending" -> data
@@ -61,11 +70,33 @@ class WearBridge(private val context: Context, messenger: BinaryMessenger) :
                     val request = PutDataMapRequest.create(path)
                     request.dataMap.putString("json", json)
                     if (path == "/fitsense/state/summary") {
-                        cacheTileSummary(json)
+                        FitSenseWearListenerService.cacheTileSummary(context, json)
+                    } else if (path == "/fitsense/state/session") {
+                        FitSenseWearListenerService.cacheSession(context, json)
+                    } else if (path == "/fitsense/state/unlink") {
+                        FitSenseWearListenerService.clearCachedSession(context)
+                        data.deleteDataItems(Uri.parse("wear://*/fitsense/state/session"))
+                    }
+                    if (path == "/fitsense/state/session" ||
+                        path == "/fitsense/state/summary" ||
+                        path == "/fitsense/request/session" ||
+                        path == "/fitsense/state/unlink"
+                    ) {
+                        broadcastMessage(path, json)
                     }
                     data.putDataItem(request.asPutDataRequest().setUrgent())
                         .addOnSuccessListener { result.success(true) }
                         .addOnFailureListener { result.error("wear_publish", it.message, null) }
+                }
+
+                "sendMessage" -> {
+                    val path = call.argument<String>("path")
+                    val json = call.argument<String>("json") ?: ""
+                    if (path == null) {
+                        result.error("wear_message", "missing path", null)
+                        return@setMethodCallHandler
+                    }
+                    broadcastMessage(path, json) { count -> result.success(count) }
                 }
 
                 "getState" -> {
@@ -80,10 +111,42 @@ class WearBridge(private val context: Context, messenger: BinaryMessenger) :
                                 DataMapItem.fromDataItem(it).dataMap.getString("json")
                             }
                             items.release()
-                            result.success(value)
+                            if (!value.isNullOrBlank()) {
+                                result.success(value)
+                            } else if (path == "/fitsense/state/session") {
+                                val cached = context
+                                    .getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                                    .getString("flutter.fitsense_wear_companion_session", null)
+                                result.success(cached)
+                            } else {
+                                result.success(value)
+                            }
                         }
-                        .addOnFailureListener { result.error("wear_state", it.message, null) }
+                        .addOnFailureListener {
+                            if (path == "/fitsense/state/session") {
+                                val cached = context
+                                    .getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                                    .getString("flutter.fitsense_wear_companion_session", null)
+                                result.success(cached)
+                            } else {
+                                result.error("wear_state", it.message, null)
+                            }
+                        }
                 }
+
+                "getConnectedNodes" -> nodes
+                    .connectedNodes
+                    .addOnSuccessListener { connected ->
+                        val list = connected.map {
+                            mapOf(
+                                "id" to it.id,
+                                "displayName" to it.displayName,
+                                "isNearby" to it.isNearby,
+                            )
+                        }
+                        result.success(list)
+                    }
+                    .addOnFailureListener { result.error("wear_nodes", it.message, null) }
 
                 else -> result.notImplemented()
             }
@@ -94,61 +157,70 @@ class WearBridge(private val context: Context, messenger: BinaryMessenger) :
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
                     eventSink = events
                     data.addListener(this@WearBridge)
+                    messages.addListener(this@WearBridge)
                 }
 
                 override fun onCancel(arguments: Any?) {
                     data.removeListener(this@WearBridge)
+                    messages.removeListener(this@WearBridge)
                     eventSink = null
                 }
             }
         )
     }
 
+    private fun broadcastMessage(path: String, json: String, onDone: ((Int) -> Unit)? = null) {
+        val payload = json.toByteArray(Charsets.UTF_8)
+        nodes.connectedNodes
+            .addOnSuccessListener { connected ->
+                for (node in connected) {
+                    messages.sendMessage(node.id, path, payload)
+                }
+                onDone?.invoke(connected.size)
+            }
+            .addOnFailureListener {
+                onDone?.invoke(0)
+            }
+    }
+
     override fun onDataChanged(events: DataEventBuffer) {
-        val paths = mutableListOf<String>()
         for (event in events) {
             if (event.type == DataEvent.TYPE_CHANGED) {
                 val path = event.dataItem.uri.path ?: continue
-                if (path == "/fitsense/state/summary") {
-                    DataMapItem.fromDataItem(event.dataItem).dataMap.getString("json")?.let {
-                        cacheTileSummary(it)
-                    }
-                }
-                if (path.startsWith("/fitsense/")) {
-                    paths.add(path)
-                }
-            }
-        }
-        if (paths.isEmpty()) return
-        val sink = eventSink ?: return
-        mainHandler.post {
-            for (path in paths) {
-                sink.success(path)
+                if (!path.startsWith("/fitsense/")) continue
+                val json = DataMapItem.fromDataItem(event.dataItem).dataMap.getString("json")
+                FitSenseWearListenerService.handleIncoming(context, path, json)
             }
         }
     }
 
-    private fun cacheTileSummary(json: String) {
-        try {
-            val obj = JSONObject(json)
-            val prefs = context.getSharedPreferences(
-                FitSenseTileService.TILE_PREFS,
-                Context.MODE_PRIVATE,
-            )
-            prefs.edit()
-                .putInt(FitSenseTileService.KEY_ACTIVE_MINUTES, obj.optInt("activeMinutes", 0))
-                .putInt(FitSenseTileService.KEY_ACTIVE_TARGET, obj.optInt("activeMinuteTarget", 30))
-                .putInt(FitSenseTileService.KEY_CALORIES, obj.optDouble("caloriesBurned", 0.0).roundToInt())
-                .putInt(FitSenseTileService.KEY_BPM, obj.optInt("averageHeartRate", 0))
-                .apply()
-            TileService.getUpdater(context).requestUpdate(FitSenseTileService::class.java)
-        } catch (_: Exception) {
-            // Best-effort tile refresh.
+    override fun onMessageReceived(messageEvent: MessageEvent) {
+        val path = messageEvent.path
+        if (!path.startsWith("/fitsense/")) return
+        val json = if (messageEvent.data.isEmpty()) null else String(messageEvent.data, Charsets.UTF_8)
+        FitSenseWearListenerService.handleIncoming(context, path, json)
+    }
+
+    private fun emitPath(path: String) {
+        val sink = eventSink ?: return
+        mainHandler.post {
+            sink.success(path)
         }
     }
 
     fun dispose() {
         data.removeListener(this)
+        messages.removeListener(this)
         eventSink = null
+        if (activeInstance === this) activeInstance = null
+    }
+
+    companion object {
+        @Volatile
+        private var activeInstance: WearBridge? = null
+
+        fun dispatchPath(path: String, @Suppress("UNUSED_PARAMETER") json: String?) {
+            activeInstance?.emitPath(path)
+        }
     }
 }

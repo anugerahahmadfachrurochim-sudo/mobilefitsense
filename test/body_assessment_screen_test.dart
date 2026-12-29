@@ -32,6 +32,11 @@ void main() {
 
     expect(find.text('Mengurangi berat badan'), findsOneWidget);
     expect(find.text('Hubungkan sensor atau wearable'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Buka rencana yang direkomendasikan'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Buka rencana yang direkomendasikan'), findsOneWidget);
   });
 }

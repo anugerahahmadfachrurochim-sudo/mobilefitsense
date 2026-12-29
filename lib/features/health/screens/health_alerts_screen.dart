@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mobile/localization/app_localizations.dart';
-import 'package:mobile/features/health/models/health_model.dart';
+import 'package:mobile/common/styles/app_styles.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/health_alert_card.dart';
+import 'package:mobile/features/health/models/health_model.dart';
+import 'package:mobile/localization/app_localizations.dart';
 
 class HealthAlertsScreen extends StatelessWidget {
   const HealthAlertsScreen({super.key, required this.alerts});
@@ -21,7 +22,7 @@ class HealthAlertsScreen extends StatelessWidget {
               icon: Icons.verified_outlined,
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: AppStyles.pagePadding,
               children: alerts
                   .map(
                     (alert) => Padding(

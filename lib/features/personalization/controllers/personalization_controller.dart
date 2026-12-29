@@ -6,12 +6,20 @@ import '../models/profile_models.dart';
 class PersonalizationController extends AsyncController<ProfileDraft> {
   PersonalizationController({
     AsyncLoader<ProfileDraft>? loader,
+    CachedAsyncLoader<ProfileDraft>? cachedLoader,
     PersonalizationRepository? repository,
   }) : _repository = repository,
        super(
          loader ??
              (repository ?? AppBindings.production().personalizationRepository)
                  .getProfile,
+         cachedLoader:
+             cachedLoader ??
+             (loader == null
+                 ? (repository ??
+                           AppBindings.production().personalizationRepository)
+                       .getProfileCached
+                 : null),
        );
 
   final PersonalizationRepository? _repository;
@@ -22,6 +30,6 @@ class PersonalizationController extends AsyncController<ProfileDraft> {
       throw StateError('Personalization repository is not configured.');
     }
     await repository.saveProfile(profile);
-    await load();
+    await loadCached();
   }
 }

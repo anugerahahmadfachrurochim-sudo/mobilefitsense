@@ -77,6 +77,39 @@ const _wearId = <String, String>{
   'wear.ring_steps': 'Langkah',
   'wear.sign_in_unavailable':
       'Login Google belum tersedia di jam ini. Masuk lewat HP yang terhubung, atau lanjutkan dalam mode lokal.',
+  'wear.continue_local_mode': 'Lanjutkan mode lokal',
+  'wear.synced_from_phone': 'Tersinkron dari HP',
+  'wear.waiting_phone_sync': 'Menunggu sinkron akun dari HP...',
+  'wear.connected_device': 'Perangkat Wear OS',
+  'wear.connected': 'Terhubung',
+  'wear.not_connected': 'Belum terhubung',
+  'wear.sync_from_phone': 'Sinkron dari HP',
+  'wear.pair_hint':
+      'Pasangkan jam Wear OS dengan HP lewat aplikasi Wear OS / Device Manager agar akun & data otomatis tersinkron.',
+  'wear.phone_account_hint':
+      'Akun otomatis mengikuti aplikasi FitSense di HP yang terhubung tanpa perlu login Google di jam.',
+  'wear.sync_watch_now': 'Sinkron Jam Sekarang',
+  'wear.watch_synced': 'Jam tersinkron ({count} data baru).',
+  'wear.link_with_code': 'Tautkan dengan Kode',
+  'wear.generate_code': 'Buat Kode Tautan',
+  'wear.pairing_code_title': 'Kode Tautan Wear OS',
+  'wear.pairing_code_hint':
+      'Masukkan kode 6 digit ini di aplikasi FitSense pada jam tangan Wear OS.',
+  'wear.pairing_code_expires': 'Berlaku 10 menit • Sekali pakai',
+  'wear.pairing_code_failed': 'Gagal membuat kode tautan. Coba lagi.',
+  'wear.enter_code': 'Masukkan 6 digit kode dari HP',
+  'wear.code_invalid': 'Kode salah atau kedaluwarsa.',
+  'wear.link_success': 'Akun berhasil terhubung.',
+  'wear.linked_devices': 'Jam Terhubung',
+  'wear.linked_via_code': 'Terhubung ke akun HP',
+  'wear.unlink': 'Putuskan',
+  'wear.unlinked': 'Tautan jam diputuskan.',
+  'wear.no_watch_connected':
+      'Belum ada jam Wear OS terhubung. Pasangkan di Wear OS atau gunakan kode tautan 6 digit.',
+  'wear.firebase_account': 'Akun Google/Firebase',
+  'wear.sign_in_phone_first': 'Masuk Google di HP terlebih dahulu.',
+  'wear.delete_digit': 'Hapus',
+  'wear.connect': 'Hubungkan',
 };
 
 const _wearEn = <String, String>{
@@ -156,6 +189,39 @@ const _wearEn = <String, String>{
   'wear.ring_steps': 'Steps',
   'wear.sign_in_unavailable':
       'Google Sign-In is unavailable on this watch. Sign in on your paired phone, or continue in local mode.',
+  'wear.continue_local_mode': 'Continue in local mode',
+  'wear.synced_from_phone': 'Synced from phone',
+  'wear.waiting_phone_sync': 'Waiting for account sync from phone...',
+  'wear.connected_device': 'Wear OS Device',
+  'wear.connected': 'Connected',
+  'wear.not_connected': 'Not connected',
+  'wear.sync_from_phone': 'Sync from phone',
+  'wear.pair_hint':
+      'Pair your Wear OS watch with your phone via the Wear OS app / Device Manager so your account and data sync automatically.',
+  'wear.phone_account_hint':
+      'Your account automatically follows FitSense on your paired phone — no Google login needed on the watch.',
+  'wear.sync_watch_now': 'Sync Watch Now',
+  'wear.watch_synced': 'Watch synced ({count} new items).',
+  'wear.link_with_code': 'Link with Code',
+  'wear.generate_code': 'Create Pairing Code',
+  'wear.pairing_code_title': 'Wear OS Pairing Code',
+  'wear.pairing_code_hint':
+      'Enter this 6-digit code in FitSense on your Wear OS watch.',
+  'wear.pairing_code_expires': 'Valid for 10 minutes • Single use',
+  'wear.pairing_code_failed': 'Failed to create pairing code. Try again.',
+  'wear.enter_code': 'Enter 6-digit code from phone',
+  'wear.code_invalid': 'Code is invalid or expired.',
+  'wear.link_success': 'Account linked successfully.',
+  'wear.linked_devices': 'Linked Watches',
+  'wear.linked_via_code': 'Linked to phone account',
+  'wear.unlink': 'Unlink',
+  'wear.unlinked': 'Watch unlinked.',
+  'wear.no_watch_connected':
+      'No Wear OS watch connected. Pair via Wear OS or use a 6-digit pairing code.',
+  'wear.firebase_account': 'Google/Firebase Account',
+  'wear.sign_in_phone_first': 'Sign in with Google on phone first.',
+  'wear.delete_digit': 'Del',
+  'wear.connect': 'Connect',
 };
 
 extension WearText on AppLocalizations {
@@ -256,4 +322,54 @@ extension WearText on AppLocalizations {
   String get wearRingSteps => _text('wear.ring_steps', _wearId, _wearEn);
   String get wearSignInUnavailable =>
       _text('wear.sign_in_unavailable', _wearId, _wearEn);
+  String get wearContinueLocalMode =>
+      _text('wear.continue_local_mode', _wearId, _wearEn);
+  String get wearSyncedFromPhone =>
+      _text('wear.synced_from_phone', _wearId, _wearEn);
+  String get wearWaitingPhoneSync =>
+      _text('wear.waiting_phone_sync', _wearId, _wearEn);
+  String get wearConnectedDevice =>
+      _text('wear.connected_device', _wearId, _wearEn);
+  String get wearConnected => _text('wear.connected', _wearId, _wearEn);
+  String get wearNotConnected => _text('wear.not_connected', _wearId, _wearEn);
+  String get wearSyncFromPhone =>
+      _text('wear.sync_from_phone', _wearId, _wearEn);
+  String get wearPairHint => _text('wear.pair_hint', _wearId, _wearEn);
+  String get wearPhoneAccountHint =>
+      _text('wear.phone_account_hint', _wearId, _wearEn);
+  String get wearSyncWatchNow =>
+      _text('wear.sync_watch_now', _wearId, _wearEn);
+  String wearWatchSynced(int count) => _format(
+    _text('wear.watch_synced', _wearId, _wearEn),
+    {'count': '$count'},
+  );
+  String get wearLinkWithCode =>
+      _text('wear.link_with_code', _wearId, _wearEn);
+  String get wearGenerateCode =>
+      _text('wear.generate_code', _wearId, _wearEn);
+  String get wearPairingCodeTitle =>
+      _text('wear.pairing_code_title', _wearId, _wearEn);
+  String get wearPairingCodeHint =>
+      _text('wear.pairing_code_hint', _wearId, _wearEn);
+  String get wearPairingCodeExpires =>
+      _text('wear.pairing_code_expires', _wearId, _wearEn);
+  String get wearPairingCodeFailed =>
+      _text('wear.pairing_code_failed', _wearId, _wearEn);
+  String get wearEnterCode => _text('wear.enter_code', _wearId, _wearEn);
+  String get wearCodeInvalid => _text('wear.code_invalid', _wearId, _wearEn);
+  String get wearLinkSuccess => _text('wear.link_success', _wearId, _wearEn);
+  String get wearLinkedDevices =>
+      _text('wear.linked_devices', _wearId, _wearEn);
+  String get wearLinkedViaCode =>
+      _text('wear.linked_via_code', _wearId, _wearEn);
+  String get wearUnlink => _text('wear.unlink', _wearId, _wearEn);
+  String get wearUnlinked => _text('wear.unlinked', _wearId, _wearEn);
+  String get wearNoWatchConnected =>
+      _text('wear.no_watch_connected', _wearId, _wearEn);
+  String get wearFirebaseAccount =>
+      _text('wear.firebase_account', _wearId, _wearEn);
+  String get wearSignInPhoneFirst =>
+      _text('wear.sign_in_phone_first', _wearId, _wearEn);
+  String get wearDeleteDigit => _text('wear.delete_digit', _wearId, _wearEn);
+  String get wearConnect => _text('wear.connect', _wearId, _wearEn);
 }

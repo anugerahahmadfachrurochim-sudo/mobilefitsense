@@ -4,22 +4,27 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/bindings/app_bindings.dart';
+import 'package:mobile/common/widgets/app_asset_image.dart';
 import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/data/models/google_account.dart';
 import 'package:mobile/data/models/settings_content.dart';
 import 'package:mobile/data/repositories/profile_service.dart';
 import 'package:mobile/data/repositories/settings_content_repository.dart';
 import 'package:mobile/data/services/auth_service.dart';
+import 'package:mobile/data/services/saved_accounts_service.dart';
 import 'package:mobile/features/home/screens/home_screen.dart';
 import 'package:mobile/features/wear/screens/wear_home_screen.dart';
+import 'package:mobile/features/wear/screens/wear_link_code_screen.dart';
 import 'package:mobile/features/wear/services/wear_local_store.dart';
 import 'package:mobile/features/wear/wear_mode_scope.dart';
 import 'package:mobile/features/wear/wear_scaffold.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/helpers/profile_route.dart';
+import 'package:mobile/utils/logging/app_logger.dart';
 import 'package:mobile/utils/theme/app_theme.dart';
 
 import '../actions/auth_event_action.dart';
+import '../controllers/authentication_controller.dart';
 import 'complete_profile_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -94,11 +99,63 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  void _continueLocalMode() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const WearHomeScreen()),
+      (route) => false,
+    );
+  }
+
+  Future<void> _syncFromPairedPhone() async {
+    final l10n = AppLocalizations.of(context);
+    final bindings = AppBindingsScope.maybeOf(context);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      Map<String, dynamic>? session;
+      List<String> nodes = const [];
+      if (bindings != null) {
+        try {
+          session = await bindings.wearSyncRepository.readSession();
+        } catch (_) {}
+        try {
+          nodes = await bindings.wearSyncRepository.connectedDeviceNames();
+        } catch (_) {}
+      }
+      if (!mounted) return;
+      final hasSession =
+          session != null &&
+          ((session['ownerUid']?.toString().isNotEmpty ?? false) ||
+              (session['email']?.toString().isNotEmpty ?? false) ||
+              (session['displayName']?.toString().isNotEmpty ?? false));
+      if (hasSession) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const WearHomeScreen()),
+          (route) => false,
+        );
+        return;
+      }
+      setState(() {
+        _errorMessage = nodes.isNotEmpty
+            ? l10n.wearWaitingPhoneSync
+            : l10n.wearPairHint;
+      });
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _continueWithGoogle() async {
     final l10n = AppLocalizations.of(context);
     final bindings = AppBindingsScope.maybeOf(context);
     final authService =
         widget.authService ?? bindings?.authService ?? AuthService();
+    final authController = AuthenticationController(authService: authService);
+    final savedAccounts =
+        bindings?.savedAccountsService ?? SavedAccountsService();
+    final logger = bindings?.logger ?? AppLogger();
     final profileService =
         widget.profileService ?? bindings?.profileService ?? ProfileService();
     final isWatch = WearModeScope.isWatch(context);
@@ -111,7 +168,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     try {
       // One Google UI only: the full account picker, which also offers
       // "Add another account".
-      final GoogleAccount account = await authService.signInWithGoogleAccount();
+      final GoogleAccount account = await authController
+          .signInWithGoogleAccount(
+            allowBrowserFallback: !isWatch,
+            onBrowserFallback: (error) => logger.warning(
+              'Native Google sign-in unavailable; falling back to browser flow',
+              data: {'code': error.code.name},
+            ),
+          );
       final credential = account.credential;
       final user = credential.user;
       if (user == null) {
@@ -132,6 +196,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         }
       } catch (_) {
         // The account chooser fields are passed to the next screen anyway.
+      }
+      try {
+        await savedAccounts.add(
+          SavedAccount(
+            uid: user.uid,
+            email: account.email ?? user.email ?? '',
+            displayName: account.displayName ?? user.displayName ?? '',
+            photoUrl: account.photoUrl ?? user.photoURL ?? '',
+          ),
+        );
+      } catch (_) {
+        // Remembering accounts locally is best-effort.
       }
 
       if (!mounted) return;
@@ -180,36 +256,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         (route) => false,
       );
     } on GoogleSignInException catch (error) {
-      debugPrint('Google sign-in failed: ${error.code} - ${error.description}');
+      logger.error(
+        'Google sign-in failed',
+        data: {'code': error.code.name, 'description': error.description},
+      );
       if (!mounted) return;
+      if (error.code == GoogleSignInExceptionCode.canceled) {
+        return;
+      }
       final unsupportedOnWatch =
           isWatch &&
           (error.code == GoogleSignInExceptionCode.unknownError ||
               error.code ==
                   GoogleSignInExceptionCode.providerConfigurationError ||
-              error.code == GoogleSignInExceptionCode.uiUnavailable);
+              error.code == GoogleSignInExceptionCode.uiUnavailable ||
+              error.code == GoogleSignInExceptionCode.interrupted);
       final detail = (error.description ?? '').trim();
       setState(() {
         _errorMessage = unsupportedOnWatch
             ? l10n.wearSignInUnavailable
-            : (detail.isEmpty
-                  ? '${l10n.loginFailed} (${error.code.name})'
-                  : '${l10n.loginFailed} (${error.code.name}: $detail)');
+            : (isWatch
+                  ? l10n.wearSignInUnavailable
+                  : (detail.isEmpty
+                        ? '${l10n.loginFailed} (${error.code.name})'
+                        : '${l10n.loginFailed} (${error.code.name}: $detail)'));
       });
     } on FirebaseAuthException catch (error) {
-      debugPrint('Google sign-in failed: ${error.code}');
+      logger.error('Google sign-in failed', data: {'code': error.code});
       if (!mounted) return;
       setState(() {
         // Firebase messages are English-only; the UI stays in ID or EN.
         _errorMessage = '${l10n.loginFailed} (${error.code})';
       });
     } catch (error) {
-      debugPrint('Google sign-in failed: ${error.runtimeType}: $error');
+      logger.error('Google sign-in failed', error: error);
       if (!mounted) return;
       setState(() {
         _errorMessage = l10n.loginFailed;
       });
     } finally {
+      authController.dispose();
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -366,14 +452,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l10n = AppLocalizations.of(context);
     if (WearModeScope.isWatch(context)) {
       return WearScaffold(
-        title: l10n.wearSignIn,
+        title: l10n.wearConnectedDevice,
         showBackButton: true,
         children: [
-          Center(
-            child: Image.asset(
+          const Center(
+            child: AppAssetImage(
               'assets/logo/logo-foreground.png',
-              width: 30,
-              height: 30,
+              size: 30,
+              fallbackIcon: Icons.fitness_center,
             ),
           ),
           const SizedBox(height: 6),
@@ -386,16 +472,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.wearPhoneAccountHint,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: FitSenseTheme.muted,
+              fontSize: 10,
+              height: 1.3,
+            ),
+          ),
           if (_errorMessage != null) ...[
             const SizedBox(height: 8),
             WearCard(
-              borderColor: const Color(0xFFFF453A),
+              borderColor: FitSenseTheme.orange,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFFFF8A80),
+                  color: FitSenseTheme.orange,
                   fontSize: 10,
                   height: 1.3,
                 ),
@@ -403,34 +499,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ],
           const SizedBox(height: 10),
+          WearActionButton(
+            label: _isLoading ? '…' : l10n.wearSyncFromPhone,
+            icon: Icons.phonelink_ring,
+            backgroundColor: FitSenseTheme.orange,
+            foregroundColor: FitSenseTheme.ink,
+            onPressed: _isLoading ? null : _syncFromPairedPhone,
+          ),
+          const SizedBox(height: 8),
+          WearActionButton(
+            label: l10n.wearLinkWithCode,
+            icon: Icons.pin_outlined,
+            backgroundColor: FitSenseTheme.lime,
+            foregroundColor: FitSenseTheme.ink,
+            onPressed: _isLoading
+                ? null
+                : () async {
+                    final linked = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute<bool>(
+                        builder: (_) => const WearLinkCodeScreen(),
+                      ),
+                    );
+                    if (linked == true && context.mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const WearHomeScreen(),
+                        ),
+                        (route) => false,
+                      );
+                    }
+                  },
+          ),
+          const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _isLoading ? null : _continueWithGoogle,
-              icon: _isLoading
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: FitSenseTheme.ink,
-                      ),
-                    )
-                  : Image.asset(
-                      'assets/icons/images/google/google.png',
-                      width: 18,
-                      height: 18,
-                    ),
-              label: Text(
-                l10n.continueWithGoogle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-              style: FilledButton.styleFrom(
-                backgroundColor: FitSenseTheme.orange,
-                foregroundColor: FitSenseTheme.ink,
-                minimumSize: const Size(48, 48),
+            child: OutlinedButton(
+              onPressed: _isLoading ? null : _continueLocalMode,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: FitSenseTheme.muted),
+                minimumSize: const Size(48, 44),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 10,
@@ -439,10 +547,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 textStyle: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   fontFamily: 'Instrument Sans',
                 ),
+              ),
+              child: Text(
+                l10n.wearContinueLocalMode,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
             ),
           ),
@@ -578,10 +692,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                             strokeWidth: 2,
                                           ),
                                         )
-                                      : Image.asset(
+                                      : const AppAssetImage(
                                           'assets/icons/images/google/google.png',
-                                          width: 17,
-                                          height: 17,
+                                          size: 17,
+                                          fallbackIcon: Icons.login,
                                         ),
                                   label: Text(
                                     _isLoading
