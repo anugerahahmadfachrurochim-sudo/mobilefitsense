@@ -1,8 +1,12 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_point.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> helpFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'help';
   return [
     fallbackItem(
@@ -10,13 +14,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'hero',
-      title: en ? 'Help & about' : 'Bantuan & tentang',
-      subtitle: en
-          ? 'Find answers, contact support, and understand your FitSense build.'
-          : 'Temukan jawaban, hubungi dukungan, dan pahami versi FitSense.',
-      body: en
-          ? 'The help center combines usage answers, screening limits, account support, licenses, and version information.'
-          : 'Pusat bantuan menyatukan jawaban penggunaan, batasan skrining, dukungan akun, lisensi, dan informasi versi.',
+      title: l10n.settingsFallback('settings_fallback.help.1'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.2'),
+      body: l10n.settingsFallback('settings_fallback.help.3'),
       order: 10,
     ),
     fallbackItem(
@@ -24,13 +24,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'section',
-      title: en ? 'Help center' : 'Pusat bantuan',
-      subtitle: en
-          ? 'Read the answers below before contacting support.'
-          : 'Baca jawaban di bawah sebelum menghubungi dukungan.',
-      body: en
-          ? 'Never include passwords, tokens, or another person’s medical data in a support message.'
-          : 'Jangan sertakan password, token, atau data medis orang lain dalam pesan dukungan.',
+      title: l10n.settingsFallback('settings_fallback.help.4'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.5'),
+      body: l10n.settingsFallback('settings_fallback.help.6'),
       order: 15,
     ),
     fallbackItem(
@@ -38,12 +34,8 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'faq',
       type: 'section',
-      title: en
-          ? 'Frequently asked questions'
-          : 'Pertanyaan yang sering ditanyakan',
-      subtitle: en
-          ? 'Structured answers for common account and health questions.'
-          : 'Jawaban terstruktur untuk pertanyaan akun dan kesehatan.',
+      title: l10n.settingsFallback('settings_fallback.help.7'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.8'),
       order: 18,
     ),
     fallbackItem(
@@ -51,31 +43,21 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'faq',
       type: 'faq',
-      title: en
-          ? 'How do I change my profile?'
-          : 'Bagaimana cara mengubah profil?',
-      subtitle: en
-          ? 'Open Profile, choose Edit profile, and save.'
-          : 'Buka Profil, pilih Edit profil, lalu simpan.',
-      body: en
-          ? 'Complete the available fields and read the result message after saving.'
-          : 'Lengkapi field yang tersedia dan baca pesan hasil setelah menyimpan.',
+      title: l10n.settingsFallback('settings_fallback.help.9'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.10'),
+      body: l10n.settingsFallback('settings_fallback.help.11'),
       points: [
         SettingsContentPoint(
-          title: en ? 'Step 1' : 'Langkah 1',
-          body: en
-              ? 'Open Profile from main navigation.'
-              : 'Buka Profil dari navigasi utama.',
+          title: l10n.settingsFallback('settings_fallback.help.12'),
+          body: l10n.settingsFallback('settings_fallback.help.13'),
         ),
         SettingsContentPoint(
-          title: en ? 'Step 2' : 'Langkah 2',
-          body: en
-              ? 'Tap Edit profile and update the fields.'
-              : 'Tekan Edit profil dan ubah field.',
+          title: l10n.settingsFallback('settings_fallback.help.14'),
+          body: l10n.settingsFallback('settings_fallback.help.15'),
         ),
         SettingsContentPoint(
-          title: en ? 'Step 3' : 'Langkah 3',
-          body: en ? 'Tap Save changes.' : 'Tekan Simpan perubahan.',
+          title: l10n.settingsFallback('settings_fallback.help.16'),
+          body: l10n.settingsFallback('settings_fallback.help.17'),
         ),
       ],
       order: 20,
@@ -85,15 +67,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'faq',
       type: 'faq',
-      title: en
-          ? 'Why are notifications not appearing?'
-          : 'Mengapa notifikasi tidak muncul?',
-      subtitle: en
-          ? 'Check app switches, system permission, Do Not Disturb, battery, and connectivity.'
-          : 'Periksa switch aplikasi, izin sistem, Jangan Ganggu, baterai, dan koneksi.',
-      body: en
-          ? 'An enabled preference does not guarantee that the operating system will show a notification.'
-          : 'Preferensi aktif tidak menjamin sistem operasi akan menampilkan notifikasi.',
+      title: l10n.settingsFallback('settings_fallback.help.18'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.19'),
+      body: l10n.settingsFallback('settings_fallback.help.20'),
       order: 30,
     ),
     fallbackItem(
@@ -101,15 +77,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'faq',
       type: 'faq',
-      title: en
-          ? 'Are health results diagnoses?'
-          : 'Apakah hasil kesehatan adalah diagnosis?',
-      subtitle: en
-          ? 'No. FitSense results are screening and education.'
-          : 'Tidak. Hasil FitSense adalah skrining dan edukasi.',
-      body: en
-          ? 'The system may abstain when evidence is insufficient. Seek medical help for severe or worsening symptoms.'
-          : 'Sistem dapat abstain saat bukti tidak cukup. Cari bantuan medis untuk gejala berat atau memburuk.',
+      title: l10n.settingsFallback('settings_fallback.help.21'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.22'),
+      body: l10n.settingsFallback('settings_fallback.help.23'),
       order: 40,
     ),
     fallbackItem(
@@ -117,13 +87,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'faq',
       type: 'faq',
-      title: en ? 'How do I delete my data?' : 'Bagaimana cara menghapus data?',
-      subtitle: en
-          ? 'Use Export data before choosing Delete account.'
-          : 'Gunakan Ekspor data sebelum memilih Hapus akun.',
-      body: en
-          ? 'Deletion requires confirmation and may require a recent Firebase login.'
-          : 'Penghapusan memerlukan konfirmasi dan dapat meminta login ulang Firebase.',
+      title: l10n.settingsFallback('settings_fallback.help.24'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.25'),
+      body: l10n.settingsFallback('settings_fallback.help.26'),
       order: 50,
     ),
     fallbackItem(
@@ -131,13 +97,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'support',
       type: 'action',
-      title: en ? 'Contact support' : 'Hubungi dukungan',
-      subtitle: en
-          ? 'Send your account email and the steps you already tried.'
-          : 'Kirim email akun dan langkah yang sudah dicoba.',
-      body: en
-          ? 'Email support@fitsense.app. Remove passwords, tokens, and unnecessary personal information from attachments.'
-          : 'Email support@fitsense.app. Hapus password, token, dan informasi pribadi yang tidak diperlukan dari lampiran.',
+      title: l10n.settingsFallback('settings_fallback.help.27'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.28'),
+      body: l10n.settingsFallback('settings_fallback.help.29'),
       order: 60,
     ),
     fallbackItem(
@@ -145,13 +107,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'about',
       type: 'action',
-      title: en ? 'Open-source licenses' : 'Lisensi open source',
-      subtitle: en
-          ? 'View Flutter and dependency licenses used by the app.'
-          : 'Lihat lisensi Flutter dan dependency yang digunakan aplikasi.',
-      body: en
-          ? 'Licenses are shown for transparent attribution of software components.'
-          : 'Lisensi ditampilkan sebagai atribusi transparan komponen perangkat lunak.',
+      title: l10n.settingsFallback('settings_fallback.help.30'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.31'),
+      body: l10n.settingsFallback('settings_fallback.help.32'),
       order: 70,
     ),
     fallbackItem(
@@ -159,13 +117,9 @@ List<SettingsContentItem> helpFallback(bool en) {
       page: page,
       section: 'about',
       type: 'action',
-      title: en ? 'App version' : 'Versi aplikasi',
-      subtitle: en
-          ? 'Check the version when reporting a problem.'
-          : 'Periksa versi saat melaporkan masalah.',
-      body: en
-          ? 'Include version, platform, and active language when contacting support.'
-          : 'Sertakan versi, platform, dan bahasa aktif saat menghubungi dukungan.',
+      title: l10n.settingsFallback('settings_fallback.help.33'),
+      subtitle: l10n.settingsFallback('settings_fallback.help.34'),
+      body: l10n.settingsFallback('settings_fallback.help.35'),
       order: 80,
     ),
   ];

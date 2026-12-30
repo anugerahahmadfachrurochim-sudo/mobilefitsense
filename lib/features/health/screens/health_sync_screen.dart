@@ -10,6 +10,10 @@ import 'package:mobile/common/widgets/app_card.dart';
 import 'package:mobile/common/widgets/metric_stat_card.dart';
 import 'package:mobile/data/repositories/wear_link_repository.dart';
 import 'package:mobile/data/services/platform_health_service.dart';
+import 'package:mobile/features/activity/screens/activity_screen.dart';
+import 'package:mobile/features/mindfulness/screens/calm_screen.dart';
+import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
+import 'package:mobile/features/sleep/screens/sleep_screen.dart';
 import 'package:mobile/features/wear/services/wear_local_store.dart';
 import 'package:mobile/localization/app_localizations.dart';
 
@@ -268,6 +272,8 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
             if (home.activeMinuteTarget > 0)
               'activeMinuteTarget': home.activeMinuteTarget,
             'caloriesBurned': home.caloriesBurned,
+            if (snapshot != null && snapshot.calories > 0)
+              'platformCalories': snapshot.calories,
             'averageHeartRate': (heartRate != null && heartRate > 0)
                 ? heartRate
                 : home.averageHeartRate,
@@ -279,6 +285,10 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
             if (sleepMinutes > 0) 'sleepMinutes': sleepMinutes,
             if (distanceMeters > 0) 'distanceMeters': distanceMeters,
             'oxygenSaturation': ?oxygenSaturation,
+            if ((snapshot?.weightKg ?? home.weightKg) != null)
+              'weightKg': snapshot?.weightKg ?? home.weightKg,
+            if (home.heightCm != null && home.heightCm! > 0)
+              'heightCm': home.heightCm,
             'updatedAt': DateTime.now().toUtc().toIso8601String(),
           });
         } catch (_) {
@@ -415,11 +425,7 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
                   Icon(Icons.info_outline, color: scheme.error),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      l10n.isIndonesian
-                          ? 'Sinkronisasi kesehatan sedang dinonaktifkan sementara.'
-                          : 'Health sync is temporarily disabled.',
-                    ),
+                    child: Text(l10n.healthSyncDisabled),
                   ),
                 ],
               ),
@@ -656,7 +662,11 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: const Icon(Icons.watch_outlined),
-                        title: Text(device.deviceName),
+                        title: Text(
+                          device.deviceName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         subtitle: Text(
                           device.email.isNotEmpty
                               ? device.email
@@ -846,6 +856,71 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
               ),
             ],
           ],
+          const SizedBox(height: 20),
+          Text(
+            l10n.wellnessEcosystemTitle,
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.wellnessEcosystemBody,
+                  style: const TextStyle(height: 1.45),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    ActionChip(
+                      avatar: const Icon(Icons.restaurant_outlined, size: 16),
+                      label: const Text('MyFitnessPal'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NutritionScreen(),
+                        ),
+                      ),
+                    ),
+                    ActionChip(
+                      avatar: const Icon(
+                        Icons.self_improvement_outlined,
+                        size: 16,
+                      ),
+                      label: const Text('Calm'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CalmScreen(),
+                        ),
+                      ),
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.route_outlined, size: 16),
+                      label: const Text('Strava GPX'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ActivityScreen(),
+                        ),
+                      ),
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.bedtime_outlined, size: 16),
+                      label: const Text('Sleep Cycle'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SleepScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

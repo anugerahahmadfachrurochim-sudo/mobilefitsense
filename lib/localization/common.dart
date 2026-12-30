@@ -14,6 +14,13 @@ const Map<String, String> commonId = {
   'common.no_results': 'Tidak ada hasil',
   'common.copy_email': 'Salin email',
   'common.email_copied': 'Email disalin ke clipboard.',
+  'common.maintenance_banner':
+      'Layanan sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.',
+  'common.sex_male': 'Laki-laki',
+  'common.sex_female': 'Perempuan',
+  'common.sex_other': 'Lainnya',
+  'common.rules_engine': 'Aturan',
+  'common.calories_per_min_unit': 'kalori/mnt',
 };
 
 const Map<String, String> commonEn = {
@@ -28,6 +35,13 @@ const Map<String, String> commonEn = {
   'common.no_results': 'No results',
   'common.copy_email': 'Copy email',
   'common.email_copied': 'Email copied to clipboard.',
+  'common.maintenance_banner':
+      'Service maintenance is in progress. Some features may be limited.',
+  'common.sex_male': 'Male',
+  'common.sex_female': 'Female',
+  'common.sex_other': 'Other',
+  'common.rules_engine': 'Rules',
+  'common.calories_per_min_unit': 'calories/min',
 };
 
 extension CommonText on AppLocalizations {
@@ -43,4 +57,13 @@ extension CommonText on AppLocalizations {
   String get noResults => _text('common.no_results', commonId, commonEn);
   String get copyEmail => _text('common.copy_email', commonId, commonEn);
   String get emailCopied => _text('common.email_copied', commonId, commonEn);
+  String get maintenanceBanner =>
+      _text('common.maintenance_banner', commonId, commonEn);
+  String get sexMale => _text('common.sex_male', commonId, commonEn);
+  String get sexFemale => _text('common.sex_female', commonId, commonEn);
+  String get sexOther => _text('common.sex_other', commonId, commonEn);
+  String get rulesEngineLabel =>
+      _text('common.rules_engine', commonId, commonEn);
+  String get caloriesPerMinUnit =>
+      _text('common.calories_per_min_unit', commonId, commonEn);
 }

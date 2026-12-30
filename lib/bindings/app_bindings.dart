@@ -17,6 +17,8 @@ import '../data/repositories/home_repository.dart';
 import '../data/repositories/insights_repository.dart';
 import '../data/repositories/motion_prediction_repository.dart';
 import '../data/repositories/nutrition_repository.dart';
+import '../data/repositories/mindfulness_repository.dart';
+import '../data/repositories/sleep_repository.dart';
 import '../data/repositories/notification_repository.dart';
 import '../data/repositories/personalization_repository.dart';
 import '../data/repositories/progress_repository.dart';
@@ -202,6 +204,20 @@ class AppBindings {
   );
 
   NutritionRepository get nutritionRepository => NutritionRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  SleepRepository get sleepRepository => SleepRepository(
+    apiClient: apiClient,
+    cacheService: cacheService,
+    syncService: syncService,
+    uidProvider: uidProvider,
+  );
+
+  MindfulnessRepository get mindfulnessRepository => MindfulnessRepository(
     apiClient: apiClient,
     cacheService: cacheService,
     syncService: syncService,

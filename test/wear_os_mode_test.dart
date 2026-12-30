@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile/app.dart';
+import 'package:mobile/common/widgets/glass_search_field.dart';
 import 'package:mobile/data/services/wear_device_service.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
 import 'package:mobile/features/wear/wear.dart';
@@ -284,5 +285,88 @@ void main() {
 
     expect(find.text('Minimal 1 menit untuk disimpan.'), findsOneWidget);
     expect(find.text('Simpan'), findsNothing);
+  });
+
+  testWidgets('GlassSearchField uses compact 40px height', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: GlassSearchField(hint: 'Search', onChanged: (_) {}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final box = tester.getSize(find.byType(GlassSearchField));
+    expect(box.height, 40);
+  });
+
+  testWidgets('WearSettingsScreen exposes full mobile-parity sections', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(240, 320);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrapWear(const WearSettingsScreen(), locale: const Locale('id')),
+    );
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).first;
+    for (final label in [
+      'Notifikasi',
+      'Akun & Profil',
+      'Kesehatan & Data',
+      'Tampilan OLED',
+      'Privasi & Keamanan',
+      'Bantuan & Tentang',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        80,
+        scrollable: scrollable,
+      );
+      expect(find.text(label), findsOneWidget);
+    }
+
+    await tester.scrollUntilVisible(
+      find.text('Notifikasi'),
+      -80,
+      scrollable: scrollable,
+    );
+    await tester.tap(find.text('Notifikasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pengingat Olahraga'), findsOneWidget);
+    expect(find.text('Jam Tenang'), findsOneWidget);
+  });
+
+  testWidgets('WearGoalsScreen, WearHistoryScreen, and WearInsightsScreen render', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(240, 320);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      _wrapWear(const WearGoalsScreen(), locale: const Locale('id')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Target & Tujuan'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrapWear(const WearHistoryScreen(), locale: const Locale('id')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Riwayat Aktivitas'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _wrapWear(const WearInsightsScreen(), locale: const Locale('id')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Insight & Peringatan'), findsWidgets);
+    expect(find.text('Peringatan Kesehatan'), findsOneWidget);
   });
 }

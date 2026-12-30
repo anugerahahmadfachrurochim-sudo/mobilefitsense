@@ -4,7 +4,7 @@ import 'package:mobile/features/activity/models/motion_models.dart';
 import 'package:mobile/features/activity/services/on_device_activity_classifier.dart';
 
 void main() {
-  test('classifies a low-variance low-magnitude window as walking', () {
+  test('requests backend ML when no on-device model is bundled', () {
     final classifier = OnDeviceActivityClassifier();
     final window = MotionWindow(
       samples: List.generate(
@@ -27,9 +27,10 @@ void main() {
 
     final prediction = classifier.classify(window);
 
-    expect(prediction.kind, ActivityKind.walking);
-    expect(prediction.source, 'on_device');
-    expect(prediction.confidence, greaterThan(0));
+    expect(prediction.kind, ActivityKind.other);
+    expect(prediction.source, 'backend_pending');
+    expect(prediction.isUnknown, isTrue);
+    expect(prediction.confidence, 0);
   });
 
   test('returns unknown for an empty window', () {

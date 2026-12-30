@@ -73,7 +73,9 @@ class WearBridgeService {
   Future<String?> getState(String path) async {
     if (!_isAndroid) return null;
     try {
-      return await _channel.invokeMethod<String>('getState', {'path': path});
+      return await _channel
+          .invokeMethod<String>('getState', {'path': path})
+          .timeout(const Duration(seconds: 2), onTimeout: () => null);
     } on MissingPluginException {
       return null;
     } on PlatformException {

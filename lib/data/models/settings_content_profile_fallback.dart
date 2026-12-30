@@ -1,7 +1,11 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> profileFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'profile';
   return [
     fallbackItem(
@@ -9,10 +13,8 @@ List<SettingsContentItem> profileFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'note',
-      title: en ? 'Profile details' : 'Detail profil',
-      body: en
-          ? 'Complete the available fields to receive more personal recommendations.'
-          : 'Lengkapi field yang tersedia untuk mendapatkan rekomendasi yang lebih personal.',
+      title: l10n.settingsFallback('settings_fallback.profile.1'),
+      body: l10n.settingsFallback('settings_fallback.profile.2'),
       order: 10,
     ),
     fallbackItem(
@@ -20,10 +22,8 @@ List<SettingsContentItem> profileFallback(bool en) {
       page: page,
       section: 'settings',
       type: 'action',
-      title: en ? 'All settings' : 'Semua pengaturan',
-      subtitle: en
-          ? 'Account, notifications, privacy, and help.'
-          : 'Akun, notifikasi, privasi, dan bantuan.',
+      title: l10n.settingsFallback('settings_fallback.profile.3'),
+      subtitle: l10n.settingsFallback('settings_fallback.profile.4'),
       order: 20,
     ),
     fallbackItem(
@@ -31,10 +31,8 @@ List<SettingsContentItem> profileFallback(bool en) {
       page: page,
       section: 'settings',
       type: 'action',
-      title: en ? 'Notifications' : 'Notifikasi',
-      subtitle: en
-          ? 'Choose which reminders may appear on this device.'
-          : 'Pilih pengingat yang boleh muncul di perangkat ini.',
+      title: l10n.settingsFallback('settings_fallback.profile.5'),
+      subtitle: l10n.settingsFallback('settings_fallback.profile.6'),
       order: 30,
     ),
     fallbackItem(
@@ -42,10 +40,8 @@ List<SettingsContentItem> profileFallback(bool en) {
       page: page,
       section: 'settings',
       type: 'action',
-      title: en ? 'Privacy and security' : 'Privasi dan keamanan',
-      subtitle: en
-          ? 'Manage permissions, data export, and account deletion.'
-          : 'Kelola izin, ekspor data, dan penghapusan akun.',
+      title: l10n.settingsFallback('settings_fallback.profile.7'),
+      subtitle: l10n.settingsFallback('settings_fallback.profile.8'),
       order: 40,
     ),
     fallbackItem(
@@ -53,10 +49,8 @@ List<SettingsContentItem> profileFallback(bool en) {
       page: page,
       section: 'settings',
       type: 'action',
-      title: en ? 'Help center' : 'Pusat bantuan',
-      subtitle: en
-          ? 'Find answers and contact support safely.'
-          : 'Temukan jawaban dan hubungi dukungan dengan aman.',
+      title: l10n.settingsFallback('settings_fallback.profile.9'),
+      subtitle: l10n.settingsFallback('settings_fallback.profile.10'),
       order: 50,
     ),
   ];

@@ -1,7 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:mobile/features/activity/activity_labels.dart';
 import 'package:mobile/features/activity/models/activity_models.dart';
+import 'package:mobile/features/activity/services/gpx_exporter.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/formatters/app_formatters.dart';
 
@@ -114,6 +116,42 @@ class ActivityDetailScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => _exportGpx(context, l10n),
+              icon: const Icon(Icons.route_outlined),
+              label: Text(l10n.wellnessExportGpx),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _exportGpx(BuildContext context, AppLocalizations l10n) async {
+    final gpx = buildActivityGpx(record);
+    await Clipboard.setData(ClipboardData(text: gpx));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.wellnessGpxCopied)),
+    );
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.wellnessGpxPreview),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            gpx,
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.close),
           ),
         ],
       ),

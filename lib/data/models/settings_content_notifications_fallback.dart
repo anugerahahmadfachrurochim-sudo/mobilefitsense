@@ -1,8 +1,12 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_point.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> notificationsFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'notifications';
   return [
     fallbackItem(
@@ -10,19 +14,13 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'hero',
-      title: en ? 'Notification settings' : 'Pengaturan notifikasi',
-      subtitle: en
-          ? 'Choose which reminders and information may appear on this device.'
-          : 'Pilih pengingat dan informasi yang boleh muncul di perangkat ini.',
-      body: en
-          ? 'Preferences are stored locally. System permission and push delivery still depend on device settings and available services.'
-          : 'Preferensi disimpan secara lokal. Izin sistem dan pengiriman push tetap bergantung pada pengaturan perangkat dan layanan yang tersedia.',
+      title: l10n.settingsFallback('settings_fallback.notifications.1'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.2'),
+      body: l10n.settingsFallback('settings_fallback.notifications.3'),
       points: [
         SettingsContentPoint(
-          title: en ? 'Change anytime' : 'Ubah kapan saja',
-          body: en
-              ? 'Turning off a category does not delete your history.'
-              : 'Mematikan kategori tidak menghapus riwayatmu.',
+          title: l10n.settingsFallback('settings_fallback.notifications.4'),
+          body: l10n.settingsFallback('settings_fallback.notifications.5'),
         ),
       ],
       order: 10,
@@ -32,13 +30,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'categories',
       type: 'switch',
-      title: en ? 'Notification center' : 'Pusat notifikasi',
-      subtitle: en
-          ? 'Enable or disable notification categories.'
-          : 'Aktifkan atau nonaktifkan kategori notifikasi.',
-      body: en
-          ? 'Category preferences remain saved when the master switch is off.'
-          : 'Preferensi kategori tetap tersimpan saat switch utama dimatikan.',
+      title: l10n.settingsFallback('settings_fallback.notifications.6'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.7'),
+      body: l10n.settingsFallback('settings_fallback.notifications.8'),
       order: 20,
     ),
     fallbackItem(
@@ -46,13 +40,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'categories',
       type: 'switch',
-      title: en ? 'Workout reminders' : 'Pengingat latihan',
-      subtitle: en
-          ? 'Reminders for sessions, warm-ups, and rest.'
-          : 'Pengingat sesi, pemanasan, dan istirahat.',
-      body: en
-          ? 'Use reminders to support consistency without forcing a target.'
-          : 'Gunakan pengingat untuk menjaga konsistensi tanpa memaksa target.',
+      title: l10n.settingsFallback('settings_fallback.notifications.9'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.10'),
+      body: l10n.settingsFallback('settings_fallback.notifications.11'),
       order: 30,
     ),
     fallbackItem(
@@ -60,13 +50,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'categories',
       type: 'switch',
-      title: en ? 'Health alerts' : 'Peringatan kesehatan',
-      subtitle: en
-          ? 'Reminders to review measurements and screening results.'
-          : 'Pengingat untuk meninjau pengukuran dan hasil skrining.',
-      body: en
-          ? 'Alerts are informational, not diagnoses.'
-          : 'Peringatan bersifat informasional, bukan diagnosis.',
+      title: l10n.settingsFallback('settings_fallback.notifications.12'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.13'),
+      body: l10n.settingsFallback('settings_fallback.notifications.14'),
       order: 40,
     ),
     fallbackItem(
@@ -74,11 +60,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'categories',
       type: 'switch',
-      title: en ? 'Weekly insights' : 'Insight mingguan',
-      subtitle: en
-          ? 'A weekly summary of habits and progress.'
-          : 'Ringkasan kebiasaan dan progres mingguan.',
-      body: en ? 'Sparse or stale data may produce a limited summary.' : 'Data yang sedikit atau stale dapat menghasilkan ringkasan terbatas.',
+      title: l10n.settingsFallback('settings_fallback.notifications.15'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.16'),
+      body: l10n.settingsFallback('settings_fallback.notifications.17'),
       order: 50,
     ),
     fallbackItem(
@@ -86,13 +70,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'categories',
       type: 'switch',
-      title: en ? 'Promotions and product news' : 'Promosi dan produk',
-      subtitle: en
-          ? 'Product tips and new feature information.'
-          : 'Tips produk dan informasi fitur baru.',
-      body: en
-          ? 'Turning it off does not affect core features.'
-          : 'Mematikannya tidak memengaruhi fitur inti.',
+      title: l10n.settingsFallback('settings_fallback.notifications.18'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.19'),
+      body: l10n.settingsFallback('settings_fallback.notifications.20'),
       order: 60,
     ),
     fallbackItem(
@@ -100,25 +80,17 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'delivery',
       type: 'section',
-      title: en ? 'How notifications are delivered' : 'Cara notifikasi dikirim',
-      subtitle: en
-          ? 'Understand app preferences and system permission.'
-          : 'Pahami preferensi aplikasi dan izin sistem.',
-      body: en
-          ? 'The operating system can block or delay notifications to save battery.'
-          : 'Sistem operasi dapat memblokir atau menunda notifikasi untuk menghemat baterai.',
+      title: l10n.settingsFallback('settings_fallback.notifications.21'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.22'),
+      body: l10n.settingsFallback('settings_fallback.notifications.23'),
       points: [
         SettingsContentPoint(
-          title: en ? 'System permission' : 'Izin sistem',
-          body: en
-              ? 'Enable notifications in device settings.'
-              : 'Aktifkan notifikasi pada pengaturan perangkat.',
+          title: l10n.settingsFallback('settings_fallback.notifications.24'),
+          body: l10n.settingsFallback('settings_fallback.notifications.25'),
         ),
         SettingsContentPoint(
-          title: en ? 'Connectivity' : 'Koneksi',
-          body: en
-              ? 'Push delivery requires a connection and available service.'
-              : 'Push memerlukan koneksi dan layanan yang tersedia.',
+          title: l10n.settingsFallback('settings_fallback.notifications.26'),
+          body: l10n.settingsFallback('settings_fallback.notifications.27'),
         ),
       ],
       order: 70,
@@ -128,13 +100,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'delivery',
       type: 'item',
-      title: en ? 'Quiet hours' : 'Jam tenang',
-      subtitle: en
-          ? 'Delay non-urgent notifications during rest.'
-          : 'Tunda notifikasi non-darurat saat istirahat.',
-      body: en
-          ? 'Quiet hours reduce interruptions and must never delay emergency care.'
-          : 'Jam tenang mengurangi gangguan dan tidak boleh menunda pertolongan darurat.',
+      title: l10n.settingsFallback('settings_fallback.notifications.28'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.29'),
+      body: l10n.settingsFallback('settings_fallback.notifications.30'),
       order: 80,
     ),
     fallbackItem(
@@ -142,13 +110,9 @@ List<SettingsContentItem> notificationsFallback(bool en) {
       page: page,
       section: 'delivery',
       type: 'note',
-      title: en ? 'Preference storage' : 'Penyimpanan preferensi',
-      subtitle: en
-          ? 'Preferences are stored on this device.'
-          : 'Preferensi tersimpan di perangkat ini.',
-      body: en
-          ? 'Review all switches after changing devices or clearing app data.'
-          : 'Periksa semua switch setelah mengganti perangkat atau menghapus data aplikasi.',
+      title: l10n.settingsFallback('settings_fallback.notifications.31'),
+      subtitle: l10n.settingsFallback('settings_fallback.notifications.32'),
+      body: l10n.settingsFallback('settings_fallback.notifications.33'),
       order: 90,
     ),
   ];

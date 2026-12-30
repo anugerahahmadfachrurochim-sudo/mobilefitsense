@@ -1,7 +1,11 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> settingsFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'settings';
   return [
     fallbackItem(
@@ -9,13 +13,9 @@ List<SettingsContentItem> settingsFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'hero',
-      title: en ? 'Settings center' : 'Pusat pengaturan',
-      subtitle: en
-          ? 'Manage your FitSense account, preferences, and data controls.'
-          : 'Kelola akun FitSense, preferensi, dan kontrol datamu.',
-      body: en
-          ? 'Local preferences remain on this device. Profile and account actions use the connected services when available.'
-          : 'Preferensi lokal tersimpan di perangkat ini. Aksi profil dan akun memakai layanan terhubung saat tersedia.',
+      title: l10n.settingsFallback('settings_fallback.settings.1'),
+      subtitle: l10n.settingsFallback('settings_fallback.settings.2'),
+      body: l10n.settingsFallback('settings_fallback.settings.3'),
       order: 10,
     ),
     fallbackItem(
@@ -23,10 +23,8 @@ List<SettingsContentItem> settingsFallback(bool en) {
       page: page,
       section: 'sections',
       type: 'action',
-      title: en ? 'Account' : 'Akun',
-      subtitle: en
-          ? 'Edit profile, language, appearance, and account security.'
-          : 'Edit profil, bahasa, tampilan, dan keamanan akun.',
+      title: l10n.settingsFallback('settings_fallback.settings.4'),
+      subtitle: l10n.settingsFallback('settings_fallback.settings.5'),
       order: 20,
     ),
     fallbackItem(
@@ -34,10 +32,8 @@ List<SettingsContentItem> settingsFallback(bool en) {
       page: page,
       section: 'sections',
       type: 'action',
-      title: en ? 'Notifications' : 'Notifikasi',
-      subtitle: en
-          ? 'Save reminders and insight preferences on this device.'
-          : 'Simpan preferensi pengingat dan insight di perangkat ini.',
+      title: l10n.settingsFallback('settings_fallback.settings.6'),
+      subtitle: l10n.settingsFallback('settings_fallback.settings.7'),
       order: 30,
     ),
     fallbackItem(
@@ -45,10 +41,8 @@ List<SettingsContentItem> settingsFallback(bool en) {
       page: page,
       section: 'sections',
       type: 'action',
-      title: en ? 'Health & data' : 'Kesehatan & data',
-      subtitle: en
-          ? 'Open body metrics, history, screening, and nutrition.'
-          : 'Buka data tubuh, riwayat, skrining, dan nutrisi.',
+      title: l10n.settingsFallback('settings_fallback.settings.8'),
+      subtitle: l10n.settingsFallback('settings_fallback.settings.9'),
       order: 40,
     ),
     fallbackItem(
@@ -56,10 +50,8 @@ List<SettingsContentItem> settingsFallback(bool en) {
       page: page,
       section: 'sections',
       type: 'action',
-      title: en ? 'Privacy & security' : 'Privasi & keamanan',
-      subtitle: en
-          ? 'Review permissions, policy, export, and deletion.'
-          : 'Tinjau izin, kebijakan, ekspor, dan penghapusan.',
+      title: l10n.settingsFallback('settings_fallback.settings.10'),
+      subtitle: l10n.settingsFallback('settings_fallback.settings.11'),
       order: 50,
     ),
     fallbackItem(
@@ -67,10 +59,8 @@ List<SettingsContentItem> settingsFallback(bool en) {
       page: page,
       section: 'sections',
       type: 'action',
-      title: en ? 'Help & about' : 'Bantuan & tentang',
-      subtitle: en
-          ? 'Read FAQs, support details, licenses, and version information.'
-          : 'Baca FAQ, dukungan, lisensi, dan informasi versi.',
+      title: l10n.settingsFallback('settings_fallback.settings.12'),
+      subtitle: l10n.settingsFallback('settings_fallback.settings.13'),
       order: 60,
     ),
   ];

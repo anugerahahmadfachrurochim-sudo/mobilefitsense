@@ -31,6 +31,19 @@ class ActivityRepository extends OfflineAwareRepository {
     );
   }
 
+  Future<Map<String, dynamic>> getAnalysis({
+    DateTime? from,
+    DateTime? to,
+  }) {
+    return apiClient.getJson(
+      '/api/activity/analysis',
+      queryParameters: {
+        if (from != null) 'from': from.toUtc().toIso8601String(),
+        if (to != null) 'to': to.toUtc().toIso8601String(),
+      },
+    );
+  }
+
   Future<ActivityRecord> logActivity(
     ActivityLogInput input, {
     String? idempotencyKey,

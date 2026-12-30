@@ -1,8 +1,12 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_point.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> accountFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'account';
   return [
     fallbackItem(
@@ -10,25 +14,17 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'hero',
-      title: en ? 'Account settings' : 'Pengaturan akun',
-      subtitle: en
-          ? 'Manage your identity, preferences, and the way FitSense interacts with you.'
-          : 'Kelola identitas, preferensi, dan cara FitSense berinteraksi denganmu.',
-      body: en
-          ? 'Use this page to keep account information accurate. A complete profile helps FitSense create more relevant recommendations without turning them into a medical diagnosis.'
-          : 'Gunakan halaman ini untuk memastikan informasi akun tetap akurat. Profil yang lengkap membantu FitSense menyusun rekomendasi yang lebih relevan tanpa mengubahnya menjadi diagnosis medis.',
+      title: l10n.settingsFallback('settings_fallback.account.1'),
+      subtitle: l10n.settingsFallback('settings_fallback.account.2'),
+      body: l10n.settingsFallback('settings_fallback.account.3'),
       points: [
         SettingsContentPoint(
-          title: en ? 'Consistent profile' : 'Profil yang konsisten',
-          body: en
-              ? 'Your name, goals, and body data provide context for personalization.'
-              : 'Nama, tujuan, dan data tubuh menjadi konteks personalisasi.',
+          title: l10n.settingsFallback('settings_fallback.account.4'),
+          body: l10n.settingsFallback('settings_fallback.account.5'),
         ),
         SettingsContentPoint(
-          title: en ? 'You stay in control' : 'Kamu tetap memegang kendali',
-          body: en
-              ? 'Update your profile or sign out whenever you need.'
-              : 'Perbarui profil atau keluar dari akun kapan pun kamu perlu.',
+          title: l10n.settingsFallback('settings_fallback.account.6'),
+          body: l10n.settingsFallback('settings_fallback.account.7'),
         ),
       ],
       order: 10,
@@ -38,25 +34,17 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'profile',
       type: 'item',
-      title: en ? 'Edit profile' : 'Edit profil',
-      subtitle: en
-          ? 'Update your name, username, body data, goals, and activity level.'
-          : 'Perbarui nama, username, data tubuh, tujuan, dan tingkat aktivitas.',
-      body: en
-          ? 'Complete information gradually. Unknown body data can remain empty; FitSense will not invent values you have not measured.'
-          : 'Lengkapi informasi secara bertahap. Data tubuh yang belum diketahui boleh kosong; FitSense tidak akan menebak nilai yang belum kamu ukur.',
+      title: l10n.settingsFallback('settings_fallback.account.8'),
+      subtitle: l10n.settingsFallback('settings_fallback.account.9'),
+      body: l10n.settingsFallback('settings_fallback.account.10'),
       points: [
         SettingsContentPoint(
-          title: en ? 'Use current data' : 'Gunakan data terbaru',
-          body: en
-              ? 'Enter height and weight with the correct units.'
-              : 'Masukkan tinggi dan berat dengan satuan yang benar.',
+          title: l10n.settingsFallback('settings_fallback.account.11'),
+          body: l10n.settingsFallback('settings_fallback.account.12'),
         ),
         SettingsContentPoint(
-          title: en ? 'Review goals' : 'Tinjau tujuan',
-          body: en
-              ? 'Change goals when your priorities or routine change.'
-              : 'Ubah tujuan saat prioritas atau rutinitasmu berubah.',
+          title: l10n.settingsFallback('settings_fallback.account.13'),
+          body: l10n.settingsFallback('settings_fallback.account.14'),
         ),
       ],
       order: 20,
@@ -66,13 +54,9 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'profile',
       type: 'item',
-      title: en ? 'Google account' : 'Akun Google',
-      subtitle: en
-          ? 'The Google account used to sign in to FitSense.'
-          : 'Akun Google yang dipakai untuk masuk ke FitSense.',
-      body: en
-          ? 'Never share passwords, tokens, or verification codes. Use support if you lose access to the account.'
-          : 'Jangan bagikan password, token, atau kode verifikasi. Gunakan dukungan jika kehilangan akses akun.',
+      title: l10n.settingsFallback('settings_fallback.account.15'),
+      subtitle: l10n.settingsFallback('settings_fallback.account.16'),
+      body: l10n.settingsFallback('settings_fallback.account.17'),
       order: 30,
     ),
     fallbackItem(
@@ -80,13 +64,9 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'preferences',
       type: 'item',
-      title: en ? 'Language' : 'Bahasa',
-      subtitle: en
-          ? 'Choose Bahasa Indonesia or English for the interface and backend content.'
-          : 'Pilih Bahasa Indonesia atau English untuk antarmuka dan konten backend.',
-      body: en
-          ? 'The active locale is sent to the backend so database content can be returned in your chosen language.'
-          : 'Locale aktif dikirim ke backend agar konten database dapat dikembalikan dalam bahasa pilihanmu.',
+      title: l10n.settingsFallback('settings_fallback.account.18'),
+      subtitle: l10n.settingsFallback('settings_fallback.account.19'),
+      body: l10n.settingsFallback('settings_fallback.account.20'),
       order: 40,
     ),
     fallbackItem(
@@ -94,13 +74,9 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'preferences',
       type: 'item',
-      title: en ? 'Appearance' : 'Tampilan',
-      subtitle: en
-          ? 'Choose system, light, or dark mode on this device.'
-          : 'Pilih tema sistem, terang, atau gelap di perangkat ini.',
-      body: en
-          ? 'Appearance changes the local interface only. It does not change account or health data.'
-          : 'Tampilan hanya mengubah antarmuka lokal. Pengaturan ini tidak mengubah data akun atau kesehatan.',
+      title: l10n.settingsFallback('settings_fallback.account.21'),
+      subtitle: l10n.settingsFallback('settings_fallback.account.22'),
+      body: l10n.settingsFallback('settings_fallback.account.23'),
       order: 50,
     ),
     fallbackItem(
@@ -108,19 +84,13 @@ List<SettingsContentItem> accountFallback(bool en) {
       page: page,
       section: 'security',
       type: 'note',
-      title: en ? 'Account security' : 'Keamanan akun',
-      subtitle: en
-          ? 'Protect the connected account and the device.'
-          : 'Jaga akun terhubung dan perangkatmu.',
-      body: en
-          ? 'FitSense never asks for your Google password inside the app. Sign out on a shared device so local cache and pending sync data are cleared.'
-          : 'FitSense tidak pernah meminta password Google di dalam aplikasi. Keluar dari perangkat bersama agar cache dan antrean sinkronisasi dibersihkan.',
+      title: l10n.settingsFallback('settings_fallback.account.24'),
+      subtitle: l10n.settingsFallback('settings_fallback.account.25'),
+      body: l10n.settingsFallback('settings_fallback.account.26'),
       points: [
         SettingsContentPoint(
-          title: en ? 'Use a screen lock' : 'Gunakan kunci layar',
-          body: en
-              ? 'Avoid keeping a session on an unprotected device.'
-              : 'Hindari menyimpan sesi di perangkat tanpa perlindungan.',
+          title: l10n.settingsFallback('settings_fallback.account.27'),
+          body: l10n.settingsFallback('settings_fallback.account.28'),
         ),
       ],
       order: 60,

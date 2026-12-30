@@ -23,6 +23,8 @@ import 'package:mobile/features/goals/screens/goals_screen.dart';
 import 'package:mobile/features/health_intelligence/screens/health_assessment_screen.dart';
 import 'package:mobile/features/health_intelligence/screens/symptom_checker_screen.dart';
 import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
+import 'package:mobile/features/mindfulness/screens/calm_screen.dart';
+import 'package:mobile/features/sleep/screens/sleep_screen.dart';
 import 'package:mobile/features/insights/insight_detail.dart';
 import 'package:mobile/features/insights/models/insight_models.dart';
 import 'package:mobile/features/insights/screens/insights_screen.dart';
@@ -719,7 +721,9 @@ class _HomeLoadedContent extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
+          const _RoundMenu(),
+          const SizedBox(height: 12),
           WearSummaryCard(
             summary:
                 watchSummary ??
@@ -757,7 +761,7 @@ class _HomeLoadedContent extends StatelessWidget {
             ),
             onSleepTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
-                builder: (_) => const HealthSummaryScreen(),
+                builder: (_) => const SleepScreen(),
               ),
             ),
             onCaloriesTap: () => Navigator.of(context).push(
@@ -795,8 +799,6 @@ class _HomeLoadedContent extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          const _RoundMenu(),
           const SizedBox(height: 16),
           FitSenseSectionHeader(
             title: l10n.yourMetrics,
@@ -1004,6 +1006,18 @@ _menuItems(BuildContext context) {
       color: const Color(0xFF16A34A),
     ),
     (
+      icon: Icons.bedtime_outlined,
+      label: titleCase(l10n.wellnessSleepTitle),
+      builder: (_) => const SleepScreen(),
+      color: const Color(0xFF4F46E5),
+    ),
+    (
+      icon: Icons.self_improvement_outlined,
+      label: titleCase(l10n.wellnessCalmTitle),
+      builder: (_) => const CalmScreen(),
+      color: const Color(0xFF0D9488),
+    ),
+    (
       icon: Icons.accessibility_new,
       label: titleCase(l10n.bodyMetrics),
       builder: (_) => const BodyMetricsScreen(),
@@ -1079,15 +1093,15 @@ class _RoundMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final items = _menuItems(context);
     return SizedBox(
-      height: 92,
+      height: 98,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 4),
+        separatorBuilder: (context, index) => const SizedBox(width: 6),
         itemBuilder: (context, index) {
           final item = items[index];
           return SizedBox(
-            width: 56,
+            width: 72,
             child: Column(
               children: [
                 Material(

@@ -5,8 +5,7 @@ import '../models/motion_models.dart';
 
 typedef MotionModelRunner = List<double> Function(List<double> features);
 
-/// Local motion baseline. It is intentionally deterministic and can later be
-/// replaced by the TFLite adapter without changing the session contract.
+/// Runs a bundled TFLite motion model when available.
 class OnDeviceActivityClassifier {
   const OnDeviceActivityClassifier({this.modelRunner});
 
@@ -22,6 +21,18 @@ class OnDeviceActivityClassifier {
       );
     }
 
+    // A real on-device prediction requires the bundled TFLite artifact. Until
+    // it is present, let the controller ask the ML API instead of presenting
+    // the old threshold guess as a model prediction.
+    if (modelRunner == null) {
+      return const OnDeviceActivityPrediction(
+        kind: ActivityKind.other,
+        confidence: 0,
+        source: 'backend_pending',
+        isUnknown: true,
+      );
+    }
+
     final acceleration = window.samples
         .map(
           (sample) => math.sqrt(
@@ -31,37 +42,26 @@ class OnDeviceActivityClassifier {
           ),
         )
         .toList();
-    if (modelRunner != null) {
-      final scores = modelRunner!(_modelFeatures(window, acceleration));
-      if (scores.isNotEmpty) {
-        var bestIndex = 0;
-        for (var index = 1; index < scores.length; index++) {
-          if (scores[index] > scores[bestIndex]) bestIndex = index;
-        }
-        final confidence = scores[bestIndex].clamp(0.0, 1.0).toDouble();
-        return OnDeviceActivityPrediction(
-          kind: _modelLabels[bestIndex.clamp(0, _modelLabels.length - 1)],
-          confidence: confidence,
-          source: 'on_device',
-          isUnknown: confidence < 0.5,
-          modelVersion: 'motion-tflite-v1',
-        );
-      }
+    final scores = modelRunner!(_modelFeatures(window, acceleration));
+    if (scores.length != _modelLabels.length) {
+      return const OnDeviceActivityPrediction(
+        kind: ActivityKind.other,
+        confidence: 0,
+        source: 'backend_pending',
+        isUnknown: true,
+      );
     }
-    final mean = acceleration.reduce((a, b) => a + b) / acceleration.length;
-    final variance =
-        acceleration
-            .map((value) => math.pow(value - mean, 2).toDouble())
-            .reduce((a, b) => a + b) /
-        acceleration.length;
-    final deviation = math.sqrt(variance);
-    final confidence = (1 - deviation / 4).clamp(0.1, 0.95).toDouble();
-
+    var bestIndex = 0;
+    for (var index = 1; index < scores.length; index++) {
+      if (scores[index] > scores[bestIndex]) bestIndex = index;
+    }
+    final confidence = scores[bestIndex].clamp(0.0, 1.0).toDouble();
     return OnDeviceActivityPrediction(
-      kind: deviation < 1.5 ? ActivityKind.walking : ActivityKind.running,
+      kind: _modelLabels[bestIndex],
       confidence: confidence,
       source: 'on_device',
-      isUnknown: false,
+      isUnknown: confidence < 0.5,
+      modelVersion: 'motion-tflite-v1',
     );
   }
 

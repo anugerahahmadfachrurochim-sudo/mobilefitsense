@@ -12,9 +12,15 @@ import '../services/wear_local_store.dart';
 import '../wear_mode_scope.dart';
 import '../wear_scaffold.dart';
 import '../widgets/wear_activity_rings.dart';
+import 'wear_calm_screen.dart';
+import 'wear_goals_screen.dart';
 import 'wear_health_screen.dart';
 import 'wear_heart_rate_screen.dart';
+import 'wear_history_screen.dart';
+import 'wear_insights_screen.dart';
+import 'wear_nutrition_screen.dart';
 import 'wear_settings_screen.dart';
+import 'wear_sleep_screen.dart';
 import 'wear_workout_picker_screen.dart';
 
 /// Main dashboard rendered when FitSense runs on a Wear OS watch.
@@ -323,9 +329,9 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const Text(
-                      'kcal',
-                      style: TextStyle(
+                    Text(
+                      l10n.caloriesUnit,
+                      style: const TextStyle(
                         color: FitSenseTheme.muted,
                         fontSize: 9,
                       ),
@@ -416,7 +422,7 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  '$streak ${l10n.wearDays}',
+                  l10n.wearDaysCount(streak),
                   style: const TextStyle(
                     color: FitSenseTheme.lime,
                     fontSize: 12,
@@ -448,6 +454,54 @@ class _WearHomeScreenState extends State<WearHomeScreen> {
           backgroundColor: FitSenseTheme.darkCard,
           foregroundColor: FitSenseTheme.lime,
           onPressed: () => _open(const WearHealthScreen()),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wellnessCalmTitle,
+          icon: Icons.self_improvement,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.tealAccent,
+          onPressed: () => _open(const WearCalmScreen()),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wellnessSleepTitle,
+          icon: Icons.bedtime_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.lightBlueAccent,
+          onPressed: () => _open(const WearSleepScreen()),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wellnessWearNutrition,
+          icon: Icons.restaurant_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: FitSenseTheme.orange,
+          onPressed: () => _open(const WearNutritionScreen()),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearGoals,
+          icon: Icons.flag_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.purpleAccent,
+          onPressed: () => _open(WearGoalsScreen(localStore: _localStore)),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearHistory,
+          icon: Icons.history,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.white,
+          onPressed: () => _open(WearHistoryScreen(localStore: _localStore)),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearInsights,
+          icon: Icons.auto_awesome_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: FitSenseTheme.lime,
+          onPressed: () => _open(const WearInsightsScreen()),
         ),
         const SizedBox(height: 6),
         WearActionButton(

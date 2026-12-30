@@ -175,7 +175,7 @@ const Map<String, String> goalPlanId = {
   'goal_plan.confidence_model':
       'Keyakinan {confidence}% · Model {model} · Aturan {rules}\\n{limitations}',
   'goal_plan.minutes': 'menit',
-  'goal_plan.kcal_unit': 'kkal',
+  'goal_plan.kcal_unit': 'kalori',
   'goal_plan.grams_unit': 'g',
   'goal_plan.ml_unit': 'ml',
   'goal_plan.not_available': 'Tidak tersedia',
@@ -326,7 +326,7 @@ const Map<String, String> goalPlanEn = {
   'goal_plan.confidence_model':
       'Confidence {confidence}% · Model {model} · Rules {rules}\\n{limitations}',
   'goal_plan.minutes': 'min',
-  'goal_plan.kcal_unit': 'kcal',
+  'goal_plan.kcal_unit': 'calories',
   'goal_plan.grams_unit': 'g',
   'goal_plan.ml_unit': 'ml',
   'goal_plan.not_available': 'Not available',

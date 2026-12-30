@@ -15,6 +15,8 @@ import 'package:mobile/features/health/controllers/health_controller.dart';
 import 'package:mobile/features/health/models/health_model.dart';
 import 'package:mobile/features/health/services/watch_summary_loader.dart';
 import 'package:mobile/features/nutrition/screens/nutrition_screen.dart';
+import 'package:mobile/features/mindfulness/screens/calm_screen.dart';
+import 'package:mobile/features/sleep/screens/sleep_screen.dart';
 import 'package:mobile/localization/app_localizations.dart';
 import 'package:mobile/utils/locale/reload_on_locale.dart';
 
@@ -334,8 +336,24 @@ class _HealthSummaryScreenState extends State<HealthSummaryScreen>
                   icon: Icons.restaurant_outlined,
                   color: const Color(0xFF16A34A),
                   title: l10n.nutrition,
-                  subtitle: l10n.caloriesIntake,
+                  subtitle: l10n.wellnessNutritionMfpSubtitle,
                   onTap: () => _open(const NutritionScreen()),
+                ),
+                const Divider(height: 1),
+                _BrowseTile(
+                  icon: Icons.bedtime_outlined,
+                  color: const Color(0xFF4F46E5),
+                  title: l10n.wellnessSleepTitle,
+                  subtitle: l10n.wellnessSleepSubtitle,
+                  onTap: () => _open(const SleepScreen()),
+                ),
+                const Divider(height: 1),
+                _BrowseTile(
+                  icon: Icons.self_improvement_outlined,
+                  color: const Color(0xFF0D9488),
+                  title: l10n.wellnessCalmTitle,
+                  subtitle: l10n.wellnessCalmSubtitle,
+                  onTap: () => _open(const CalmScreen()),
                 ),
                 const Divider(height: 1),
                 _BrowseTile(

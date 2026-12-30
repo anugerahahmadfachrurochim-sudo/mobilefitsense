@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mobile/bindings/app_bindings.dart';
 import 'package:mobile/common/widgets/activity_list_tile.dart';
 import 'package:mobile/common/widgets/app_asset_image.dart';
+import 'package:mobile/common/widgets/app_card.dart';
 import 'package:mobile/common/widgets/app_sheets.dart';
 import 'package:mobile/common/widgets/empty_state.dart';
 import 'package:mobile/common/widgets/error_state.dart';
@@ -37,6 +38,7 @@ class _ActivityScreenState extends State<ActivityScreen>
     with ReloadOnLocaleChange<ActivityScreen> {
   ActivityController? _controller;
   ActivityOverview? _overview;
+  Map<String, dynamic>? _analysis;
   bool _loading = true;
   bool _error = false;
 
@@ -91,6 +93,13 @@ class _ActivityScreenState extends State<ActivityScreen>
       }
       _loading = false;
     });
+    final repo = AppBindingsScope.maybeOf(context)?.activityRepository;
+    if (repo != null && widget.loader == null) {
+      try {
+        final analysis = await repo.getAnalysis();
+        if (mounted) setState(() => _analysis = analysis);
+      } catch (_) {}
+    }
   }
 
   Future<void> _openLogActivity() async {
@@ -242,6 +251,35 @@ class _ActivityScreenState extends State<ActivityScreen>
           ),
         ],
       ),
+      if (_analysis != null && (_analysis!['summary']?.toString().isNotEmpty ?? false)) ...[
+        const SizedBox(height: 12),
+        AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.auto_awesome, color: scheme.primary, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      l10n.wellnessAiActivityTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  if ((_analysis!['modelType'] ?? '').toString().isNotEmpty)
+                    Text(
+                      _analysis!['modelType'].toString(),
+                      style: TextStyle(fontSize: 10, color: scheme.primary),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(_analysis!['summary'].toString()),
+            ],
+          ),
+        ),
+      ],
       const SizedBox(height: 20),
       Text(
         l10n.recentActivity,

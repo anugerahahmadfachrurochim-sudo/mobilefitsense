@@ -204,7 +204,10 @@ class _WearWorkoutSummaryScreenState extends State<WearWorkoutSummaryScreen> {
               ),
               const SizedBox(height: 8),
               _Row(l10n.wearDuration, _formatDuration(widget.elapsed)),
-              _Row(l10n.wearCalories, '${widget.calories.round()} kcal'),
+              _Row(
+                l10n.wearCalories,
+                '${widget.calories.round()} ${l10n.caloriesUnit}',
+              ),
               if (widget.averageHeartRate != null)
                 _Row(l10n.wearAvgBpm, '${widget.averageHeartRate} bpm'),
               if (widget.distanceMeters != null)
@@ -272,16 +275,26 @@ class _Row extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: FitSenseTheme.muted, fontSize: 11),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: FitSenseTheme.muted, fontSize: 11),
+            ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.end,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

@@ -12,6 +12,7 @@ import '../services/wear_local_store.dart';
 import '../wear_mode_scope.dart';
 import '../wear_scaffold.dart';
 import 'wear_link_code_screen.dart';
+import 'wear_settings_pages.dart';
 
 /// Compact Wear OS settings for account linking (6-digit pairing code or
 /// Data Layer auto-sync), language switching, local-queue sync, and watch
@@ -300,12 +301,102 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
         ),
         const SizedBox(height: 6),
         WearActionButton(
+          label: l10n.wearSettingsNotifications,
+          icon: Icons.notifications_none_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.white,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const WearNotificationSettingsScreen(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearSettingsAccountProfile,
+          icon: Icons.person_outline,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.white,
+          onPressed: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    WearAccountSettingsScreen(localStore: _localStore),
+              ),
+            );
+            if (mounted) _load();
+          },
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearSettingsHealthData,
+          icon: Icons.health_and_safety_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.white,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  WearHealthDataSettingsScreen(localStore: _localStore),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
           label:
               '${l10n.wearLanguage}: ${l10n.isIndonesian ? 'ID' : 'EN'}',
           icon: Icons.translate,
           backgroundColor: FitSenseTheme.darkCard,
           foregroundColor: Colors.white,
           onPressed: _toggleLocale,
+        ),
+        const SizedBox(height: 6),
+        WearCard(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.wearSettingsAppearance,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.wearSettingsAppearanceDesc,
+                style: const TextStyle(
+                  color: FitSenseTheme.muted,
+                  fontSize: 9,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearSettingsPrivacySecurity,
+          icon: Icons.shield_outlined,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.white,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const WearPrivacySecurityScreen(),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        WearActionButton(
+          label: l10n.wearSettingsHelpAbout,
+          icon: Icons.help_outline,
+          backgroundColor: FitSenseTheme.darkCard,
+          foregroundColor: Colors.white,
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => WearHelpAboutScreen(device: _device),
+            ),
+          ),
         ),
         const SizedBox(height: 6),
         WearCard(
@@ -378,13 +469,34 @@ class _WearSettingsScreenState extends State<WearSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 4),
-              _InfoRow(
-                l10n.wearConnectedDevice,
-                _connectedNodes.isNotEmpty
-                    ? '${l10n.wearConnected} (${_connectedNodes.first})'
-                    : (linked != null && linked.isValid
-                          ? l10n.wearConnected
-                          : l10n.wearNotConnected),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.wearConnectedDevice,
+                      style: const TextStyle(
+                        color: FitSenseTheme.muted,
+                        fontSize: 10,
+                      ),
+                    ),
+                    Text(
+                      _connectedNodes.isNotEmpty
+                          ? '${l10n.wearConnected} (${_connectedNodes.first})'
+                          : (linked != null && linked.isValid
+                                ? l10n.wearConnected
+                                : l10n.wearNotConnected),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               _InfoRow(
                 l10n.wearWatchMode,

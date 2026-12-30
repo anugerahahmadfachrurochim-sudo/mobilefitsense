@@ -181,7 +181,7 @@ class _Body extends StatelessWidget {
                       color: rec.isMlDriven ? scheme.primaryContainer : scheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(rec.isMlDriven ? 'AI/ML' : (l10n.locale.languageCode == 'en' ? 'Rules' : 'Aturan'),
+                    child: Text(rec.isMlDriven ? 'AI/ML' : l10n.rulesEngineLabel,
                         style: TextStyle(fontSize: 10, color: rec.isMlDriven ? scheme.onPrimaryContainer : scheme.onSurfaceVariant)),
                   ),
                 ]),

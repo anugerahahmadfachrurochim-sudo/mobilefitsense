@@ -294,7 +294,7 @@ class _WearActiveWorkoutScreenState extends State<WearActiveWorkoutScreen> {
                         icon: Icons.local_fire_department,
                         color: FitSenseTheme.orange,
                         value: '${_calories.round()}',
-                        label: 'kcal',
+                        label: l10n.caloriesUnit,
                       ),
                     ],
                   ),

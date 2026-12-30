@@ -245,9 +245,7 @@ class _MaintenanceBannerHost extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      l10n.isIndonesian
-                          ? 'Layanan sedang dalam pemeliharaan. Beberapa fitur mungkin terbatas.'
-                          : 'Service maintenance is in progress. Some features may be limited.',
+                      l10n.maintenanceBanner,
                       style: TextStyle(
                         fontSize: 12,
                         color: colors.onErrorContainer,
@@ -466,6 +464,10 @@ class _WearSyncBootstrapperState extends State<_WearSyncBootstrapper>
           'caloriesBurned': home.caloriesBurned,
           'averageHeartRate': home.averageHeartRate,
           'streakDays': home.streakDays,
+          if (home.weightKg != null && home.weightKg! > 0)
+            'weightKg': home.weightKg,
+          if (home.heightCm != null && home.heightCm! > 0)
+            'heightCm': home.heightCm,
           'updatedAt': DateTime.now().toUtc().toIso8601String(),
         });
       } catch (_) {

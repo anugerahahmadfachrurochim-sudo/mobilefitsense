@@ -1,7 +1,11 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> licensesFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'licenses';
   return [
     fallbackItem(
@@ -9,10 +13,8 @@ List<SettingsContentItem> licensesFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'hero',
-      title: en ? 'Open source licenses' : 'Lisensi open source',
-      body: en
-          ? 'This app bundles the open source software listed below with their licenses. Tap a package to read the full terms.'
-          : 'Aplikasi ini menyertakan perangkat lunak open source berikut beserta lisensinya. Ketuk salah satu untuk membaca ketentuan lengkapnya.',
+      title: l10n.settingsFallback('settings_fallback.licenses.1'),
+      body: l10n.settingsFallback('settings_fallback.licenses.2'),
       order: 10,
     ),
     fallbackItem(
@@ -20,10 +22,8 @@ List<SettingsContentItem> licensesFallback(bool en) {
       page: page,
       section: 'about',
       type: 'item',
-      title: en ? 'Copyright' : 'Hak cipta',
-      body: en
-          ? '© 2026 FitSense. All rights reserved.'
-          : '© 2026 FitSense. Seluruh hak cipta dilindungi.',
+      title: l10n.settingsFallback('settings_fallback.licenses.3'),
+      body: l10n.settingsFallback('settings_fallback.licenses.4'),
       order: 20,
     ),
   ];

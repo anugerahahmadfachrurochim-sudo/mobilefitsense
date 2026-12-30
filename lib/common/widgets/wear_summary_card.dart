@@ -63,7 +63,7 @@ class WearSummaryCard extends StatelessWidget {
         ? AppFormatters.duration(Duration(minutes: summary.sleepMinutes!))
         : '--';
     final kcalText = summary.hasCalories
-        ? '${summary.calories!.round()} kcal'
+        ? '${summary.calories!.round()} ${l10n.caloriesUnit}'
         : '--';
     final distanceText = summary.hasDistance
         ? '${(summary.distanceMeters! / 1000).toStringAsFixed(2)} km'
@@ -204,9 +204,7 @@ class WearSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              l10n.isIndonesian
-                  ? 'Sorotan dari Smartwatch'
-                  : 'Smartwatch Highlights',
+              l10n.wearSmartwatchHighlights,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),

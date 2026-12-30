@@ -17,10 +17,27 @@ class NutritionController extends AsyncController<NutritionDiary> {
 
   final NutritionRepository? _repository;
 
-  Future<void> addEntry(NutritionEntryInput input) async {
-    final repository =
-        _repository ?? AppBindings.production().nutritionRepository;
-    await repository.addEntry(input);
+  Future<void> addEntry(
+    NutritionEntryInput input, {
+    NutritionRepository? repository,
+  }) async {
+    final resolved =
+        repository ??
+        _repository ??
+        AppBindings.production().nutritionRepository;
+    await resolved.addEntry(input);
+    await load();
+  }
+
+  Future<void> deleteEntry(
+    String id, {
+    NutritionRepository? repository,
+  }) async {
+    final resolved =
+        repository ??
+        _repository ??
+        AppBindings.production().nutritionRepository;
+    await resolved.deleteEntry(id);
     await load();
   }
 }

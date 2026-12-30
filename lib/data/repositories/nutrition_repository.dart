@@ -74,6 +74,82 @@ class NutritionRepository extends OfflineAwareRepository {
     }
   }
 
+  Future<void> deleteEntry(String id) async {
+    await apiClient.deleteJson('/api/nutrition/$id');
+  }
+
+  Future<HydrationSummary> getWater({DateTime? date}) async {
+    final response = await apiClient.getJson(
+      '/api/nutrition/water',
+      queryParameters: {'date': _dateKey(date)},
+    );
+    return HydrationSummary.fromJson(response);
+  }
+
+  Future<NutritionAnalysis> getAnalysis({DateTime? date}) async {
+    final response = await apiClient.getJson(
+      '/api/nutrition/analysis',
+      queryParameters: {'date': _dateKey(date)},
+    );
+    return NutritionAnalysis.fromJson(response);
+  }
+
+  Future<HydrationEntry> addWater({
+    required int amountMl,
+    DateTime? consumedAt,
+    String source = 'manual',
+  }) async {
+    final body = {
+      'amountMl': amountMl,
+      'consumedAt': (consumedAt ?? DateTime.now()).toUtc().toIso8601String(),
+      'source': source,
+    };
+    final idempotencyKey = OfflineAwareRepository.newIdempotencyKey('water');
+    try {
+      final response = await apiClient.postJson(
+        '/api/nutrition/water',
+        body: body,
+        idempotencyKey: idempotencyKey,
+      );
+      return HydrationEntry.fromJson(response);
+    } on ApiFailure catch (failure) {
+      final queued = await enqueueOfflineWrite(
+        method: 'POST',
+        path: '/api/nutrition/water',
+        body: body,
+        idempotencyKey: idempotencyKey,
+        failure: failure,
+      );
+      if (queued) throw const QueuedWriteException('nutrition.water');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteWater(String id) async {
+    await apiClient.deleteJson('/api/nutrition/water/$id');
+  }
+
+  /// Searches the backend `food_catalog` dataset (seeded from verified USDA
+  /// FoodData Central & Open Food Facts v2 entries, enriched live via API).
+  Future<List<FoodCatalogItem>> searchFoods({
+    String query = '',
+    int limit = 20,
+  }) async {
+    final response = await apiClient.getJson(
+      '/api/nutrition/foods',
+      queryParameters: {
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+        'limit': '$limit',
+      },
+    );
+    final items = response['items'];
+    if (items is! List) return const [];
+    return items
+        .whereType<Map<String, dynamic>>()
+        .map(FoodCatalogItem.fromJson)
+        .toList(growable: false);
+  }
+
   Future<Map<String, dynamic>> _fetch(DateTime? date) {
     return apiClient.getJson(
       '/api/nutrition',

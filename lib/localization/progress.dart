@@ -18,6 +18,7 @@ const Map<String, String> progressId = {
   'progress.average_heart_rate': 'Detak rata-rata',
   'progress.ml_prediction': 'Prediksi ML',
   'progress.show_all': 'Tampilkan semua',
+  'progress.weekday_initials': 'S,S,R,K,J,S,M',
 };
 
 const Map<String, String> progressEn = {
@@ -36,6 +37,7 @@ const Map<String, String> progressEn = {
   'progress.average_heart_rate': 'Average heart rate',
   'progress.ml_prediction': 'ML prediction',
   'progress.show_all': 'Show all',
+  'progress.weekday_initials': 'M,T,W,T,F,S,S',
 };
 
 extension ProgressText on AppLocalizations {
@@ -60,4 +62,13 @@ extension ProgressText on AppLocalizations {
   String get mlPrediction =>
       _text('progress.ml_prediction', progressId, progressEn);
   String get showAll => _text('progress.show_all', progressId, progressEn);
+  String weekdayInitial(int weekday) {
+    final items = _text(
+      'progress.weekday_initials',
+      progressId,
+      progressEn,
+    ).split(',');
+    final index = (weekday - 1).clamp(0, items.length - 1);
+    return items[index];
+  }
 }

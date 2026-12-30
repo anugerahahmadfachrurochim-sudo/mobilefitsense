@@ -94,12 +94,18 @@ class GoalPlanRepository extends OfflineAwareRepository {
       return GoalPlanModel.fromJson(response);
     } on ApiFailure catch (failure) {
       if (isGoalPlanUnavailable(failure)) {
+        final locale = apiClient.localeProvider?.call() ?? 'id';
         final local = GoalPlanFallback.forGoal(
           goal,
-          locale: apiClient.localeProvider?.call() ?? 'id',
+          locale: locale,
           profileComplete: await _resolveProfileComplete(),
         );
-        return GoalPlanFallback.markCompleted(local, stepId, completed);
+        return GoalPlanFallback.markCompleted(
+          local,
+          stepId,
+          completed,
+          locale: locale,
+        );
       }
       final queued = await enqueueOfflineWrite(
         method: 'PUT',

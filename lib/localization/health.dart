@@ -66,6 +66,8 @@ const Map<String, String> healthId = {
   'health.source_integration': 'Integrasi',
   'health.source_body_metrics': 'Data tubuh',
   'health.source_activity': 'Aktivitas',
+  'health.sync_disabled':
+      'Sinkronisasi kesehatan sedang dinonaktifkan sementara.',
 };
 
 const Map<String, String> healthEn = {
@@ -129,6 +131,7 @@ const Map<String, String> healthEn = {
   'health.source_integration': 'Integration',
   'health.source_body_metrics': 'Body metrics',
   'health.source_activity': 'Activity',
+  'health.sync_disabled': 'Health sync is temporarily disabled.',
 };
 
 extension HealthText on AppLocalizations {
@@ -222,6 +225,8 @@ extension HealthText on AppLocalizations {
   String get healthSyncSendFailed =>
       _text('health.sync_send_failed', healthId, healthEn);
   String get healthSyncEmpty => _text('health.sync_empty', healthId, healthEn);
+  String get healthSyncDisabled =>
+      _text('health.sync_disabled', healthId, healthEn);
   String get healthDataQualityTitle =>
       _text('health.data_quality_title', healthId, healthEn);
   String get healthDataQualityBody =>

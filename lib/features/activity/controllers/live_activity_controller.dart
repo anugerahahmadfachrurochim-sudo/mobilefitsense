@@ -15,6 +15,9 @@ import '../services/on_device_activity_classifier.dart';
 /// Filters noisy fixes, rejects impossible jumps, smooths elevation, records
 /// kilometer splits, and never counts a paused segment.
 class LiveActivityController extends ChangeNotifier {
+  LiveActivityController({MotionCapture? motionCapture})
+    : _motionCaptureOverride = motionCapture;
+
   /// Fixes with a worse accuracy radius are ignored.
   static const maxAccuracyMeters = 50.0;
 
@@ -28,13 +31,15 @@ class LiveActivityController extends ChangeNotifier {
   bool _hasAltitude = false;
   String _gpsStatus = 'idle';
   OnDeviceActivityPrediction? _motionPrediction;
-  late final MotionCaptureService _motionCapture = MotionCaptureService(
-    onWindow: _onMotionWindow,
-  );
+  final MotionCapture? _motionCaptureOverride;
+  late final MotionCapture _motionCapture =
+      _motionCaptureOverride ?? MotionCaptureService(onWindow: _onMotionWindow);
   OnDeviceActivityClassifier _motionClassifier =
       const OnDeviceActivityClassifier();
   MotionPredictionRepository? _fallbackPredictor;
   VoidCallback? _disposeMotionModel;
+  DateTime? _lastMotionFallbackAt;
+  bool _motionFallbackInFlight = false;
   int _motionWindowCounter = 0;
 
   LiveActivitySession? get session => _session;
@@ -283,7 +288,15 @@ class LiveActivityController extends ChangeNotifier {
     _motionPrediction = local;
     notifyListeners();
     final predictor = _fallbackPredictor;
-    if (predictor != null && (local.isUnknown || local.confidence < 0.55)) {
+    final now = DateTime.now();
+    final fallbackDue =
+        _lastMotionFallbackAt == null ||
+        now.difference(_lastMotionFallbackAt!) >= const Duration(seconds: 5);
+    if (predictor != null &&
+        !_motionFallbackInFlight &&
+        fallbackDue &&
+        (local.isUnknown || local.confidence < 0.55)) {
+      _lastMotionFallbackAt = now;
       unawaited(_predictMotionFallback(predictor, window));
     }
   }
@@ -292,6 +305,7 @@ class LiveActivityController extends ChangeNotifier {
     MotionPredictionRepository predictor,
     MotionWindow window,
   ) async {
+    _motionFallbackInFlight = true;
     try {
       final windowId =
           'win_${DateTime.now().millisecondsSinceEpoch}_${_motionWindowCounter++}';
@@ -328,6 +342,8 @@ class LiveActivityController extends ChangeNotifier {
       notifyListeners();
     } catch (_) {
       // Keep the on-device prediction when the fallback service is offline.
+    } finally {
+      _motionFallbackInFlight = false;
     }
   }
 

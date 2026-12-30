@@ -6,8 +6,14 @@ import '../models/motion_models.dart';
 
 typedef MotionWindowHandler = void Function(MotionWindow window);
 
+abstract interface class MotionCapture {
+  void start();
+  void stop();
+  void dispose();
+}
+
 /// Captures synchronized-enough phone motion samples and emits fixed windows.
-class MotionCaptureService {
+class MotionCaptureService implements MotionCapture {
   MotionCaptureService({required this.onWindow, this.windowSize = 100});
 
   final MotionWindowHandler onWindow;
@@ -17,6 +23,7 @@ class MotionCaptureService {
   StreamSubscription<GyroscopeEvent>? _gyroscopeSubscription;
   GyroscopeEvent? _latestGyroscope;
 
+  @override
   void start() {
     stop();
     _gyroscopeSubscription = gyroscopeEventStream().listen((event) {
@@ -46,6 +53,7 @@ class MotionCaptureService {
     _samples.clear();
   }
 
+  @override
   void stop() {
     _accelerometerSubscription?.cancel();
     _gyroscopeSubscription?.cancel();
@@ -55,6 +63,7 @@ class MotionCaptureService {
     _samples.clear();
   }
 
+  @override
   void dispose() {
     stop();
   }

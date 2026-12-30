@@ -75,7 +75,7 @@ void main() {
     expect(find.text('4,520'), findsWidgets);
     expect(find.text('68 bpm'), findsOneWidget);
     expect(find.text('7h 15m'), findsOneWidget);
-    expect(find.text('320 kcal'), findsWidgets);
+    expect(find.text('320 kalori'), findsWidgets);
     expect(find.text('3.45 km'), findsOneWidget);
     expect(find.text('98%'), findsOneWidget);
     expect(find.text('42 min'), findsWidgets);
@@ -141,6 +141,9 @@ void main() {
     expect(find.byType(WearSummaryCard), findsOneWidget);
     expect(find.textContaining('Langkah kecil'), findsNothing);
     expect(find.textContaining('Small steps'), findsNothing);
+    final menuLabelTop = tester.getTopLeft(find.text('Penilaian Kesehatan')).dy;
+    final wearCardTop = tester.getTopLeft(find.byType(WearSummaryCard)).dy;
+    expect(menuLabelTop, lessThan(wearCardTop));
   });
 
   testWidgets('HealthSummaryScreen displays WearSummaryCard data', (

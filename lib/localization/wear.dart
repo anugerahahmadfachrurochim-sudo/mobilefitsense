@@ -7,6 +7,7 @@ const _wearId = <String, String>{
   'wear.heart_rate': 'Detak Jantung',
   'wear.streak': 'Beruntun',
   'wear.days': 'hari',
+  'wear.day_singular': 'hari',
   'wear.start_workout': 'Mulai Olahraga',
   'wear.measure_hr': 'Ukur BPM',
   'wear.body_health': 'Kesehatan Tubuh',
@@ -110,6 +111,59 @@ const _wearId = <String, String>{
   'wear.sign_in_phone_first': 'Masuk Google di HP terlebih dahulu.',
   'wear.delete_digit': 'Hapus',
   'wear.connect': 'Hubungkan',
+  'wear.sources': 'Sumber',
+  'wear.source_sensor': 'Sensor',
+  'wear.source_phone': 'HP',
+  'wear.source_fitsense': 'FitSense',
+  'wear.source_health_connect': 'Health Connect',
+  'wear.source_watch_local': 'Jam',
+  'wear.reading_health': 'Membaca data kesehatan…',
+  'wear.resting_hr': 'BPM Istirahat',
+  'wear.health_sync_hint': 'Ukur BPM di jam atau sinkron dari HP.',
+  'wear.smartwatch_highlights': 'Sorotan dari Smartwatch',
+  'wear.history': 'Riwayat Aktivitas',
+  'wear.history_empty': 'Belum ada aktivitas tercatat.',
+  'wear.history_pending_badge': 'Antrean',
+  'wear.goals': 'Target & Tujuan',
+  'wear.goal_calories': 'Target Kalori',
+  'wear.goal_active_min': 'Menit Aktif / Hari',
+  'wear.goal_steps': 'Target Langkah',
+  'wear.goal_workouts_week': 'Latihan / Minggu',
+  'wear.goal_target_weight': 'Berat Target',
+  'wear.goals_empty': 'Atur targetmu di aplikasi HP untuk melihat progres.',
+  'wear.insights': 'Insight & Peringatan',
+  'wear.insights_empty': 'Belum ada insight baru. Terus bergerak!',
+  'wear.alerts': 'Peringatan Kesehatan',
+  'wear.no_alerts': 'Semua tanda vital normal.',
+  'wear.settings_notifications': 'Notifikasi',
+  'wear.settings_notify_workout': 'Pengingat Olahraga',
+  'wear.settings_notify_health': 'Peringatan Kesehatan',
+  'wear.settings_notify_insights': 'Insight Mingguan',
+  'wear.settings_quiet_hours': 'Jam Tenang',
+  'wear.settings_account_profile': 'Akun & Profil',
+  'wear.settings_profile_summary': 'Profil Tubuh',
+  'wear.settings_height': 'Tinggi',
+  'wear.settings_goal': 'Tujuan',
+  'wear.settings_activity_level': 'Aktivitas',
+  'wear.settings_health_data': 'Kesehatan & Data',
+  'wear.settings_clear_cache': 'Bersihkan Cache',
+  'wear.settings_cache_cleared': 'Cache lokal dibersihkan.',
+  'wear.settings_privacy_security': 'Privasi & Keamanan',
+  'wear.settings_active_sessions': 'Sesi Perangkat Aktif',
+  'wear.settings_no_sessions': 'Belum ada sesi aktif.',
+  'wear.settings_privacy_summary':
+      'Data hanya disinkronkan ke akun FitSense milikmu dengan kunci idempoten.',
+  'wear.settings_help_about': 'Bantuan & Tentang',
+  'wear.settings_app_version': 'Versi Aplikasi',
+  'wear.settings_licenses': 'Lisensi Open Source',
+  'wear.settings_licenses_count': '{count} lisensi paket',
+  'wear.settings_appearance': 'Tampilan OLED',
+  'wear.settings_appearance_desc':
+      'Mode gelap hemat baterai aktif otomatis di jam.',
+  'wear.settings_diagnostics': 'Diagnostik Perangkat',
+  'wear.settings_faq_tip':
+      'Ketuk cincin aktivitas untuk muat ulang data, dan gunakan layar Kode Tautan jika HP belum terhubung.',
+  'wear.outdoor_gps': 'GPS Luar Ruang',
 };
 
 const _wearEn = <String, String>{
@@ -119,6 +173,7 @@ const _wearEn = <String, String>{
   'wear.heart_rate': 'Heart Rate',
   'wear.streak': 'Streak',
   'wear.days': 'days',
+  'wear.day_singular': 'day',
   'wear.start_workout': 'Start Workout',
   'wear.measure_hr': 'Measure BPM',
   'wear.body_health': 'Body Health',
@@ -222,6 +277,59 @@ const _wearEn = <String, String>{
   'wear.sign_in_phone_first': 'Sign in with Google on phone first.',
   'wear.delete_digit': 'Del',
   'wear.connect': 'Connect',
+  'wear.sources': 'Sources',
+  'wear.source_sensor': 'Sensor',
+  'wear.source_phone': 'Phone',
+  'wear.source_fitsense': 'FitSense',
+  'wear.source_health_connect': 'Health Connect',
+  'wear.source_watch_local': 'Watch',
+  'wear.reading_health': 'Reading health data…',
+  'wear.resting_hr': 'Resting BPM',
+  'wear.health_sync_hint': 'Measure BPM on watch or sync from phone.',
+  'wear.smartwatch_highlights': 'Smartwatch Highlights',
+  'wear.history': 'Activity History',
+  'wear.history_empty': 'No activities recorded yet.',
+  'wear.history_pending_badge': 'Queued',
+  'wear.goals': 'Goals & Targets',
+  'wear.goal_calories': 'Calorie Target',
+  'wear.goal_active_min': 'Active Min / Day',
+  'wear.goal_steps': 'Step Target',
+  'wear.goal_workouts_week': 'Workouts / Week',
+  'wear.goal_target_weight': 'Target Weight',
+  'wear.goals_empty': 'Set your goals on the phone app to track progress.',
+  'wear.insights': 'Insights & Alerts',
+  'wear.insights_empty': 'No new insights yet. Keep moving!',
+  'wear.alerts': 'Health Alerts',
+  'wear.no_alerts': 'All vitals look normal.',
+  'wear.settings_notifications': 'Notifications',
+  'wear.settings_notify_workout': 'Workout Reminders',
+  'wear.settings_notify_health': 'Health Alerts',
+  'wear.settings_notify_insights': 'Weekly Insights',
+  'wear.settings_quiet_hours': 'Quiet Hours',
+  'wear.settings_account_profile': 'Account & Profile',
+  'wear.settings_profile_summary': 'Body Profile',
+  'wear.settings_height': 'Height',
+  'wear.settings_goal': 'Goal',
+  'wear.settings_activity_level': 'Activity Level',
+  'wear.settings_health_data': 'Health & Data',
+  'wear.settings_clear_cache': 'Clear Cache',
+  'wear.settings_cache_cleared': 'Local cache cleared.',
+  'wear.settings_privacy_security': 'Privacy & Security',
+  'wear.settings_active_sessions': 'Active Device Sessions',
+  'wear.settings_no_sessions': 'No active sessions.',
+  'wear.settings_privacy_summary':
+      'Data syncs only to your own FitSense account with idempotent keys.',
+  'wear.settings_help_about': 'Help & About',
+  'wear.settings_app_version': 'App Version',
+  'wear.settings_licenses': 'Open-Source Licenses',
+  'wear.settings_licenses_count': '{count} package licenses',
+  'wear.settings_appearance': 'OLED Display',
+  'wear.settings_appearance_desc':
+      'Battery-saving dark mode is active automatically on watch.',
+  'wear.settings_diagnostics': 'Device Diagnostics',
+  'wear.settings_faq_tip':
+      'Tap the activity rings to refresh data, or use Pairing Code if your phone is not linked yet.',
+  'wear.outdoor_gps': 'Outdoor GPS',
 };
 
 extension WearText on AppLocalizations {
@@ -232,6 +340,8 @@ extension WearText on AppLocalizations {
   String get wearHeartRate => _text('wear.heart_rate', _wearId, _wearEn);
   String get wearStreak => _text('wear.streak', _wearId, _wearEn);
   String get wearDays => _text('wear.days', _wearId, _wearEn);
+  String wearDaysCount(int count) =>
+      '$count ${count == 1 ? _text('wear.day_singular', _wearId, _wearEn) : wearDays}';
   String get wearStartWorkout => _text('wear.start_workout', _wearId, _wearEn);
   String get wearMeasureHr => _text('wear.measure_hr', _wearId, _wearEn);
   String get wearBodyHealth => _text('wear.body_health', _wearId, _wearEn);
@@ -372,4 +482,92 @@ extension WearText on AppLocalizations {
       _text('wear.sign_in_phone_first', _wearId, _wearEn);
   String get wearDeleteDigit => _text('wear.delete_digit', _wearId, _wearEn);
   String get wearConnect => _text('wear.connect', _wearId, _wearEn);
+  String get wearSources => _text('wear.sources', _wearId, _wearEn);
+  String get wearSourceSensor => _text('wear.source_sensor', _wearId, _wearEn);
+  String get wearSourcePhone => _text('wear.source_phone', _wearId, _wearEn);
+  String get wearSourceFitSense =>
+      _text('wear.source_fitsense', _wearId, _wearEn);
+  String get wearSourceHealthConnect =>
+      _text('wear.source_health_connect', _wearId, _wearEn);
+  String get wearSourceWatchLocal =>
+      _text('wear.source_watch_local', _wearId, _wearEn);
+  String get wearReadingHealth =>
+      _text('wear.reading_health', _wearId, _wearEn);
+  String get wearRestingHr => _text('wear.resting_hr', _wearId, _wearEn);
+  String get wearHealthSyncHint =>
+      _text('wear.health_sync_hint', _wearId, _wearEn);
+  String get wearSmartwatchHighlights =>
+      _text('wear.smartwatch_highlights', _wearId, _wearEn);
+  String get wearHistory => _text('wear.history', _wearId, _wearEn);
+  String get wearHistoryEmpty => _text('wear.history_empty', _wearId, _wearEn);
+  String get wearHistoryPendingBadge =>
+      _text('wear.history_pending_badge', _wearId, _wearEn);
+  String get wearGoals => _text('wear.goals', _wearId, _wearEn);
+  String get wearGoalCalories =>
+      _text('wear.goal_calories', _wearId, _wearEn);
+  String get wearGoalActiveMin =>
+      _text('wear.goal_active_min', _wearId, _wearEn);
+  String get wearGoalSteps => _text('wear.goal_steps', _wearId, _wearEn);
+  String get wearGoalWorkoutsWeek =>
+      _text('wear.goal_workouts_week', _wearId, _wearEn);
+  String get wearGoalTargetWeight =>
+      _text('wear.goal_target_weight', _wearId, _wearEn);
+  String get wearGoalsEmpty => _text('wear.goals_empty', _wearId, _wearEn);
+  String get wearInsights => _text('wear.insights', _wearId, _wearEn);
+  String get wearInsightsEmpty =>
+      _text('wear.insights_empty', _wearId, _wearEn);
+  String get wearAlerts => _text('wear.alerts', _wearId, _wearEn);
+  String get wearNoAlerts => _text('wear.no_alerts', _wearId, _wearEn);
+  String get wearSettingsNotifications =>
+      _text('wear.settings_notifications', _wearId, _wearEn);
+  String get wearSettingsNotifyWorkout =>
+      _text('wear.settings_notify_workout', _wearId, _wearEn);
+  String get wearSettingsNotifyHealth =>
+      _text('wear.settings_notify_health', _wearId, _wearEn);
+  String get wearSettingsNotifyInsights =>
+      _text('wear.settings_notify_insights', _wearId, _wearEn);
+  String get wearSettingsQuietHours =>
+      _text('wear.settings_quiet_hours', _wearId, _wearEn);
+  String get wearSettingsAccountProfile =>
+      _text('wear.settings_account_profile', _wearId, _wearEn);
+  String get wearSettingsProfileSummary =>
+      _text('wear.settings_profile_summary', _wearId, _wearEn);
+  String get wearSettingsHeight =>
+      _text('wear.settings_height', _wearId, _wearEn);
+  String get wearSettingsGoal => _text('wear.settings_goal', _wearId, _wearEn);
+  String get wearSettingsActivityLevel =>
+      _text('wear.settings_activity_level', _wearId, _wearEn);
+  String get wearSettingsHealthData =>
+      _text('wear.settings_health_data', _wearId, _wearEn);
+  String get wearSettingsClearCache =>
+      _text('wear.settings_clear_cache', _wearId, _wearEn);
+  String get wearSettingsCacheCleared =>
+      _text('wear.settings_cache_cleared', _wearId, _wearEn);
+  String get wearSettingsPrivacySecurity =>
+      _text('wear.settings_privacy_security', _wearId, _wearEn);
+  String get wearSettingsActiveSessions =>
+      _text('wear.settings_active_sessions', _wearId, _wearEn);
+  String get wearSettingsNoSessions =>
+      _text('wear.settings_no_sessions', _wearId, _wearEn);
+  String get wearSettingsPrivacySummary =>
+      _text('wear.settings_privacy_summary', _wearId, _wearEn);
+  String get wearSettingsHelpAbout =>
+      _text('wear.settings_help_about', _wearId, _wearEn);
+  String get wearSettingsAppVersion =>
+      _text('wear.settings_app_version', _wearId, _wearEn);
+  String get wearSettingsLicenses =>
+      _text('wear.settings_licenses', _wearId, _wearEn);
+  String wearSettingsLicensesCount(int count) => _format(
+    _text('wear.settings_licenses_count', _wearId, _wearEn),
+    {'count': '$count'},
+  );
+  String get wearSettingsAppearance =>
+      _text('wear.settings_appearance', _wearId, _wearEn);
+  String get wearSettingsAppearanceDesc =>
+      _text('wear.settings_appearance_desc', _wearId, _wearEn);
+  String get wearSettingsDiagnostics =>
+      _text('wear.settings_diagnostics', _wearId, _wearEn);
+  String get wearSettingsFaqTip =>
+      _text('wear.settings_faq_tip', _wearId, _wearEn);
+  String get wearOutdoorGps => _text('wear.outdoor_gps', _wearId, _wearEn);
 }

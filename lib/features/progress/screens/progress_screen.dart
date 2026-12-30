@@ -446,10 +446,7 @@ class _ProgressScreenState extends State<ProgressScreen>
   }
 
   static String _dayLabel(DateTime date, AppLocalizations l10n) {
-    final index = date.weekday - 1;
-    const en = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-    const id = ['S', 'S', 'R', 'K', 'J', 'S', 'M'];
-    return (l10n.isIndonesian ? id : en)[index.clamp(0, 6)];
+    return l10n.weekdayInitial(date.weekday);
   }
 }
 

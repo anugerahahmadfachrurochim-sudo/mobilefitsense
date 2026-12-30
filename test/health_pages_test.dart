@@ -48,6 +48,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pencatatan'), findsOneWidget);
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(6));
   });
 }

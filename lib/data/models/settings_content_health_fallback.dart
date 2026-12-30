@@ -1,8 +1,12 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../localization/app_localizations.dart';
 import 'settings_content_item.dart';
 import 'settings_content_point.dart';
 import 'settings_content_fallback_item.dart';
 
 List<SettingsContentItem> healthFallback(bool en) {
+  final l10n = AppLocalizations(Locale(en ? 'en' : 'id'));
   const page = 'health';
   return [
     fallbackItem(
@@ -10,13 +14,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'hero',
-      title: en ? 'Health & data' : 'Kesehatan & data',
-      subtitle: en
-          ? 'One place to record, read, and review your body data.'
-          : 'Satu tempat untuk mencatat, membaca, dan meninjau data tubuhmu.',
-      body: en
-          ? 'Use this hub for body metrics, measurement history, goals, screening, symptoms, and nutrition. FitSense provides supporting information and does not directly examine organs.'
-          : 'Gunakan pusat ini untuk data tubuh, riwayat pengukuran, tujuan, skrining, gejala, dan nutrisi. FitSense hanya menyajikan informasi pendukung dan tidak memeriksa organ secara langsung.',
+      title: l10n.settingsFallback('settings_fallback.health.1'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.2'),
+      body: l10n.settingsFallback('settings_fallback.health.3'),
       order: 10,
     ),
     fallbackItem(
@@ -24,13 +24,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'overview',
       type: 'section',
-      title: en ? 'Health data center' : 'Pusat data kesehatan',
-      subtitle: en
-          ? 'Open a domain below to record or review information.'
-          : 'Buka domain di bawah untuk mencatat atau meninjau informasi.',
-      body: en
-          ? 'Use current, correctly measured data and keep context such as source and time.'
-          : 'Gunakan data terbaru yang diukur dengan benar dan simpan konteks seperti sumber serta waktu.',
+      title: l10n.settingsFallback('settings_fallback.health.4'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.5'),
+      body: l10n.settingsFallback('settings_fallback.health.6'),
       order: 15,
     ),
     fallbackItem(
@@ -38,13 +34,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'records',
       type: 'action',
-      title: en ? 'Body metrics' : 'Data tubuh',
-      subtitle: en
-          ? 'Weight, height, body composition, and waist measurements.'
-          : 'Berat, tinggi, komposisi tubuh, dan lingkar pinggang.',
-      body: en
-          ? 'Derived metrics are estimates based on your input, not perfect direct measurements.'
-          : 'Metrik turunan adalah estimasi berdasarkan input, bukan pengukuran langsung yang sempurna.',
+      title: l10n.settingsFallback('settings_fallback.health.7'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.8'),
+      body: l10n.settingsFallback('settings_fallback.health.9'),
       order: 20,
     ),
     fallbackItem(
@@ -52,11 +44,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'records',
       type: 'action',
-      title: en ? 'Measurement history' : 'Riwayat pengukuran',
-      subtitle: en ? 'Review vital signs, sleep, and health notes over time.' : 'Tinjau tanda vital, tidur, dan catatan kesehatan dari waktu ke waktu.',
-      body: en
-          ? 'Consider trends, time, context, and device quality rather than one value.'
-          : 'Pertimbangkan tren, waktu, konteks, dan kualitas alat, bukan satu nilai saja.',
+      title: l10n.settingsFallback('settings_fallback.health.10'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.11'),
+      body: l10n.settingsFallback('settings_fallback.health.12'),
       order: 30,
     ),
     fallbackItem(
@@ -64,13 +54,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'planning',
       type: 'action',
-      title: en ? 'Goals and targets' : 'Goals dan target',
-      subtitle: en
-          ? 'Set training, activity, weight, and habit targets.'
-          : 'Atur target latihan, aktivitas, berat, dan kebiasaan.',
-      body: en
-          ? 'Choose realistic targets and review them as your routine changes.'
-          : 'Pilih target realistis dan tinjau saat rutinitasmu berubah.',
+      title: l10n.settingsFallback('settings_fallback.health.13'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.14'),
+      body: l10n.settingsFallback('settings_fallback.health.15'),
       order: 40,
     ),
     fallbackItem(
@@ -78,13 +64,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'screening',
       type: 'action',
-      title: en ? 'Health assessment' : 'Penilaian kesehatan',
-      subtitle: en
-          ? 'A screening summary based on available profile and vital data.'
-          : 'Ringkasan skrining berdasarkan profil dan data vital yang tersedia.',
-      body: en
-          ? 'The result includes data quality and may abstain when evidence is insufficient.'
-          : 'Hasil menyertakan kualitas data dan dapat abstain saat bukti tidak cukup.',
+      title: l10n.settingsFallback('settings_fallback.health.16'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.17'),
+      body: l10n.settingsFallback('settings_fallback.health.18'),
       order: 50,
     ),
     fallbackItem(
@@ -92,13 +74,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'screening',
       type: 'action',
-      title: en ? 'Symptom checker' : 'Pemeriksa gejala',
-      subtitle: en
-          ? 'Record symptom duration and severity for educational screening.'
-          : 'Catat durasi dan severity gejala untuk skrining edukatif.',
-      body: en
-          ? 'It does not examine organs, confirm disease, or prescribe treatment.'
-          : 'Fitur ini tidak memeriksa organ, memastikan penyakit, atau memberi resep.',
+      title: l10n.settingsFallback('settings_fallback.health.19'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.20'),
+      body: l10n.settingsFallback('settings_fallback.health.21'),
       order: 60,
     ),
     fallbackItem(
@@ -106,13 +84,9 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'planning',
       type: 'action',
-      title: en ? 'Nutrition' : 'Nutrisi',
-      subtitle: en
-          ? 'Record food and drinks to understand daily habits.'
-          : 'Catat makanan dan minuman untuk memahami kebiasaan harian.',
-      body: en
-          ? 'Logs support reflection and do not replace a dietitian.'
-          : 'Catatan membantu refleksi dan tidak menggantikan ahli gizi.',
+      title: l10n.settingsFallback('settings_fallback.health.22'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.23'),
+      body: l10n.settingsFallback('settings_fallback.health.24'),
       order: 70,
     ),
     fallbackItem(
@@ -120,31 +94,21 @@ List<SettingsContentItem> healthFallback(bool en) {
       page: page,
       section: 'quality',
       type: 'note',
-      title: en ? 'Data quality and sources' : 'Kualitas dan sumber data',
-      subtitle: en
-          ? 'Understand why results may be limited, stale, or unavailable.'
-          : 'Pahami mengapa hasil dapat terbatas, stale, atau tidak tersedia.',
-      body: en
-          ? 'Quality depends on completeness, recency, source, units, consistency, and sync connectivity.'
-          : 'Kualitas dipengaruhi kelengkapan, kebaruan, sumber, satuan, konsistensi, dan koneksi sinkronisasi.',
+      title: l10n.settingsFallback('settings_fallback.health.25'),
+      subtitle: l10n.settingsFallback('settings_fallback.health.26'),
+      body: l10n.settingsFallback('settings_fallback.health.27'),
       points: [
         SettingsContentPoint(
-          title: en ? 'Complete' : 'Lengkap',
-          body: en
-              ? 'Required fields are available.'
-              : 'Field penting tersedia.',
+          title: l10n.settingsFallback('settings_fallback.health.28'),
+          body: l10n.settingsFallback('settings_fallback.health.29'),
         ),
         SettingsContentPoint(
-          title: en ? 'Recent' : 'Terbaru',
-          body: en
-              ? 'Data is within the analysis window.'
-              : 'Data masih berada dalam jendela analisis.',
+          title: l10n.settingsFallback('settings_fallback.health.30'),
+          body: l10n.settingsFallback('settings_fallback.health.31'),
         ),
         SettingsContentPoint(
-          title: en ? 'Consistent' : 'Konsisten',
-          body: en
-              ? 'Values do not clearly conflict.'
-              : 'Nilai tidak bertentangan secara jelas.',
+          title: l10n.settingsFallback('settings_fallback.health.32'),
+          body: l10n.settingsFallback('settings_fallback.health.33'),
         ),
       ],
       order: 80,

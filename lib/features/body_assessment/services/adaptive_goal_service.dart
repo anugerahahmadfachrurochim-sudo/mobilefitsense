@@ -583,14 +583,13 @@ class AdaptiveGoalService {
 
   static String? _sexLabel(String? gender, AppLocalizations l10n) {
     final code = _sexCode(gender);
-    final isEn = l10n.locale.languageCode == 'en';
     switch (code) {
       case 'male':
-        return isEn ? 'Male' : 'Laki-laki';
+        return l10n.sexMale;
       case 'female':
-        return isEn ? 'Female' : 'Perempuan';
+        return l10n.sexFemale;
       case 'other':
-        return isEn ? 'Other' : 'Lainnya';
+        return l10n.sexOther;
       default:
         return null;
     }

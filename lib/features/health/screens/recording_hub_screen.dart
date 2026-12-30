@@ -5,7 +5,9 @@ import 'package:mobile/localization/app_localizations.dart';
 
 import '../../activity/screens/log_activity_screen.dart';
 import '../../body_metrics/screens/body_metrics_screen.dart';
+import '../../mindfulness/screens/calm_screen.dart';
 import '../../nutrition/screens/nutrition_screen.dart';
+import '../../sleep/screens/sleep_screen.dart';
 import 'log_health_measurement_screen.dart';
 
 /// Entry point for recording each health domain in the right place.
@@ -35,6 +37,16 @@ class RecordingHubScreen extends StatelessWidget {
         icon: Icons.directions_run_outlined,
         label: l10n.activity,
         screen: const LogActivityScreen(),
+      ),
+      (
+        icon: Icons.bedtime_outlined,
+        label: l10n.wellnessSleepTitle,
+        screen: const SleepScreen(),
+      ),
+      (
+        icon: Icons.self_improvement_outlined,
+        label: l10n.wellnessCalmTitle,
+        screen: const CalmScreen(),
       ),
     ];
     return Scaffold(

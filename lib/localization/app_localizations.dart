@@ -9,6 +9,7 @@ part 'auth.dart';
 part 'body_metrics.dart';
 part 'common.dart';
 part 'fitness.dart';
+part 'goal_plan_fallback_text.dart';
 part 'goals.dart';
 part 'gym.dart';
 part 'health.dart';
@@ -28,10 +29,12 @@ part 'progress.dart';
 part 'safety.dart';
 part 'security.dart';
 part 'settings.dart';
+part 'settings_fallback_text.dart';
 part 'states.dart';
 part 'support.dart';
 part 'activity_sync.dart';
 part 'wear.dart';
+part 'wellness.dart';
 part 'workout.dart';
 
 /// Uppercases the first letter of every word while leaving the rest of the
