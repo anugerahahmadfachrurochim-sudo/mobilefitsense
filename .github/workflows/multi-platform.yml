@@ -1,0 +1,38 @@
+name: Flutter multi-platform builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master, '1.0.0']
+  pull_request:
+    branches: [main, master, '1.0.0']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: web
+            runner: ubuntu-latest
+          - platform: android
+            runner: ubuntu-latest
+          - platform: windows
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build target
+        shell: bash
+        run: |
+          case "${{ matrix.platform }}" in
+            web) flutter build web --release ;;
+            android) flutter build apk --release ;;
+            windows) flutter build windows --release ;;
+          esac

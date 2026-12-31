@@ -1,0 +1,28 @@
+name: Pull request labeler
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure labels exist
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const labels = ['mobile', 'wear-os', 'backend', 'ml', 'documentation'];
+            for (const name of labels) {
+              try {
+                await github.rest.issues.createLabel({ owner: context.repo.owner, repo: context.repo.repo, name, color: '1d76db' });
+              } catch (error) {
+                if (error.status !== 422) throw error;
+              }
+            }
+      - uses: actions/labeler@v7
+        with:
+          repo-token: ${{ github.token }}
+          sync-labels: true

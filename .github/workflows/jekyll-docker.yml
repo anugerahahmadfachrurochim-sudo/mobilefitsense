@@ -1,0 +1,20 @@
+name: Jekyll Docker build
+on:
+  workflow_dispatch:
+  push:
+    paths: ['docs-site/**', '.github/workflows/jekyll-docker.yml']
+  pull_request:
+    paths: ['docs-site/**', '.github/workflows/jekyll-docker.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build site in the official Jekyll Docker image
+        run: docker run --rm -v "$PWD/docs-site:/srv/jekyll" jekyll/jekyll:4.4.1 jekyll build --source /srv/jekyll --destination /srv/jekyll/_site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jekyll-site
+          path: docs-site/_site

@@ -1,0 +1,36 @@
+name: Stale issues and pull requests
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+  pull-requests: write
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure stale label exists
+        uses: actions/github-script@v9
+        with:
+          script: |
+            try {
+              await github.rest.issues.createLabel({ owner: context.repo.owner, repo: context.repo.repo, name: 'stale', color: 'ededed', description: 'No recent activity' });
+            } catch (error) {
+              if (error.status !== 422) throw error;
+            }
+      - uses: actions/stale@v11
+        with:
+          stale-issue-message: 'This issue has had no activity for 90 days. Comment to keep it open.'
+          stale-pr-message: 'This pull request has had no activity for 90 days. Comment to keep it open.'
+          close-issue-message: 'Closing due to 14 days of inactivity after marking stale. Reopen or comment if still relevant.'
+          close-pr-message: 'Closing due to 14 days of inactivity after marking stale. Reopen or comment if still relevant.'
+          days-before-issue-stale: 90
+          days-before-pr-stale: 90
+          days-before-issue-close: 14
+          days-before-pr-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: security,keep-open,roadmap
+          exempt-pr-labels: security,keep-open,roadmap
+          operations-per-run: 100

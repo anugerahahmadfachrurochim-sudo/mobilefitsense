@@ -1,0 +1,27 @@
+name: Fortify Security Scan
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  fortify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Fortify credentials
+        id: config
+        env:
+          FOD_URL: ${{ vars.FOD_URL }}
+          FOD_CLIENT_ID: ${{ secrets.FOD_CLIENT_ID }}
+          FOD_CLIENT_SECRET: ${{ secrets.FOD_CLIENT_SECRET }}
+        run: |
+          if [ -n "$FOD_URL" ] && [ -n "$FOD_CLIENT_ID" ] && [ -n "$FOD_CLIENT_SECRET" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo 'Configure FOD_URL, FOD_CLIENT_ID, and FOD_CLIENT_SECRET to enable this workflow.'; fi
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+      - name: Run Fortify scan
+        if: steps.config.outputs.ready == 'true'
+        uses: fortify/github-action@v3
+        env:
+          FOD_URL: ${{ vars.FOD_URL }}
+          FOD_CLIENT_ID: ${{ secrets.FOD_CLIENT_ID }}
+          FOD_CLIENT_SECRET: ${{ secrets.FOD_CLIENT_SECRET }}

@@ -1,0 +1,30 @@
+name: Discord notifications
+on:
+  workflow_run:
+    workflows: ["Mobile CI", CodeQL, Dart, "CMake-based Linux build", "Android CI", "Node.js functions"]
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check webhook configuration
+        id: config
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -n "$WEBHOOK_URL" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo 'Set DISCORD_WEBHOOK_URL to enable Discord notifications.'; fi
+      - name: Send status to Discord when configured
+        if: steps.config.outputs.ready == 'true'
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          STATUS: ${{ github.event.workflow_run.conclusion || 'manually requested' }}
+          RUN_URL: ${{ github.event.workflow_run.html_url || github.server_url }}
+          WORKFLOW_NAME: ${{ github.event.workflow.name || 'FitSense Mobile' }}
+        run: |
+          content=$(printf 'FitSense Mobile - %s: %s\n%s' "$WORKFLOW_NAME" "$STATUS" "$RUN_URL")
+          payload=$(jq -n --arg content "$content" '{content:$content, allowed_mentions:{parse:[]}}')
+          curl --fail-with-body --silent --show-error -H 'Content-Type: application/json' -d "$payload" "$WEBHOOK_URL"

@@ -1,0 +1,22 @@
+name: Swift iOS build
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/swift.yml']
+  pull_request:
+    paths: ['ios/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/swift.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build iOS app without signing
+        run: flutter build ios --no-codesign
