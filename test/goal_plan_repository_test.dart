@@ -158,4 +158,50 @@ void main() {
       expect(plan.profileComplete, isTrue);
     },
   );
+
+  test(
+    'updates step completion in the local plan when the service is unavailable',
+    () async {
+      final apiClient = ApiClient(
+        baseUrl: 'https://example.test',
+        localeProvider: () => 'en',
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({'message': 'The goal-plan service is unavailable.'}),
+            503,
+          ),
+        ),
+      );
+      final repository = GoalPlanRepository(apiClient: apiClient);
+
+      final completedPlan = await repository.updateStep(
+        goal: 'gain_muscle',
+        stepId: 'gain_muscle-baseline',
+        completed: true,
+      );
+
+      expect(completedPlan.modelVersion, 'local-fallback');
+      expect(
+        completedPlan.steps
+            .firstWhere((step) => step.id == 'gain_muscle-baseline')
+            .completed,
+        isTrue,
+      );
+      expect(completedPlan.progress.completedSteps, 1);
+
+      final reopenedPlan = await repository.updateStep(
+        goal: 'gain_muscle',
+        stepId: 'gain_muscle-baseline',
+        completed: false,
+      );
+
+      expect(
+        reopenedPlan.steps
+            .firstWhere((step) => step.id == 'gain_muscle-baseline')
+            .completed,
+        isFalse,
+      );
+      expect(reopenedPlan.progress.completedSteps, 0);
+    },
+  );
 }
