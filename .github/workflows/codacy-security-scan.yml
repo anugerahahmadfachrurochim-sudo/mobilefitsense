@@ -12,16 +12,27 @@ jobs:
   codacy:
     runs-on: ubuntu-latest
     steps:
+      - name: Check Codacy project token
+        id: config
+        env:
+          CODACY_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        run: |
+          if [ -n "$CODACY_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; echo 'Set CODACY_PROJECT_TOKEN to enable the Codacy scan.'; fi
       - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
       - name: Run Codacy analysis
+        id: scan
+        if: steps.config.outputs.ready == 'true'
         uses: codacy/codacy-analysis-cli-action@v4.4.5
         with:
+          project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
           output: codacy.sarif
           format: sarif
           gh-code-scanning-compat: true
           max-allowed-issues: 2147483647
+          force-file-permissions: true
       - name: Upload SARIF to GitHub code scanning
-        if: always() && hashFiles('codacy.sarif') != ''
+        if: steps.scan.outcome == 'success' && hashFiles('codacy.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: codacy.sarif

@@ -20,7 +20,7 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: functions/package-lock.json
-      - run: npm ci
+      - run: npm ci --legacy-peer-deps
       - run: npm run build
       - name: Bundle compiled Firebase Functions with Webpack
         run: npx --yes --package webpack@5 --package webpack-cli@6 webpack --config ../.github/webpack.config.cjs
