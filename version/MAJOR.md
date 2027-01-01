@@ -15,8 +15,8 @@ MAJOR.MINOR.PATCH+BUILD
 | Item | Nilai |
 |---|---|
 | MAJOR | **1** |
-| Contoh versi | `1.0.0+1` |
-| Jika naik | `1.x.y+z` → `2.0.0+(z+1)` |
+| Contoh versi | `1.0.1+2` |
+| Jika naik | `1.0.1+2` → `2.0.0+3` |
 
 ## Kapan MAJOR harus naik
 

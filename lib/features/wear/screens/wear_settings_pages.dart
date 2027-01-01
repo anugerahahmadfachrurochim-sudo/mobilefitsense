@@ -526,7 +526,7 @@ class _WearHelpAboutScreenState extends State<WearHelpAboutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _WearKvRow(l10n.wearSettingsAppVersion, '1.0.0'),
+              _WearKvRow(l10n.wearSettingsAppVersion, '1.0.1'),
               _WearKvRow(
                 l10n.wearSettingsLicenses,
                 _licenseCount == null

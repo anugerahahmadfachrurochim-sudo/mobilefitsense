@@ -23,7 +23,7 @@ import 'settings_content_widgets.dart';
 class LicensesScreen extends StatefulWidget {
   const LicensesScreen({super.key, this.contentLoader});
 
-  static const appVersion = '1.0.0';
+  static const appVersion = '1.0.1';
 
   final SettingsContentRepositoryBuilder? contentLoader;
 
