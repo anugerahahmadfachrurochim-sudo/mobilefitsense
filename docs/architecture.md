@@ -7,7 +7,7 @@ screens (features/*/screens)
     -> controllers (features/*/controllers)
         -> repositories (data/repositories) or services (data/services)
             -> ApiClient (utils/http/api_client.dart)
-                -> FitSense backend /api/v1/...
+            -> FitSense backend /api/...
 ```
 
 - `bindings/app_bindings.dart` is the composition root. Screens get services
@@ -51,6 +51,6 @@ screens (features/*/screens)
 
 `lib/config/app_config.dart` reads `--dart-define` values:
 
-- `API_BASE_URL` (default `http://10.0.2.2:8080`).
+- `API_BASE_URL` (the configured default is an emulator URL; full-stack examples explicitly target local backend port `8081`).
 
 Firebase options live in `lib/firebase_options.dart`.

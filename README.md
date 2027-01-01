@@ -1,124 +1,178 @@
-# FitSense Phone and Wear OS
+# FitSense Mobile and Wear OS
 
-Flutter application for Android phones and Wear OS watches. Both targets share
-the feature UI, localization, API repositories, offline queue, and account
-system. Wear OS starts in its watch home flow and can work standalone or link
-to the phone account.
+FitSense is a Flutter app for Android phones and Wear OS watches, with activity, health, sleep, mindfulness, nutrition, workouts, goals, progress and educational AI-assisted insights. Phone and watch use the Spring Boot API; neither connects directly to PostgreSQL.
 
-## Stack
+**Bahasa Indonesia.** FitSense adalah aplikasi Flutter untuk ponsel Android dan jam Wear OS yang menyediakan aktivitas, kesehatan, tidur, mindfulness, nutrisi, latihan, sasaran, progres, dan insight edukasional berbantuan AI. Ponsel dan jam menggunakan API Spring Boot; keduanya tidak terhubung langsung ke PostgreSQL.
 
-| Concern | Choice |
-| --- | --- |
-| Phone and watch UI | Flutter and Dart, shared feature-first app |
-| Watch and health data | Wear OS, Health Connect, sensors_plus, Google Play Services Data Layer |
-| Authentication | Firebase Auth and Google Sign-In, with backend token verification |
-| API transport | `package:http` behind `ApiClient` with locale, request IDs, and idempotency keys |
-| Offline data | SharedPreferences cache and queued writes with reconnect replay |
-| Backend | Spring Boot 4.2, Java 27, REST API and Flyway migrations (`../backendfitsense`) |
-| Database | PostgreSQL |
-| ML service | Python 3.13, FastAPI, scikit-learn models and bilingual inference (`../ml`) |
-| Monitoring/config | Firebase Crashlytics, Analytics, Remote Config, Supabase Flutter |
+> Predictions and screening are educational estimates, not diagnosis, treatment, emergency guidance, or a substitute for a qualified health professional. Wearable measurements can be incomplete or inaccurate.
 
-## Run
+## Product scope and stack
 
-### Start the local full stack
+| Area | Function and boundary |
+|---|---|
+| Account/profile | Firebase Auth and profile API |
+| Activity | Manual logging, live route/session and summaries via activity repositories |
+| Health | User/device reported measurements, alerts, symptom screening and history |
+| Nutrition | Food diary, calories, macros and backend food catalog |
+| Workout/goals | Plans, exercise steps, sessions, goals and progress |
+| Sleep/mindfulness | Sleep records, mindfulness sessions and summaries |
+| Intelligence | Backend adapter to the Python FastAPI/scikit-learn service |
+| Wear OS | Sensor capture, Health Connect and phone/watch Data Layer linking |
+| Localization | Indonesian (id) and English (en); stable API IDs stay language-independent |
+| App | Flutter/Dart, feature UI, repositories, typed HTTP client and app bindings |
+| Resilience | Per-user read-through cache, queued writes and idempotent replay |
 
-Run the following in separate terminals from the repository root.
+## Architecture
 
-1. Start the PostgreSQL database:
+```mermaid
+flowchart LR
+ UI[Flutter screens] --> C[Feature controllers]
+ C --> R[Repositories and services]
+ R --> API[ApiClient: auth, locale, request ID, idempotency]
+ R --> CACHE[Per-user cache and queued writes]
+ API --> BE[Spring Boot API]
+ BE --> DB[(PostgreSQL)]
+ BE --> ML[Python FastAPI ML]
+ W[Wear sensors and Health Connect] --> WR[Wear bridge and repositories]
+ WR --> R
+ CACHE --> SYNC[SyncService replay]
+ SYNC --> API
+```
 
-   ```powershell
-   docker compose -f backendfitsense/compose.yaml up -d postgres
-   ```
+Detailed references: [architecture](docs/architecture.md), [diagrams and flows](docs/diagrams.md), [docs index](docs/README.md).
 
-2. Start the ML API:
+## Prerequisites
 
-   ```powershell
-   cd ml
-   python -m pip install -r requirements.txt
-   python -m src.api.main
-   ```
+- Flutter and Android SDK versions compatible with `pubspec.yaml`; run `flutter doctor -v`.
+- Android emulator/device; for watch development, Wear OS emulator/device and pairing for Data Layer tests.
+- Docker Desktop, Java/Maven wrapper, and Python compatible with `ml/requirements.txt` for full-stack work.
+- Firebase project configuration for real sign-in. Never commit admin credentials, signing keys, private API keys or user health exports.
 
-3. Start Spring Boot:
+## Run the full local stack
 
-   ```powershell
-   cd backendfitsense
-   $env:DATABASE_USER = "postgres"
-   $env:DATABASE_PASSWORD = "fitsense_local"
-   $env:AUTH_SKIP_VERIFICATION = "true"
-   $env:ML_BASE_URL = "http://127.0.0.1:8082"
-   .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
-   ```
+Use separate PowerShell terminals from the repository root.
 
-4. Start the phone app in the Android emulator:
+### PostgreSQL
 
-   ```powershell
-   cd mobile
-   flutter pub get
-   flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8081
-   ```
+```powershell
+docker compose -f backendfitsense/compose.yaml up -d postgres
+```
 
-   Run the same Flutter app on a watch with `flutter run -d <watch-id>`.
-   A physical phone or watch must use the development computer's LAN address,
-   for example `http://192.168.1.20:8081`; set that address in Account settings
-   or pass it with `--dart-define=API_BASE_URL=...`. The computer and device
-   need to share a network, and the backend port must be reachable.
+Local data is persisted in `fitsense-postgres`. Resetting that volume deletes local data.
 
-Local services use ports **5432** (PostgreSQL), **8082** (ML API), and **8081**
-(Spring Boot). The local database password is `fitsense_local`; do not reuse
-these local-only credentials in production. Set `AUTH_SKIP_VERIFICATION=true`
-only for local development. Production requires HTTPS, Firebase token
-verification, and a configured ML API key shared by the backend and ML service.
+### ML API
 
-## Structure
+```powershell
+cd ml
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m src.api.main
+```
+
+Check `GET http://127.0.0.1:8082/health` and `GET /models`.
+
+### Backend API
+
+```powershell
+cd backendfitsense
+$env:DATABASE_USER = 'postgres'
+$env:DATABASE_PASSWORD = 'fitsense_local'
+$env:AUTH_SKIP_VERIFICATION = 'true'
+$env:ML_BASE_URL = 'http://127.0.0.1:8082'
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local'
+```
+
+Backend listens on port 8081. Skipping token verification is local-only. Production must use HTTPS and Firebase token verification.
+
+### Android phone
+
+```powershell
+cd mobile
+flutter pub get
+flutter devices
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8081
+```
+
+Android emulator uses `10.0.2.2` to reach the host. A physical device needs a reachable development-computer LAN address (for example `http://192.168.1.20:8081`) and network/firewall access.
+
+### Wear OS
+
+```powershell
+cd mobile
+flutter devices
+flutter run -d <wear-device-id> --dart-define=API_BASE_URL=http://10.0.2.2:8081
+```
+
+Use an exact ID printed by `flutter devices`. Pair watch and phone for Data Layer coverage. Grant sensor/Health Connect permissions explicitly. When permission or data is unavailable, display an unavailable/manual state; never invent a measurement.
+
+## Configuration, privacy and localization
+
+`lib/config/app_config.dart` reads `--dart-define=API_BASE_URL=...`. Review `lib/firebase_options.dart` and platform Firebase setup. Firebase client identifiers are not admin credentials. API requests include a bearer token when available, active locale, request ID, and idempotency key on writes. Never log tokens or private health data in bug reports.
+
+Every user-facing label, error, validation, empty state, permission explanation and tutorial step must have both Indonesian and English catalog values. Use stable machine IDs in APIs and localize only display text. Format dates, numbers and units with the current locale. Keep chart and watch controls accessible with semantic labels and readable contrast.
+
+## Source map
 
 ```text
 lib/
-  config/            build-time configuration (API base URL, timeouts)
-  bindings/          AppBindings composition root + InheritedWidget scope
-  common/            shared models, styles, widgets (cards, states, rings)
-  data/
-    models/          ApiFailure, cached results, async state, sync operations
-    repositories/    feature repositories with read-through cache + offline queue
-    services/        ApiClient, auth, cache, sync, preferences, health/home APIs
-  features/
-    authentication/  splash, onboarding, auth gateway, complete profile
-    home/            dashboard controller, model, screen
-    health/          summary, heart rate, alerts, measurement logging
-    activity/        overview + logging
-    workout/         plan list, detail, session input
-    progress/        weekly overview
-    insights/        insight feed
-    health_intelligence/ screening risiko, vital signs, gejala, dan sistem organ
-    nutrition/       calorie + macro diary
-    body_metrics/    weight, body fat, muscle mass, waist
-  integrations/    activity provider connect/sync/status
-    personalization/ profile + edit-profile flows
-  localization/      AppLocalizations (id/en), locale controller
-  utils/             constants, formatters, http client, theme, validators
-test/                unit, widget, contract, and architecture-boundary tests
+  app.dart, main.dart       startup, theme and routing
+  bindings/                 composition root and dependency scope
+  common/                   shared widgets and models
+  config/                   API and build-time settings
+  data/models/              API, cache and sync models
+  data/repositories/        feature data boundaries and offline behavior
+  data/services/            auth, health, wear, sync and preferences
+  features/                 feature screens, controllers and state
+  integrations/             provider connections
+  localization/             id/en catalogs and locale controller
+  utils/                    HTTP, validation, formatting and constants
+test/                        unit, widget, contract and boundary tests
+assets/models/               optional on-device motion model contract
+docs/                        architecture and contributor guides
+docs-site/                   Jekyll documentation site
 ```
 
-## Data flow
+## Request and offline lifecycle
 
-1. Screens call a controller.
-2. Controllers call a repository (or `HealthApi` / `ProfileService`).
-3. Repositories go through `ApiClient`, which attaches the Firebase bearer
-   token, `x-request-id`, and an `Idempotency-Key` for writes.
-4. Successful responses are cached per user. Failed writes are queued with
-   their original idempotency key and replayed by `SyncService.flush`.
+1. Screen delegates an action to a feature controller.
+2. Controller calls its repository/service.
+3. `ApiClient` sends to `/api/...`, adds authentication, locale and request metadata, and parses typed errors.
+4. Successful reads are cached per user. Network failures can return a stale cached result.
+5. A failed network write may be queued with its original idempotency key; `SyncService` replays it after connectivity returns.
+6. Backend idempotency avoids duplicate records. Sign-out clears account-scoped local data.
 
-The phone and watch never talk to PostgreSQL directly. Data flows through the
-Spring Boot API, which stores app data in PostgreSQL and calls the Python ML API
-for predictions. The watch stores sensor records locally when offline and
-syncs through the API or the paired-device Data Layer when connectivity returns.
+Queued writes remain pending until the API is reachable. UI should distinguish pending writes and stale data.
 
-## Quality gates
+## Verification
 
-```bash
+```powershell
+cd mobile
+flutter pub get
 flutter analyze
 flutter test
 ```
 
-Contract fixtures shared with the backend live in `test/contracts/` and are
-mirrored in `../../docs/contracts/` and `../backend/tests/fixtures/`.
+Run an individual test with `flutter test test/path/to/file_test.dart`. Run phone and watch targets separately. For full-stack diagnosis, check database, ML health/model readiness, backend health/auth mode, and app base URL before investigating UI symptoms.
+
+## Troubleshooting
+
+| Symptom | First checks |
+|---|---|
+| Gradle cannot find a plugin class | `flutter clean`, `flutter pub get`, then rebuild; check lockfile/plugin versions and generated registrant. Do not hand-edit generated Java. |
+| Emulator cannot reach API | Use `10.0.2.2`; check backend listens on 8081 and `API_BASE_URL`. Physical devices need host LAN address. |
+| API returns 401/403 | Check sign-in, token freshness and backend verifier. Only local profile may skip verification. |
+| Prediction unavailable | Check ML `/health`, `/models`, backend `ML_BASE_URL` and matching API key settings. |
+| Watch has no data | Check pairing, permissions, Health Connect, connectivity and manual-entry state. |
+| Old value shown | Check stale indicator, network and pending queue; refresh when API is reachable. |
+| Wrong language | Check both catalog entries, active locale and locale propagation to API. |
+
+## Docs
+
+- [Documentation index](docs/README.md)
+- [Architecture](docs/architecture.md)
+- [Diagrams: use cases, classes, activities, data and sequence](docs/diagrams.md)
+- [Wear, sync and offline flows](docs/data-flow.md)
+- [Development and verification](docs/development.md)
+- [On-device model contract](assets/models/README.md)
+- [Jekyll docs site](docs-site/index.md)
