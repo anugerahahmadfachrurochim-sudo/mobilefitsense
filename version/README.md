@@ -15,9 +15,9 @@ MAJOR.MINOR.PATCH+BUILD
 
 | Bagian | Nilai | Keterangan |
 |---|---|---|
-| MAJOR | **1** | Rilis stabil pertama |
-| MINOR | **0** | Belum ada penambahan fitur setelah 1.0.0 |
-| PATCH | **0** | Belum ada perbaikan bug setelah 1.0.0 |
+| MAJOR | **1** | Angka major saat ini |
+| MINOR | **0** | Angka minor saat ini |
+| PATCH | **0** | Angka patch saat ini |
 | BUILD | **1** | Build number Flutter |
 | Versi lengkap | **1.0.0+1** | Ditulis di `pubspec.yaml` → `version: 1.0.0+1` |
 
@@ -30,6 +30,7 @@ MAJOR.MINOR.PATCH+BUILD
 | [`MINOR.md`](MINOR.md) | Panduan lengkap kapan & bagaimana menaikkan MINOR |
 | [`PATCH.md`](PATCH.md) | Panduan lengkap kapan & bagaimana menaikkan PATCH |
 | [`version.json`](version.json) | Versi saat ini dalam format mesin (major/minor/patch/build) |
+| [`bump.ps1`](bump.ps1) | Script bump otomatis: naikkan versi, update semua file, test, commit, tag, push |
 
 ## Ringkasan MAJOR, MINOR, PATCH
 
@@ -86,7 +87,53 @@ Tampilan versi di aplikasi saat ini juga ditulis manual `'1.0.0'` di beberapa la
 `technical_issue_screen.dart`, `wear_settings_pages.dart`) — perbarui nilainya saat
 versi naik.
 
+## Bump otomatis dengan script
+
+Semua langkah checklist rilis bisa dijalankan otomatis dengan `version/bump.ps1`
+dari root repo `mobilefitsense`. Prasyarat: PowerShell 7+ (`pwsh`), Git, dan
+Flutter tersedia di `PATH`.
+
+```powershell
+# Perbaikan bug  -> PATCH +1, BUILD +1
+pwsh version/bump.ps1 -Part patch -Message "Perbaiki crash pada layar tidur"
+
+# Fitur baru     -> MINOR +1, PATCH reset 0, BUILD +1
+pwsh version/bump.ps1 -Part minor -Message "Tambah ringkasan nutrisi"
+
+# Perubahan besar -> MAJOR +1, MINOR & PATCH reset 0, BUILD +1
+pwsh version/bump.ps1 -Part major -Message "Ubah format data lokal"
+```
+
+Yang dikerjakan script:
+
+1. Validasi `version/version.json`, tag Git belum ada, dan working tree bersih.
+2. Menghitung versi baru sesuai `-Part` (major/minor/patch) dan BUILD `+1`.
+3. Update `version/version.json`, `pubspec.yaml`, `VERSION.md`,
+   `version/README.md`, `version/MAJOR.md`, `version/MINOR.md`, `version/PATCH.md`.
+4. Update versi `'X.Y.Z'` yang ditampilkan di layar aplikasi:
+   `help_about_screen.dart`, `licenses_screen.dart`, `support_form.dart`,
+   `technical_issue_screen.dart`, `wear_settings_pages.dart`.
+5. Menambah baris riwayat versi di `VERSION.md` dan `version/README.md`.
+6. Menjalankan `flutter analyze` lalu `flutter test`.
+7. Commit, push ke branch aktif, buat tag `vX.Y.Z`, dan push tag.
+   Jika test gagal, perubahan file otomatis dikembalikan.
+
+Opsi tambahan:
+
+| Opsi | Fungsi |
+|---|---|
+| `-DryRun` | Tampilkan rencana perubahan tanpa menulis file/test/git |
+| `-SkipTests` | Lewati `flutter analyze` dan `flutter test` |
+| `-NoCommit` | Update file saja, tanpa commit/push/tag |
+| `-NoPush` | Commit dan tag lokal, tanpa push ke remote |
+| `-NoTag` | Jangan buat/push tag Git |
+| `-AllowDirty` | Izinkan script berjalan walau working tree tidak bersih |
+| `-Message "<teks>"` | Deskripsi perubahan untuk baris riwayat versi |
+
 ## Checklist rilis
+
+Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "<deskripsi>"`.
+Langkah manual yang setara dengan script:
 
 - [ ] Tentukan jenis kenaikan: MAJOR / MINOR / PATCH.
 - [ ] Update `version/version.json` (major, minor, patch, build).

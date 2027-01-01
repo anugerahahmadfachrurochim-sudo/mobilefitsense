@@ -115,17 +115,11 @@ Tanyakan berurutan:
 
 Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 
-## Contoh riwayat versi
+## Riwayat versi
 
 | Versi | Jenis | Perubahan |
 |---|---|---|
 | 1.0.0+1 | MAJOR awal | Rilis stabil pertama aplikasi FitSense |
-| 1.0.1+2 | PATCH | Perbaiki crash pada layar tidur |
-| 1.0.2+3 | PATCH | Perbaiki antrean offline yang gagal sinkron |
-| 1.1.0+4 | MINOR | Tambah fitur ringkasan nutrisi |
-| 1.1.1+5 | PATCH | Perbaiki terjemahan dan format tanggal |
-| 1.2.0+6 | MINOR | Tambah dukungan metrik kesehatan baru |
-| 2.0.0+7 | MAJOR | Ubah total alur onboarding dan format data lokal |
 
 ## Rilis, branch, dan tag Git
 
@@ -149,6 +143,9 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
   backend tersedia (MINOR backend).
 
 ## Checklist sebelum rilis
+
+Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "<deskripsi>"`
+(lihat [`version/README.md`](version/README.md)). Langkah manualnya:
 
 - [ ] Tentukan jenis perubahan (MAJOR / MINOR / PATCH).
 - [ ] Update `version:` di `pubspec.yaml` (naikkan versi dan build number `+N`).
