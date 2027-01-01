@@ -33,6 +33,11 @@ jobs:
         with:
           languages: java-kotlin
           build-mode: manual
+      - name: Use Maven Central mirror for Gradle
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/gradle/maven-mirror.init.gradle "$HOME/.gradle/init.d/maven-mirror.init.gradle"
       - name: Build Android (Java/Kotlin)
         run: flutter build apk --debug
       - uses: github/codeql-action/analyze@v4

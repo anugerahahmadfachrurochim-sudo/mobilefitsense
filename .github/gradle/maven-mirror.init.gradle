@@ -1,0 +1,49 @@
+// CI helper: route Maven Central requests through Google's public Maven Central
+// mirror. Shared GitHub-hosted runners can be rate limited (HTTP 429) by
+// repo.maven.apache.org, which breaks Flutter's Gradle build while resolving
+// Flutter's included :gradle plugin build and its Kotlin plugins.
+//
+// The Android workflows copy this file into $GRADLE_USER_HOME/init.d before
+// running `flutter build`, so it also applies to Flutter's included build.
+
+def mavenCentralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def gradlePluginPortalUrl = 'https://plugins.gradle.org/m2/'
+
+def redirectMavenCentral = { repositories ->
+    repositories.all { repository ->
+        if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+            def currentUrl = repository.url.toString()
+            if (currentUrl.startsWith('https://repo.maven.apache.org/maven2') ||
+                currentUrl.startsWith('https://repo1.maven.org/maven2')) {
+                repository.url = mavenCentralMirror
+            }
+        }
+    }
+}
+
+gradle.beforeSettings { settings ->
+    // Rewrite any mavenCentral() repositories declared by settings scripts.
+    redirectMavenCentral(settings.pluginManagement.repositories)
+    redirectMavenCentral(settings.dependencyResolutionManagement.repositories)
+
+    // Included builds (for example Flutter's flutter_tools/gradle plugin build)
+    // do not declare pluginManagement repositories and fall back to the Gradle
+    // Plugin Portal, which redirects artifact downloads to Maven Central. Put the
+    // mirror first and keep an explicit Plugin Portal fallback for plugins that
+    // only exist there.
+    if (gradle.parent != null) {
+        settings.pluginManagement.repositories.maven {
+            name = 'MavenCentralGoogleMirror'
+            url = mavenCentralMirror
+        }
+        settings.pluginManagement.repositories.maven {
+            name = 'GradlePluginPortalFallback'
+            url = gradlePluginPortalUrl
+        }
+    }
+}
+
+gradle.beforeProject { project ->
+    redirectMavenCentral(project.buildscript.repositories)
+    redirectMavenCentral(project.repositories)
+}

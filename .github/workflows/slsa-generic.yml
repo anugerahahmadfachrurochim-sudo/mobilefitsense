@@ -27,6 +27,11 @@ jobs:
           cache: true
       - name: Install dependencies
         run: flutter pub get
+      - name: Use Maven Central mirror for Gradle
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/gradle/maven-mirror.init.gradle "$HOME/.gradle/init.d/maven-mirror.init.gradle"
       - name: Build release APK
         run: flutter build apk --release
       - name: Generate SLSA subject hashes

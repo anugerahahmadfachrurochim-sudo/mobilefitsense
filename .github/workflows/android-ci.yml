@@ -2,9 +2,9 @@ name: Android CI
 on:
   workflow_dispatch:
   push:
-    paths: ['android/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/android-ci.yml']
+    paths: ['android/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/gradle/**', '.github/workflows/android-ci.yml']
   pull_request:
-    paths: ['android/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/android-ci.yml']
+    paths: ['android/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/gradle/**', '.github/workflows/android-ci.yml']
 permissions:
   contents: read
 jobs:
@@ -22,5 +22,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Use Maven Central mirror for Gradle
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp .github/gradle/maven-mirror.init.gradle "$HOME/.gradle/init.d/maven-mirror.init.gradle"
       - name: Build Android release with the project Gradle wrapper
         run: flutter build apk --release
