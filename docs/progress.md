@@ -1,4 +1,11 @@
 # Progress
 
 - Read the current profile, settings hub, preferences service, localization catalog, and existing widget-test conventions.
-- Next: write and run the failing widget tests before adding production screens.
+- Phase 1 (failing widget coverage): confirmed coverage in `test/settings_feature_screens_test.dart` (15 tests), `test/settings_screen_test.dart` (2 tests), `test/licenses_screen_test.dart`, `test/profile_feature_screens_test.dart`, and `test/wiring_integration_test.dart`; support submission transparency is covered by `test/support_form_test.dart` and `test/support_repository_test.dart`.
+- Phase 2 (feature screens): verified `SettingsScreen` is a hub with quick notification switches, five feature tiles (Account, Notifications, Health & data, Privacy & security, Help & about), direct shortcuts, and sign out. Verified feature screens: `account_settings_screen.dart`, `notification_settings_screen.dart` (local `PreferencesService` flags), `health_data_settings_screen.dart` (reuses `BodyMetricsScreen`, `GoalsScreen`, `HealthAssessmentScreen`, `SymptomCheckerScreen`, `NutritionScreen`, recording/history/summary/quality/log screens), `privacy_security_screen.dart` (real `DataExportService` JSON export with share sheet and copy fallback; failure snackbars; delete-account reauth), and `help/help_about_screen.dart`, `help/support/support_screen.dart` (stores via backend repository, no fake success), FAQ/topic/privacy detail pages, and `licenses_screen.dart`.
+- Phase 3 (hub wiring and localization): verified navigation from hub tiles and shortcuts to each screen, backend settings-content loader with localized fallback pages, and Indonesian/English strings in `lib/localization/settings.dart` and `lib/localization/settings_fallback_text.dart`.
+- Phase 4 (verification):
+  - `flutter analyze --no-pub` -> `No issues found! (ran in 202.5s)`.
+  - Focused tests (28 tests) -> all passed: `flutter test --no-pub test/settings_feature_screens_test.dart test/settings_screen_test.dart test/licenses_screen_test.dart test/profile_feature_screens_test.dart test/wiring_integration_test.dart`.
+  - Full suite `flutter test --no-pub` -> 254 tests passed (`All tests passed!`).
+- Status: task complete. No production code changes were needed because the split was already implemented in HEAD; documentation was updated to match the verified state.

@@ -1,10 +1,10 @@
 # Task: Split FitSense settings into detailed feature screens
 
 ## Phases
-- [ ] Phase 1: Add failing widget coverage
-- [ ] Phase 2: Implement reusable settings navigation and feature screens
-- [ ] Phase 3: Wire the settings hub and localization
-- [ ] Phase 4: Run analysis, focused tests, and the full suite
+- [x] Phase 1: Add failing widget coverage
+- [x] Phase 2: Implement reusable settings navigation and feature screens
+- [x] Phase 3: Wire the settings hub and localization
+- [x] Phase 4: Run analysis, focused tests, and the full suite
 
 ## Decisions
 | Decision | Rationale |
@@ -17,3 +17,4 @@
 ## Errors Encountered
 | Error | Attempt | Resolution |
 |---|---:|---|
+| Task docs described the pre-split single-`ListView` settings screen, while HEAD already contained the hub and feature screens | 1 | Verified the current implementation against the four decisions with focused widget coverage, then updated `docs/progress.md` and `docs/findings.md` to match the verified state. |
