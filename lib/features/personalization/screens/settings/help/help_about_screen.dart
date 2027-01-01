@@ -15,7 +15,7 @@ import 'support/support_screen.dart';
 class HelpAboutScreen extends StatelessWidget {
   const HelpAboutScreen({super.key, this.contentLoader});
 
-  static const _appVersion = '1.0.1';
+  static const _appVersion = '1.1.0';
 
   final SettingsContentRepositoryBuilder? contentLoader;
 

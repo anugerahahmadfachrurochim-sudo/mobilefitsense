@@ -16,10 +16,10 @@ MAJOR.MINOR.PATCH+BUILD
 | Bagian | Nilai | Keterangan |
 |---|---|---|
 | MAJOR | **1** | Angka major saat ini |
-| MINOR | **0** | Angka minor saat ini |
-| PATCH | **1** | Angka patch saat ini |
-| BUILD | **2** | Build number Flutter |
-| Versi lengkap | **1.0.1+2** | Ditulis di `pubspec.yaml` → `version: 1.0.1+2` |
+| MINOR | **1** | Angka minor saat ini |
+| PATCH | **0** | Angka patch saat ini |
+| BUILD | **3** | Build number Flutter |
+| Versi lengkap | **1.1.0+3** | Ditulis di `pubspec.yaml` → `version: 1.1.0+3` |
 
 ## Isi folder ini
 
@@ -148,5 +148,6 @@ Langkah manual yang setara dengan script:
 
 | Versi | Jenis | Perubahan |
 |---|---|---|
+| 1.1.0+3 | MINOR | Tambah fitur baru |
 | 1.0.1+2 | PATCH | Perbaiki bug dan tingkatkan stabilitas |
 | 1.0.0+1 | MAJOR awal | Rilis stabil pertama aplikasi FitSense |

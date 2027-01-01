@@ -68,7 +68,7 @@ class _TechnicalIssueScreenState extends State<TechnicalIssueScreen> {
   String _diagnostics(AppLocalizations l10n) {
     return [
       '${l10n.supportPlatform}: ${defaultTargetPlatform.name}',
-      '${l10n.supportAppVersion}: 1.0.1',
+      '${l10n.supportAppVersion}: 1.1.0',
       '${l10n.language}: ${l10n.locale.languageCode}',
       '${l10n.notifServerAddress}: ${AppConfig.apiBaseUrl}',
     ].join('\n');
