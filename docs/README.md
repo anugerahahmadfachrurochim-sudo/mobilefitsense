@@ -10,6 +10,7 @@ This directory explains the Flutter phone and Wear OS client, boundaries to the 
 | [Diagrams](diagrams.md) | Read use cases, class relationships, activity flows and system data paths |
 | [Data and sync flow](data-flow.md) | Understand caches, offline writes, wearable input and replay semantics |
 | [Development](development.md) | Set up, run, localize, test and debug phone/watch work |
+| [Current plan and release status](plans/README.md) | See what is implemented, what remains unverified and release checks |
 | [Model assets](../assets/models/README.md) | Understand the optional on-device motion model contract |
 | [Docs site](../docs-site/index.md) | Navigate the Jekyll-rendered documentation |
 

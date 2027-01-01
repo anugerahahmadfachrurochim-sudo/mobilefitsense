@@ -174,5 +174,6 @@ Run an individual test with `flutter test test/path/to/file_test.dart`. Run phon
 - [Diagrams: use cases, classes, activities, data and sequence](docs/diagrams.md)
 - [Wear, sync and offline flows](docs/data-flow.md)
 - [Development and verification](docs/development.md)
+- [Current plan and release status](docs/plans/README.md)
 - [On-device model contract](assets/models/README.md)
 - [Jekyll docs site](docs-site/index.md)
