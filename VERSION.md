@@ -27,10 +27,10 @@ contoh:  version: 1.0.0+1
 
 | Item | Nilai |
 |---|---|
-| Versi | **1.1.0+3** |
+| Versi | **2.0.0+4** |
 | Branch | `1.0.0` |
-| Tag Git | `v1.1.0` |
-| Sumber versi di kode | `pubspec.yaml` → `version: 1.1.0+3` |
+| Tag Git | `v2.0.0` |
+| Sumber versi di kode | `pubspec.yaml` → `version: 2.0.0+4` |
 | Panduan lengkap per bagian | folder [`version/`](version/README.md): `MAJOR.md`, `MINOR.md`, `PATCH.md` |
 | Data versi mesin | [`version/version.json`](version/version.json) |
 
@@ -119,6 +119,7 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 
 | Versi | Jenis | Perubahan |
 |---|---|---|
+| 2.0.0+4 | MAJOR | Perubahan besar |
 | 1.1.0+3 | MINOR | Tambah fitur baru |
 | 1.0.1+2 | PATCH | Perbaiki bug dan tingkatkan stabilitas |
 | 1.0.0+1 | MAJOR awal | Rilis stabil pertama aplikasi FitSense |
@@ -135,7 +136,7 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 
 | Komponen | Versi saat ini | Catatan kompatibilitas |
 |---|---|---|
-| Mobile (`mobilefitsense`) | 1.1.0+3 | Klien untuk Android & Wear OS |
+| Mobile (`mobilefitsense`) | 2.0.0+4 | Klien untuk Android & Wear OS |
 | Backend API (`backendfitsense`) | 1.0.0 | Sumber data utama aplikasi |
 | ML (`machine-learning-fitsense`) | 1.0.0 | Prediksi diakses lewat backend |
 

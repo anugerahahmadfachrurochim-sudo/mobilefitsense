@@ -53,7 +53,7 @@ class _SupportFormState extends State<SupportForm> {
           subject: _subject.text.trim(),
           message: _message.text.trim(),
           platform: defaultTargetPlatform.name,
-          appVersion: '1.1.0',
+          appVersion: '2.0.0',
         ),
       );
       if (!mounted) return;
