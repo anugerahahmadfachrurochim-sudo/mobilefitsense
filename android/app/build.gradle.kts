@@ -37,6 +37,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    lint {
+        // Flutter regenerates android/local.properties with unescaped Windows drive colons.
+        disable += "PropertyEscape"
+    }
 }
 
 flutter {

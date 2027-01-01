@@ -95,6 +95,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "618514459263-d1dss5la86vis6sdsa0mf1pr4s575dr4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.anugerahahmadfachrurochim.mobilefitsense",
+            "certificate_hash": "148618cf2519014aba02c8dc414610432ea76820"
+          }
+        },
+        {
           "client_id": "618514459263-comvmb0bavip7v0vav3ig9imn0mnaqh0.apps.googleusercontent.com",
           "client_type": 3
         }
