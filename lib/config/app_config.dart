@@ -2,7 +2,7 @@ import "package:flutter/foundation.dart";
 
 /// Build-time configuration shared by the mobile app.
 /// Override values with --dart-define, for example:
-/// `flutter run --dart-define=API_BASE_URL https://api.example.com`.
+/// `flutter run --dart-define=API_BASE_URL=https://api.example.com`.
 class AppConfig {
   const AppConfig._();
 

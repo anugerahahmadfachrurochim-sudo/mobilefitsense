@@ -45,50 +45,28 @@ Detailed references: [architecture](docs/architecture.md), [diagrams and flows](
 
 - Flutter and Android SDK versions compatible with `pubspec.yaml`; run `flutter doctor -v`.
 - Android emulator/device; for watch development, Wear OS emulator/device and pairing for Data Layer tests.
-- Docker Desktop, Java/Maven wrapper, and Python compatible with `ml/requirements.txt` for full-stack work.
+- Firebase CLI for Firebase emulator/deployment work.
+- A separately running Spring Boot API and, where needed, its Python ML service. This repository does not contain `backendfitsense/`, `ml/`, or their Docker/Maven/Python scripts.
 - Firebase project configuration for real sign-in. Never commit admin credentials, signing keys, private API keys or user health exports.
 
-## Run the full local stack
+## Run local development
 
-Use separate PowerShell terminals from the repository root.
+This checkout contains the Flutter client and Firebase configuration/functions. The Spring Boot API, PostgreSQL setup and Python ML service belong to separate deployments or checkouts; start them by following their own run instructions, then point this app at the reachable API base URL.
 
-### PostgreSQL
+Backend APIs are expected on port `8081` by the app's platform defaults. Skipping token verification is for local development only. Production must use HTTPS and Firebase token verification.
 
-```powershell
-docker compose -f backendfitsense/compose.yaml up -d postgres
-```
-
-Local data is persisted in `fitsense-postgres`. Resetting that volume deletes local data.
-
-### ML API
+To exercise the Firebase resources that are included in this repository:
 
 ```powershell
-cd ml
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m src.api.main
+npm --prefix functions install
+firebase emulators:start --only auth,functions,firestore
 ```
 
-Check `GET http://127.0.0.1:8082/health` and `GET /models`.
-
-### Backend API
-
-```powershell
-cd backendfitsense
-$env:DATABASE_USER = 'postgres'
-$env:DATABASE_PASSWORD = 'fitsense_local'
-$env:AUTH_SKIP_VERIFICATION = 'true'
-$env:ML_BASE_URL = 'http://127.0.0.1:8082'
-.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=local'
-```
-
-Backend listens on port 8081. Skipping token verification is local-only. Production must use HTTPS and Firebase token verification.
+The emulator command starts the configured Firebase Auth, Cloud Functions and Firestore emulators. It does not start the Spring Boot API or ML service.
 
 ### Android phone
 
 ```powershell
-cd mobile
 flutter pub get
 flutter devices
 flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8081
@@ -99,7 +77,6 @@ Android emulator uses `10.0.2.2` to reach the host. A physical device needs a re
 ### Wear OS
 
 ```powershell
-cd mobile
 flutter devices
 flutter run -d <wear-device-id> --dart-define=API_BASE_URL=http://10.0.2.2:8081
 ```
@@ -147,7 +124,6 @@ Queued writes remain pending until the API is reachable. UI should distinguish p
 ## Verification
 
 ```powershell
-cd mobile
 flutter pub get
 flutter analyze
 flutter test

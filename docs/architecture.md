@@ -51,6 +51,6 @@ screens (features/*/screens)
 
 `lib/config/app_config.dart` reads `--dart-define` values:
 
-- `API_BASE_URL` (the configured default is an emulator URL; full-stack examples explicitly target local backend port `8081`).
+- `API_BASE_URL` (Android defaults to `10.0.2.2:8081` for a local backend; web, desktop and iOS default to `localhost:8081`).
 
 Firebase options live in `lib/firebase_options.dart`.

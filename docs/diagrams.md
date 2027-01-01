@@ -139,7 +139,7 @@ erDiagram
   ACTIVITY ||--o{ SENSOR_OBSERVATION : may_reference
 ```
 
-This is a conceptual client/API view, not a SQL migration specification. PostgreSQL names, keys and constraints are defined by `backendfitsense/src/main/resources/db/migration/`. Client caches are derived account-scoped copies, not the source of truth.
+This is a conceptual client/API view, not a SQL migration specification. PostgreSQL migrations and constraints are owned by the separate backend checkout/deployment. This repository does not include those migration files. Client caches are derived account-scoped copies, not the source of truth.
 
 ## ML-assisted insight sequence
 
