@@ -27,10 +27,10 @@ The app uses controllers, feature repositories, a shared `ApiClient`, per-user c
 
 ## Get started
 
-From repository root, start PostgreSQL with `docker compose -f backendfitsense/compose.yaml up -d postgres`. Start ML with `python -m src.api.main` from `ml/`, and backend with the local Maven profile from `backendfitsense/`. Then run:
+From repository root, start PostgreSQL with `docker compose -f backendfitsense/compose.yaml up -d postgres`. Start ML with `python -m src.api.main` from `machine-learning-fitsense/`, and backend with the local Maven profile from `backendfitsense/`. Then run:
 
 ```powershell
-cd mobile
+cd mobilefitsense
 flutter pub get
 flutter devices
 flutter run -d <device-id> --dart-define=API_BASE_URL=http://10.0.2.2:8081

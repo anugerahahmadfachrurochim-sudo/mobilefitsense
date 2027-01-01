@@ -19,7 +19,7 @@
 
 ## Required release checks
 
-The current environment passed static analysis, all Flutter tests and Android debug compilation. For another developer machine, run these from `mobile/` with the Flutter SDK cache writable:
+The current environment passed static analysis, all Flutter tests and Android debug compilation. For another developer machine, run these from `mobilefitsense/` with the Flutter SDK cache writable:
 
 ```powershell
 flutter pub get
@@ -29,7 +29,7 @@ flutter run -d <phone-device-id> --dart-define=API_BASE_URL=<reachable-backend-u
 flutter run -d <wear-device-id> --dart-define=API_BASE_URL=<reachable-backend-url>
 ```
 
-Then validate the actual user journey: sign in, profile, activity entry, health measurement, goals/workout, sleep/nutrition, offline read/write and replay, locale switch, and watch permission/link/sync. Start PostgreSQL, backend and ML service as described in the root `mobile/README.md`. Record device, profile and outcome for each scenario. Do not run the local auth-skip profile against a deployed or shared environment.
+Then validate the actual user journey: sign in, profile, activity entry, health measurement, goals/workout, sleep/nutrition, offline read/write and replay, locale switch, and watch permission/link/sync. Start PostgreSQL, backend and ML service as described in the root `mobilefitsense/README.md`. Record device, profile and outcome for each scenario. Do not run the local auth-skip profile against a deployed or shared environment.
 
 ## Legacy plans
 

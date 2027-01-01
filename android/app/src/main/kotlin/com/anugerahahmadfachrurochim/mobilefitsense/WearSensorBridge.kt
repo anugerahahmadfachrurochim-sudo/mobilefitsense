@@ -1,4 +1,4 @@
-package com.anugerahahmadfachrurochim.mobile.mobile
+package com.anugerahahmadfachrurochim.mobilefitsense
 
 import android.Manifest
 import android.app.Activity

@@ -1,4 +1,4 @@
-package com.anugerahahmadfachrurochim.mobile.mobile
+package com.anugerahahmadfachrurochim.mobilefitsense
 
 import android.content.Intent
 import android.provider.Settings

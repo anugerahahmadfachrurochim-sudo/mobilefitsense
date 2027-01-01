@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.anugerahahmadfachrurochim.mobile" "\0"
+            VALUE "CompanyName", "com.anugerahahmadfachrurochim.mobilefitsense" "\0"
             VALUE "FileDescription", "FitSense" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "FitSense" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.anugerahahmadfachrurochim.mobile. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.anugerahahmadfachrurochim.mobilefitsense. All rights reserved." "\0"
             VALUE "OriginalFilename", "FitSense.exe" "\0"
             VALUE "ProductName", "FitSense" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

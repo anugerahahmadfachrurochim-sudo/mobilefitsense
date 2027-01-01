@@ -10,7 +10,7 @@ This directory is an optional asset boundary for a TensorFlow Lite motion classi
 | Model version | `motion-tflite-v1` |
 | Input | Four normalized motion features |
 | Output | Five class scores, ordered `walking`, `running`, `cycling`, `fitness`, `other` |
-| Preprocessing authority | `ml/src/data/motion_features.py` and corresponding mobile adapter |
+| Preprocessing authority | `machine-learning-fitsense/src/data/motion_features.py` and corresponding mobile adapter |
 
 Feature ordering, normalization, sample window and output mapping must be versioned together. A matching file name alone does not prove compatibility.
 

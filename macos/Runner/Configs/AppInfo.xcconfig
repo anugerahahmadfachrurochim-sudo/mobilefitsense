@@ -8,7 +8,7 @@
 PRODUCT_NAME = FitSense
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.anugerahahmadfachrurochim.mobile.mobile
+PRODUCT_BUNDLE_IDENTIFIER = com.anugerahahmadfachrurochim.mobilefitsense
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.anugerahahmadfachrurochim.mobile. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.anugerahahmadfachrurochim.mobilefitsense. All rights reserved.

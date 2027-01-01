@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.anugerahahmadfachrurochim.mobile.mobile"
+    namespace = "com.anugerahahmadfachrurochim.mobilefitsense"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -17,7 +17,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.anugerahahmadfachrurochim.mobile.mobile"
+        applicationId = "com.anugerahahmadfachrurochim.mobilefitsense"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 26

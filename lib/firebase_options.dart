@@ -42,7 +42,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBYaUuQlwpfhiND-F5S4N2d9keonFn0S6g',
-    appId: '1:618514459263:android:912cad647a031b17892d4a',
+    appId: '1:618514459263:android:4a11d97f0ff2a9f9892d4a',
     messagingSenderId: '618514459263',
     projectId: 'fitsense-f94a6',
     databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
@@ -61,26 +61,26 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyAAePae8J_6xcNuP9Zt-4IlZJGql5yv_Uk',
-    appId: '1:618514459263:ios:e0c47607a748f6c9892d4a',
+    appId: '1:618514459263:ios:5027c621c7a3d284892d4a',
     messagingSenderId: '618514459263',
     projectId: 'fitsense-f94a6',
     databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
     storageBucket: 'fitsense-f94a6.firebasestorage.app',
     androidClientId: '618514459263-3chfe0gm4mcpl0b31v4u06il31cauooi.apps.googleusercontent.com',
-    iosClientId: '618514459263-5icospahloa921var5g49lqeerhrrpou.apps.googleusercontent.com',
-    iosBundleId: 'com.anugerahahmadfachrurochim.mobile.mobile',
+    iosClientId: '618514459263-jah3kt1d1pns3j4djb8ba7nik1tkvf6v.apps.googleusercontent.com',
+    iosBundleId: 'com.anugerahahmadfachrurochim.mobilefitsense',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAAePae8J_6xcNuP9Zt-4IlZJGql5yv_Uk',
-    appId: '1:618514459263:ios:e0c47607a748f6c9892d4a',
+    appId: '1:618514459263:ios:5027c621c7a3d284892d4a',
     messagingSenderId: '618514459263',
     projectId: 'fitsense-f94a6',
     databaseURL: 'https://fitsense-f94a6-default-rtdb.firebaseio.com',
     storageBucket: 'fitsense-f94a6.firebasestorage.app',
     androidClientId: '618514459263-3chfe0gm4mcpl0b31v4u06il31cauooi.apps.googleusercontent.com',
-    iosClientId: '618514459263-5icospahloa921var5g49lqeerhrrpou.apps.googleusercontent.com',
-    iosBundleId: 'com.anugerahahmadfachrurochim.mobile.mobile',
+    iosClientId: '618514459263-jah3kt1d1pns3j4djb8ba7nik1tkvf6v.apps.googleusercontent.com',
+    iosBundleId: 'com.anugerahahmadfachrurochim.mobilefitsense',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

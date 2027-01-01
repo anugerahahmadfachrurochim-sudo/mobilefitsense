@@ -63,7 +63,7 @@ Local data is persisted in `fitsense-postgres`. Resetting that volume deletes lo
 ### ML API
 
 ```powershell
-cd ml
+cd machine-learning-fitsense
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -88,7 +88,7 @@ Backend listens on port 8081. Skipping token verification is local-only. Product
 ### Android phone
 
 ```powershell
-cd mobile
+cd mobilefitsense
 flutter pub get
 flutter devices
 flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:8081
@@ -99,7 +99,7 @@ Android emulator uses `10.0.2.2` to reach the host. A physical device needs a re
 ### Wear OS
 
 ```powershell
-cd mobile
+cd mobilefitsense
 flutter devices
 flutter run -d <wear-device-id> --dart-define=API_BASE_URL=http://10.0.2.2:8081
 ```
@@ -147,7 +147,7 @@ Queued writes remain pending until the API is reachable. UI should distinguish p
 ## Verification
 
 ```powershell
-cd mobile
+cd mobilefitsense
 flutter pub get
 flutter analyze
 flutter test
