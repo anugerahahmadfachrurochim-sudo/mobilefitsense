@@ -12,7 +12,7 @@ flutter devices
 flutter run -d <device-id> --dart-define=API_BASE_URL=<reachable-api-url>
 ```
 
-Use `10.0.2.2` only from Android emulator. Physical devices need the host LAN address. Full stack starts with PostgreSQL, ML and backend as described on the [site home](index.md).
+Use `10.0.2.2` only from Android emulator. Physical devices need the host LAN address. The Spring Boot, PostgreSQL and Python ML components are not included in this checkout; start them separately or use a deployed API as described on the [site home](index.md).
 
 ## Change checklist
 

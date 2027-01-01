@@ -27,10 +27,9 @@ The app uses controllers, feature repositories, a shared `ApiClient`, per-user c
 
 ## Get started
 
-From repository root, start PostgreSQL with `docker compose -f backendfitsense/compose.yaml up -d postgres`. Start ML with `python -m src.api.main` from `ml/`, and backend with the local Maven profile from `backendfitsense/`. Then run:
+This repository is the Flutter phone/watch client plus Firebase resources. It does not include the Spring Boot, PostgreSQL or Python ML source trees. Start those services in their own checkout or deployment, then run the client from repository root:
 
 ```powershell
-cd mobile
 flutter pub get
 flutter devices
 flutter run -d <device-id> --dart-define=API_BASE_URL=http://10.0.2.2:8081

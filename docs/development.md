@@ -4,7 +4,7 @@
 
 1. Install Flutter/Android tools and check `flutter doctor -v`.
 2. From this directory, run `flutter pub get`.
-3. Start PostgreSQL, ML and backend using the root [README](../README.md).
+3. Start the Spring Boot/PostgreSQL/ML dependencies in their own checkout, or use an already deployed API. This repository contains the Flutter app and Firebase resources, not the backend source tree.
 4. Run `flutter devices` and select the exact phone or watch identifier.
 5. Set `API_BASE_URL` with `--dart-define`; use emulator host mapping only for an emulator.
 6. Sign in with a development account and use non-sensitive sample data.
