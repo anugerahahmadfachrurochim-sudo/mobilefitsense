@@ -1,0 +1,15 @@
+{
+  "name": "FitSense Mobile",
+  "package": "mobile",
+  "versionScheme": "Semantic Versioning 2.0.0 (MAJOR.MINOR.PATCH+BUILD)",
+  "major": 1,
+  "minor": 0,
+  "patch": 0,
+  "build": 1,
+  "version": "1.0.0",
+  "fullVersion": "1.0.0+1",
+  "flutterVersion": "1.0.0+1",
+  "branch": "1.0.0",
+  "gitTag": "v1.0.0",
+  "updatedAt": "2027-01-01"
+}

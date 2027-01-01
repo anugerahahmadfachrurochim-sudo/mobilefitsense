@@ -1,0 +1,104 @@
+# version/ — Versi Aplikasi FitSense Mobile
+
+Folder ini adalah pusat informasi **versioning aplikasi FitSense Mobile** (Flutter Android & Wear OS).
+Format versi mengikuti **Semantic Versioning 2.0.0 (SemVer)**:
+
+```text
+MAJOR.MINOR.PATCH+BUILD
+  │     │     │     └── build number Flutter (versionCode Android / CFBundleVersion iOS)
+  │     │     └──────── PATCH : perbaikan bug
+  │     └────────────── MINOR : fitur baru yang kompatibel
+  └──────────────────── MAJOR : perubahan besar / breaking
+```
+
+## Versi saat ini
+
+| Bagian | Nilai | Keterangan |
+|---|---|---|
+| MAJOR | **1** | Rilis stabil pertama |
+| MINOR | **0** | Belum ada penambahan fitur setelah 1.0.0 |
+| PATCH | **0** | Belum ada perbaikan bug setelah 1.0.0 |
+| BUILD | **1** | Build number Flutter |
+| Versi lengkap | **1.0.0+1** | Ditulis di `pubspec.yaml` → `version: 1.0.0+1` |
+
+## Isi folder ini
+
+| File | Isi |
+|---|---|
+| [`README.md`](README.md) | Ringkasan aturan versioning (dokumen ini) |
+| [`MAJOR.md`](MAJOR.md) | Panduan lengkap kapan & bagaimana menaikkan MAJOR |
+| [`MINOR.md`](MINOR.md) | Panduan lengkap kapan & bagaimana menaikkan MINOR |
+| [`PATCH.md`](PATCH.md) | Panduan lengkap kapan & bagaimana menaikkan PATCH |
+| [`version.json`](version.json) | Versi saat ini dalam format mesin (major/minor/patch/build) |
+
+## Ringkasan MAJOR, MINOR, PATCH
+
+| Bagian | Arti | Kapan naik | Efek ke angka lain | Contoh FitSense |
+|---|---|---|---|---|
+| **MAJOR** | Perubahan besar / breaking | Perubahan merusak kompatibilitas data lokal, alur utama, platform, atau kontrak backend | MINOR & PATCH reset ke `0` | Format database lokal berubah total, alur onboarding dirombak |
+| **MINOR** | Fitur baru kompatibel | Menambah fitur/kemampuan baru tanpa merusak yang lama | PATCH reset ke `0` | Tambah halaman ringkasan nutrisi, tambah bahasa, tambah metrik kesehatan |
+| **PATCH** | Perbaikan bug | Memperbaiki bug tanpa fitur baru | Tidak ada yang direset | Perbaiki crash, perbaiki antrean offline, perbaiki terjemahan |
+
+## Aturan kenaikan versi
+
+1. Satu rilis hanya menaikkan **satu** angka SemVer:
+   - **MAJOR** → `1.4.2+7` menjadi `2.0.0+8`
+   - **MINOR** → `1.4.2+7` menjadi `1.5.0+8`
+   - **PATCH** → `1.4.2+7` menjadi `1.4.3+8`
+2. **BUILD** (`+N`) selalu naik minimal `+1` setiap membuat build/rilis baru,
+   walaupun versi SemVer tidak berubah.
+3. Versi yang sudah dipublikasikan **tidak boleh diubah**; buat versi baru.
+4. Sebelum `1.0.0` (`0.y.z`) aplikasi masih tahap awal; API lokal dan UI boleh
+   berubah. PATCH untuk perbaikan, MINOR untuk fitur.
+5. Pre-release memakai tanda hubung: `1.0.0-alpha.1+1`, `1.0.0-beta.1+2`,
+   `1.0.0-rc.1+3`.
+6. Urutan versi: `1.0.0-alpha.1 < 1.0.0-beta.1 < 1.0.0-rc.1 < 1.0.0 < 1.0.1 < 1.1.0 < 2.0.0`.
+
+## Cara menentukan kenaikan versi
+
+```text
+Apakah perubahan merusak kompatibilitas
+(data lokal, alur utama, platform, kontrak backend)?
+   ├── Ya  → MAJOR (reset MINOR & PATCH ke 0)
+   └── Tidak
+        ├── Apakah ada fitur/kemampuan baru untuk pengguna?
+        │     ├── Ya  → MINOR (reset PATCH ke 0)
+        │     └── Tidak → PATCH (bug fix / perbaikan internal)
+```
+
+Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
+
+## Sinkronisasi versi
+
+Saat versi berubah, file berikut harus ikut diperbarui agar konsisten:
+
+| Lokasi | Contoh |
+|---|---|
+| `version/version.json` | `"major": 1, "minor": 0, "patch": 0, "build": 1` |
+| `pubspec.yaml` | `version: 1.0.0+1` |
+| `VERSION.md` | tabel riwayat versi |
+| `version/README.md` | tabel "Versi saat ini" dan riwayat di bawah |
+| Tag Git | `v1.0.0` (tanpa build number) |
+| Branch rilis | `1.0.0` |
+
+Tampilan versi di aplikasi saat ini juga ditulis manual `'1.0.0'` di beberapa layar
+(`help_about_screen.dart`, `licenses_screen.dart`, `support_form.dart`,
+`technical_issue_screen.dart`, `wear_settings_pages.dart`) — perbarui nilainya saat
+versi naik.
+
+## Checklist rilis
+
+- [ ] Tentukan jenis kenaikan: MAJOR / MINOR / PATCH.
+- [ ] Update `version/version.json` (major, minor, patch, build).
+- [ ] Update `pubspec.yaml` (`version: X.Y.Z+N`).
+- [ ] Update bagian "Versi saat ini" dan riwayat di folder ini serta `VERSION.md`.
+- [ ] Perbarui versi yang ditampilkan di layar aplikasi.
+- [ ] Jalankan `flutter analyze` dan `flutter test`.
+- [ ] Commit dan push ke branch rilis.
+- [ ] Buat tag `vX.Y.Z` dan push tag.
+
+## Riwayat versi
+
+| Versi | Jenis | Perubahan |
+|---|---|---|
+| 1.0.0+1 | MAJOR awal | Rilis stabil pertama aplikasi FitSense |

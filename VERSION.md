@@ -31,6 +31,8 @@ contoh:  version: 1.0.0+1
 | Branch | `1.0.0` |
 | Tag Git | `v1.0.0` |
 | Sumber versi di kode | `pubspec.yaml` → `version: 1.0.0+1` |
+| Panduan lengkap per bagian | folder [`version/`](version/README.md): `MAJOR.md`, `MINOR.md`, `PATCH.md` |
+| Data versi mesin | [`version/version.json`](version/version.json) |
 
 ## Arti setiap angka
 
