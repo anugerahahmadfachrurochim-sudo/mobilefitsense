@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build site in the official Jekyll Docker image
-        run: docker run --rm -v "$PWD/docs-site:/srv/jekyll" jekyll/jekyll:4.4.1 jekyll build --source /srv/jekyll --destination /srv/jekyll/_site
+        run: docker run --rm -v "$PWD/docs-site:/srv/jekyll" jekyll/jekyll:4.4.1 jekyll build --source /srv/jekyll --destination /srv/jekyll/_site --config /srv/jekyll/config.yml
       - uses: actions/upload-artifact@v7
         with:
           name: jekyll-site
