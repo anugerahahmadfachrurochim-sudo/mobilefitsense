@@ -42,6 +42,7 @@ jobs:
           node -e "
             const fs = require('fs');
             const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            delete pkg.private;
             pkg.name = '@${{ github.repository_owner }}/mobilefitsense-functions';
             pkg.version = '${{ steps.ver.outputs.version }}';
             pkg.repository = { type: 'git', url: 'https://github.com/${{ github.repository }}.git' };
