@@ -2,9 +2,9 @@ name: Codacy Security Scan
 on:
   workflow_dispatch:
   push:
-    branches: [main, master, '1.0.0']
+    branches: [main, master, "[0-9]*.*.*"]
   pull_request:
-    branches: [main, master, '1.0.0']
+    branches: [main, master, "[0-9]*.*.*"]
 permissions:
   contents: read
   security-events: write
