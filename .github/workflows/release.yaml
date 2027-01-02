@@ -9,6 +9,10 @@ on:
         description: "Tag rilis (kosongkan untuk memakai gitTag di version/version.json)"
         required: false
         default: ""
+      api_base_url:
+        description: "URL backendfitsense (kosongkan untuk memakai repo variable API_BASE_URL atau default lokal)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -21,6 +25,7 @@ jobs:
       tag: ${{ steps.rel.outputs.tag }}
       app_version: ${{ steps.rel.outputs.app_version }}
       app_version_info: ${{ steps.rel.outputs.app_version_info }}
+      api_base_url: ${{ steps.rel.outputs.api_base_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,6 +34,9 @@ jobs:
       - name: Resolve release tag and version
         id: rel
         shell: bash
+        env:
+          INPUT_API_BASE_URL: ${{ inputs.api_base_url }}
+          VAR_API_BASE_URL: ${{ vars.API_BASE_URL }}
         run: |
           if [ -n "${{ inputs.tag }}" ]; then
             TAG="${{ inputs.tag }}"
@@ -55,10 +63,14 @@ jobs:
             APP_VERSION_INFO="${APP_VERSION}.0"
           fi
 
+          API_BASE_URL="${INPUT_API_BASE_URL:-$VAR_API_BASE_URL}"
+          API_BASE_URL="${API_BASE_URL%/}"
+
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "app_version_info=$APP_VERSION_INFO" >> "$GITHUB_OUTPUT"
-          echo "Resolved: TAG=$TAG APP_VERSION=$APP_VERSION APP_VERSION_INFO=$APP_VERSION_INFO"
+          echo "api_base_url=$API_BASE_URL" >> "$GITHUB_OUTPUT"
+          echo "Resolved: TAG=$TAG APP_VERSION=$APP_VERSION APP_VERSION_INFO=$APP_VERSION_INFO API_BASE_URL=${API_BASE_URL:-<default>}"
 
   build-apk:
     name: Build Android APK
@@ -90,7 +102,15 @@ jobs:
           cp .github/gradle/maven-mirror.init.gradle "$HOME/.gradle/init.d/maven-mirror.init.gradle"
 
       - name: Build APK
-        run: flutter build apk --debug
+        shell: bash
+        env:
+          API_BASE_URL: ${{ needs.resolve.outputs.api_base_url }}
+        run: |
+          if [ -n "$API_BASE_URL" ]; then
+            flutter build apk --debug --dart-define="API_BASE_URL=$API_BASE_URL"
+          else
+            flutter build apk --debug
+          fi
 
       - name: Stage APK asset
         shell: bash
@@ -128,7 +148,15 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows release
-        run: flutter build windows --release
+        shell: pwsh
+        env:
+          API_BASE_URL: ${{ needs.resolve.outputs.api_base_url }}
+        run: |
+          if ($env:API_BASE_URL) {
+            flutter build windows --release "--dart-define=API_BASE_URL=$env:API_BASE_URL"
+          } else {
+            flutter build windows --release
+          }
 
       - name: Bundle Visual C++ x64 runtime DLLs
         shell: pwsh
