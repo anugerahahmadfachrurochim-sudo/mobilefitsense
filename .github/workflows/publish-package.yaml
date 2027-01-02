@@ -1,0 +1,50 @@
+name: Publish Package (npm)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["[0-9]*.*.*"]
+    tags: ["v[0-9]*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Publish Cloud Functions npm package to GitHub Packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@${{ github.repository_owner }}'
+
+      - name: Read app version
+        id: ver
+        run: echo "version=$(node -e "console.log(require('./version/version.json').version)")" >> "$GITHUB_OUTPUT"
+
+      - name: Install and build functions
+        working-directory: functions
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare scoped package metadata and publish
+        working-directory: functions
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.name = '@${{ github.repository_owner }}/mobilefitsense-functions';
+            pkg.version = '${{ steps.ver.outputs.version }}';
+            pkg.repository = { type: 'git', url: 'https://github.com/${{ github.repository }}.git' };
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+          npm publish --access restricted
