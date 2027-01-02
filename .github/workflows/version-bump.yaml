@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Jenis bump: patch (bug fix), minor (fitur), major (breaking)"
+        description: "MAJOR=perubahan besar/breaking, MINOR=fitur baru, PATCH=perbaikan bug"
         required: true
         type: choice
         options: [patch, minor, major]
@@ -29,7 +29,14 @@ permissions:
 
 jobs:
   bump:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'fix:') || startsWith(github.event.head_commit.message, 'fix(')
+    # Otomatis: fix:=PATCH (bug), feat:=MINOR (fitur baru), '!'/'BREAKING CHANGE'=MAJOR (perubahan besar).
+    # Commit release (chore(release): ...) tidak memicu ulang.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      startsWith(github.event.head_commit.message, 'fix:') ||
+      startsWith(github.event.head_commit.message, 'fix(') ||
+      startsWith(github.event.head_commit.message, 'feat:') ||
+      startsWith(github.event.head_commit.message, 'feat(')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -44,14 +51,35 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Bump version (MAJOR/MINOR/PATCH) + push tag + update default branch
+      - name: Resolve bump part (MAJOR/MINOR/PATCH)
+        id: resolve
+        shell: bash
+        env:
+          HEAD_MSG: ${{ github.event.head_commit.message }}
+          INPUT_PART: ${{ inputs.part }}
+          INPUT_MSG: ${{ inputs.message }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            PART="$INPUT_PART"
+            MSG="$INPUT_MSG"
+          else
+            MSG="$HEAD_MSG"
+            if echo "$HEAD_MSG" | head -n1 | grep -Eq '^[a-z]+(\(.+\))?!:' || echo "$HEAD_MSG" | grep -Fq 'BREAKING CHANGE'; then
+              PART="major"
+            elif echo "$HEAD_MSG" | head -n1 | grep -Eq '^feat(\(.+\))?:'; then
+              PART="minor"
+            else
+              PART="patch"
+            fi
+          fi
+          echo "part=$PART" >> "$GITHUB_OUTPUT"
+          echo "msg=$MSG" >> "$GITHUB_OUTPUT"
+          echo "Resolved: part=$PART"
+      - name: Bump version + push tag/branch + sync default branch
         env:
           GITHUB_TOKEN: ${{ secrets.GH_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN || secrets.GITHUB_TOKEN }}
         shell: bash
         working-directory: version
         run: |
-          PART="${{ inputs.part || 'patch' }}"
-          MSG="${{ inputs.message || github.event.head_commit.message }}"
-          go run ./cmd/bump -part "$PART" -message "$MSG" -skip-tests
-
+          go run ./cmd/bump -part "${{ steps.resolve.outputs.part }}" -message "${{ steps.resolve.outputs.msg }}" -skip-tests
