@@ -23,7 +23,7 @@ jobs:
       - name: Run Codacy analysis
         id: scan
         if: steps.config.outputs.ready == 'true'
-        uses: codacy/codacy-analysis-cli-action@v4.4.5
+        uses: codacy/codacy-analysis-cli-action@v4.4.7
         with:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
           output: codacy.sarif
