@@ -30,7 +30,7 @@ MAJOR.MINOR.PATCH+BUILD
 | [`MINOR.md`](MINOR.md) | Panduan lengkap kapan & bagaimana menaikkan MINOR |
 | [`PATCH.md`](PATCH.md) | Panduan lengkap kapan & bagaimana menaikkan PATCH |
 | [`version.json`](version.json) | Versi saat ini dalam format mesin (major/minor/patch/build/branch/gitTag) |
-| [`bump.exe`](bump.exe) | Script bump otomatis: naikkan versi, siapkan branch rilis `X.Y.Z`, update semua file, test, commit di branch rilis, annotated tag `vX.Y.Z`, verifikasi, push branch dan tag |
+| [`bump.exe`](bump.exe) | Script bump otomatis: naikkan versi, siapkan branch rilis `X.Y.Z`, update semua file, test, commit di branch rilis, annotated tag `vX.Y.Z`, verifikasi, push branch dan tag, lalu jadikan `X.Y.Z` default branch GitHub |
 | [`verify.exe`](verify.exe) | Script verifikasi: cocokkan versi di semua file, branch rilis `X.Y.Z`, tag `vX.Y.Z`, dan (dengan `-CheckGit`) keberadaan annotated tag serta branch rilis di Git |
 
 ## Ringkasan MAJOR, MINOR, PATCH
@@ -55,6 +55,10 @@ MAJOR.MINOR.PATCH+BUILD
 5. Pre-release memakai tanda hubung: `1.0.0-alpha.1+1`, `1.0.0-beta.1+2`,
    `1.0.0-rc.1+3`.
 6. Urutan versi: `1.0.0-alpha.1 < 1.0.0-beta.1 < 1.0.0-rc.1 < 1.0.0 < 1.0.1 < 1.1.0 < 2.0.0`.
+7. **Default branch GitHub selalu mengikuti versi rilis penuh `MAJOR.MINOR.PATCH`**
+   (tanpa build number). Setiap bump MAJOR/MINOR/PATCH otomatis mengubah default
+   branch ke branch rilis baru `X.Y.Z`, sehingga nama default branch sama dengan
+   versi aplikasi yang dirilis.
 
 ## Cara menentukan kenaikan versi
 
@@ -140,6 +144,8 @@ Yang dikerjakan script:
 8. Commit di branch rilis, membuat **annotated tag** `vX.Y.Z` di commit rilis,
    memverifikasi dengan `version/verify.exe -Tag vX.Y.Z -CheckGit`, lalu push
    branch rilis (`git push -u origin X.Y.Z`) dan push tag (`git push origin vX.Y.Z`).
+   Setelah push berhasil, default branch GitHub diubah ke `X.Y.Z` lewat GitHub API
+   (token diambil dari `GITHUB_TOKEN`/`GH_TOKEN` atau `git credential fill`).
    Jika test atau verifikasi gagal sebelum push, perubahan file, commit, tag,
    dan branch rilis yang dibuat script dikembalikan ke kondisi semula.
 

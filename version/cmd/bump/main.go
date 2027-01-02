@@ -543,6 +543,9 @@ func main() {
 					die(fmt.Errorf("git push tag %s gagal: %s", tag, out))
 				}
 			}
+			if err := syncGitHubDefaultBranch(repoRoot, releaseBranch); err != nil {
+				die(err)
+			}
 		} else {
 			fmt.Printf("NoPush: branch '%s' dan tag '%s' hanya dibuat lokal.\n", releaseBranch, tag)
 		}
