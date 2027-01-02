@@ -30,8 +30,8 @@ MAJOR.MINOR.PATCH+BUILD
 | [`MINOR.md`](MINOR.md) | Panduan lengkap kapan & bagaimana menaikkan MINOR |
 | [`PATCH.md`](PATCH.md) | Panduan lengkap kapan & bagaimana menaikkan PATCH |
 | [`version.json`](version.json) | Versi saat ini dalam format mesin (major/minor/patch/build/branch/gitTag) |
-| [`bump.ps1`](bump.ps1) | Script bump otomatis: naikkan versi, siapkan branch rilis `X.Y.Z`, update semua file, test, commit di branch rilis, annotated tag `vX.Y.Z`, verifikasi, push branch dan tag |
-| [`verify.ps1`](verify.ps1) | Script verifikasi: cocokkan versi di semua file, branch rilis `X.Y.Z`, tag `vX.Y.Z`, dan (dengan `-CheckGit`) keberadaan annotated tag serta branch rilis di Git |
+| [`bump.exe`](bump.exe) | Script bump otomatis: naikkan versi, siapkan branch rilis `X.Y.Z`, update semua file, test, commit di branch rilis, annotated tag `vX.Y.Z`, verifikasi, push branch dan tag |
+| [`verify.exe`](verify.exe) | Script verifikasi: cocokkan versi di semua file, branch rilis `X.Y.Z`, tag `vX.Y.Z`, dan (dengan `-CheckGit`) keberadaan annotated tag serta branch rilis di Git |
 
 ## Ringkasan MAJOR, MINOR, PATCH
 
@@ -100,29 +100,29 @@ dokumentasi:**
   pola `[0-9]*.[0-9]*.[0-9]*`), dan push tag `vX.Y.Z` menjalankan workflow
   rilis SLSA (`slsa-generic.yml`) yang memverifikasi versi di tag lalu
   membangun APK dan menerbitkan rilis GitHub.
-- `version/verify.ps1` gagal (exit code 1) bila branch rilis atau tag tidak
+- `version/verify.exe` gagal (exit code 1) bila branch rilis atau tag tidak
   sesuai versi.
 
 ## Bump otomatis dengan script
 
-Semua langkah checklist rilis bisa dijalankan otomatis dengan `version/bump.ps1`
+Semua langkah checklist rilis bisa dijalankan otomatis dengan `version/bump.exe`
 dari root repo `mobilefitsense`. Prasyarat: PowerShell 7+ (`pwsh`), Git, dan
 Flutter tersedia di `PATH`.
 
 ```powershell
 # Perbaikan bug  -> PATCH +1, BUILD +1
-pwsh version/bump.ps1 -Part patch -Message "Perbaiki crash pada layar tidur"
+version/bump.exe -Part patch -Message "Perbaiki crash pada layar tidur"
 
 # Fitur baru     -> MINOR +1, PATCH reset 0, BUILD +1
-pwsh version/bump.ps1 -Part minor -Message "Tambah ringkasan nutrisi"
+version/bump.exe -Part minor -Message "Tambah ringkasan nutrisi"
 
 # Perubahan besar -> MAJOR +1, MINOR & PATCH reset 0, BUILD +1
-pwsh version/bump.ps1 -Part major -Message "Ubah format data lokal"
+version/bump.exe -Part major -Message "Ubah format data lokal"
 ```
 
 Yang dikerjakan script:
 
-1. Validasi konsistensi versioning saat ini (`version/verify.ps1`), tag Git
+1. Validasi konsistensi versioning saat ini (`version/verify.exe`), tag Git
    belum ada (lokal maupun `origin`), dan working tree bersih.
 2. Menghitung versi baru sesuai `-Part` (major/minor/patch) dan BUILD `+1`;
    branch rilis tujuan = `X.Y.Z` (versi baru tanpa build number).
@@ -138,7 +138,7 @@ Yang dikerjakan script:
 6. Menambah baris riwayat versi di `VERSION.md` dan `version/README.md`.
 7. Menjalankan `flutter analyze` lalu `flutter test`.
 8. Commit di branch rilis, membuat **annotated tag** `vX.Y.Z` di commit rilis,
-   memverifikasi dengan `version/verify.ps1 -Tag vX.Y.Z -CheckGit`, lalu push
+   memverifikasi dengan `version/verify.exe -Tag vX.Y.Z -CheckGit`, lalu push
    branch rilis (`git push -u origin X.Y.Z`) dan push tag (`git push origin vX.Y.Z`).
    Jika test atau verifikasi gagal sebelum push, perubahan file, commit, tag,
    dan branch rilis yang dibuat script dikembalikan ke kondisi semula.
@@ -161,14 +161,14 @@ Jalankan dari root repo `mobilefitsense`:
 
 ```powershell
 # Konsistensi versi di semua file (version.json, pubspec.yaml, dokumen, layar aplikasi)
-pwsh version/verify.ps1
+version/verify.exe
 
 # Pastikan tag yang disebut cocok dengan versi di version.json
-pwsh version/verify.ps1 -Tag v2.0.0
+version/verify.exe -Tag v2.0.0
 
 # Verifikasi penuh: versi + annotated tag v2.0.0 + branch rilis 2.0.0
 # (commit tag dan HEAD harus termasuk dalam branch rilis, lokal atau origin)
-pwsh version/verify.ps1 -Tag v2.0.0 -CheckGit
+version/verify.exe -Tag v2.0.0 -CheckGit
 ```
 
 Exit code `0` berarti semua pemeriksaan lulus; exit code `1` menampilkan daftar
@@ -177,7 +177,7 @@ annotated tag, atau branch rilis `X.Y.Z` belum ada).
 
 ## Checklist rilis
 
-Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "<deskripsi>"`.
+Cara cepat: jalankan `version/bump.exe -Part <major|minor|patch> -Message "<deskripsi>"`.
 Langkah manual yang setara dengan script:
 
 - [ ] Tentukan jenis kenaikan: MAJOR / MINOR / PATCH.
@@ -189,7 +189,7 @@ Langkah manual yang setara dengan script:
 - [ ] Jalankan `flutter analyze` dan `flutter test`.
 - [ ] Commit di branch rilis `X.Y.Z`.
 - [ ] Buat annotated tag `vX.Y.Z` di commit rilis tersebut.
-- [ ] Verifikasi dengan `pwsh version/verify.ps1 -Tag vX.Y.Z -CheckGit`.
+- [ ] Verifikasi dengan `version/verify.exe -Tag vX.Y.Z -CheckGit`.
 - [ ] Push branch rilis (`git push -u origin X.Y.Z`) dan tag (`git push origin vX.Y.Z`).
 
 ## Riwayat versi

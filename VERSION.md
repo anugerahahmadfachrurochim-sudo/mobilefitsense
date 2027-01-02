@@ -132,11 +132,11 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 - **Tag rilis** berupa annotated tag `v<MAJOR>.<MINOR>.<PATCH>` (contoh
   `v2.0.0`, tanpa build number) pada commit rilis yang sama dengan branch
   rilis; build number tetap tercatat di `pubspec.yaml`.
-- `version/bump.ps1` menjalankan alurnya secara otomatis: menyiapkan branch
+- `version/bump.exe` menjalankan alurnya secara otomatis: menyiapkan branch
   rilis `X.Y.Z`, memperbarui versi, commit di branch rilis, membuat annotated
   tag `vX.Y.Z` di commit yang sama, memverifikasi dengan
-  `version/verify.ps1 -Tag vX.Y.Z -CheckGit`, lalu push branch rilis dan tag.
-- `version/verify.ps1` memeriksa `pubspec.yaml`, dokumen, versi tampilan
+  `version/verify.exe -Tag vX.Y.Z -CheckGit`, lalu push branch rilis dan tag.
+- `version/verify.exe` memeriksa `pubspec.yaml`, dokumen, versi tampilan
   aplikasi, field `branch` = `X.Y.Z`, `gitTag` = `vX.Y.Z`, serta (dengan
   `-CheckGit`) bahwa tag adalah annotated tag yang commit-nya termasuk dalam
   branch rilis `X.Y.Z` dan branch tersebut memuat commit HEAD.
@@ -160,7 +160,7 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 
 ## Checklist sebelum rilis
 
-Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "<deskripsi>"`
+Cara cepat: jalankan `version/bump.exe -Part <major|minor|patch> -Message "<deskripsi>"`
 (lihat [`version/README.md`](version/README.md)). Langkah manualnya:
 
 - [ ] Tentukan jenis perubahan (MAJOR / MINOR / PATCH).
@@ -171,8 +171,8 @@ Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "
 - [ ] Pastikan `flutter analyze` dan `flutter test` lulus.
 - [ ] Commit di branch rilis `X.Y.Z`.
 - [ ] Buat annotated tag `vX.Y.Z` di commit rilis tersebut (bukan tag ringan).
-- [ ] Verifikasi: `pwsh version/verify.ps1 -Tag vX.Y.Z -CheckGit`.
+- [ ] Verifikasi: `version/verify.exe -Tag vX.Y.Z -CheckGit`.
 - [ ] Push branch rilis dan tag: `git push -u origin X.Y.Z` lalu `git push origin vX.Y.Z`.
 
-Semua langkah di atas dijalankan otomatis oleh `version/bump.ps1`; langkah
+Semua langkah di atas dijalankan otomatis oleh `version/bump.exe`; langkah
 manual hanya cadangan bila script tidak dipakai.

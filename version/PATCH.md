@@ -57,9 +57,9 @@ Naikkan PATCH jika salah satu kondisi berikut benar:
 - [ ] Update `version/version.json`, `pubspec.yaml`, `VERSION.md`, dan README folder ini.
 - [ ] Tambahkan baris perbaikan di tabel riwayat versi.
 - [ ] Pastikan tidak ada perubahan data/fitur yang tidak disengaja.
-- [ ] Jalankan `pwsh version/bump.ps1 -Part patch -Message "..."` agar branch rilis
+- [ ] Jalankan `version/bump.exe -Part patch -Message "..."` agar branch rilis
       `X.Y.Z`, commit rilis, annotated tag `vX.Y.Z` di commit yang sama, verifikasi
-      `version/verify.ps1 -Tag vX.Y.Z -CheckGit`, serta push branch dan tag dibuat
+      `version/verify.exe -Tag vX.Y.Z -CheckGit`, serta push branch dan tag dibuat
       otomatis. Jika manual: commit di branch `X.Y.Z`, buat annotated tag `vX.Y.Z`
       di commit itu, push branch `X.Y.Z` lalu tag `vX.Y.Z`.
 

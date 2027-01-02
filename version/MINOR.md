@@ -60,9 +60,9 @@ Naikkan MINOR jika salah satu kondisi berikut benar:
 - [ ] Pastikan data/pengaturan lama tetap terbaca (uji upgrade dari versi sebelumnya).
 - [ ] Jika butuh endpoint baru, pastikan backend sudah tersedia (MINOR backend).
 - [ ] Tambah/perbarui dokumentasi fitur dan terjemahan `id`/`en`.
-- [ ] Jalankan `pwsh version/bump.ps1 -Part minor -Message "..."` agar branch rilis
+- [ ] Jalankan `version/bump.exe -Part minor -Message "..."` agar branch rilis
       `X.Y.0`, commit rilis, annotated tag `vX.Y.0` di commit yang sama, verifikasi
-      `version/verify.ps1 -Tag vX.Y.0 -CheckGit`, serta push branch dan tag dibuat
+      `version/verify.exe -Tag vX.Y.0 -CheckGit`, serta push branch dan tag dibuat
       otomatis. Jika manual: commit di branch `X.Y.0`, buat annotated tag `vX.Y.0`
       di commit itu, push branch `X.Y.0` lalu tag `vX.Y.0`.
 
