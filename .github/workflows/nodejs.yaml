@@ -2,9 +2,9 @@ name: Node.js functions
 on:
   workflow_dispatch:
   push:
-    paths: ['functions/**', '.github/workflows/nodejs.yml']
+    paths: ['functions/**', '.github/workflows/nodejs.yaml']
   pull_request:
-    paths: ['functions/**', '.github/workflows/nodejs.yml']
+    paths: ['functions/**', '.github/workflows/nodejs.yaml']
 permissions:
   contents: read
 jobs:

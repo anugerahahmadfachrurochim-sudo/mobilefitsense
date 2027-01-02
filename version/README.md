@@ -29,8 +29,9 @@ MAJOR.MINOR.PATCH+BUILD
 | [`MAJOR.md`](MAJOR.md) | Panduan lengkap kapan & bagaimana menaikkan MAJOR |
 | [`MINOR.md`](MINOR.md) | Panduan lengkap kapan & bagaimana menaikkan MINOR |
 | [`PATCH.md`](PATCH.md) | Panduan lengkap kapan & bagaimana menaikkan PATCH |
-| [`version.json`](version.json) | Versi saat ini dalam format mesin (major/minor/patch/build) |
-| [`bump.ps1`](bump.ps1) | Script bump otomatis: naikkan versi, update semua file, test, commit, tag, push |
+| [`version.json`](version.json) | Versi saat ini dalam format mesin (major/minor/patch/build/branch/gitTag) |
+| [`bump.ps1`](bump.ps1) | Script bump otomatis: naikkan versi, siapkan branch rilis `X.Y.Z`, update semua file, test, commit di branch rilis, annotated tag `vX.Y.Z`, verifikasi, push branch dan tag |
+| [`verify.ps1`](verify.ps1) | Script verifikasi: cocokkan versi di semua file, branch rilis `X.Y.Z`, tag `vX.Y.Z`, dan (dengan `-CheckGit`) keberadaan annotated tag serta branch rilis di Git |
 
 ## Ringkasan MAJOR, MINOR, PATCH
 
@@ -73,19 +74,34 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 
 Saat versi berubah, file berikut harus ikut diperbarui agar konsisten:
 
-| Lokasi | Contoh |
+| Lokasi | Contoh (versi saat ini) |
 |---|---|
-| `version/version.json` | `"major": 1, "minor": 0, "patch": 0, "build": 1` |
-| `pubspec.yaml` | `version: 1.0.0+1` |
-| `VERSION.md` | tabel riwayat versi |
+| `version/version.json` | `"major": 2, "minor": 0, "patch": 0, "build": 4`, `"version": "2.0.0"`, `"fullVersion": "2.0.0+4"`, `"branch": "2.0.0"`, `"gitTag": "v2.0.0"` |
+| `pubspec.yaml` | `version: 2.0.0+4` |
+| `VERSION.md` | tabel "Versi saat ini", kompatibilitas mobile, dan riwayat versi |
 | `version/README.md` | tabel "Versi saat ini" dan riwayat di bawah |
-| Tag Git | `v1.0.0` (tanpa build number) |
-| Branch rilis | `1.0.0` |
+| `version/MAJOR.md`, `MINOR.md`, `PATCH.md` | angka saat ini, contoh versi, dan rencana kenaikan berikutnya |
+| Branch rilis | `2.0.0` — selalu sama dengan `MAJOR.MINOR.PATCH` (tanpa build number) |
+| Tag Git | `v2.0.0` — annotated tag di commit rilis yang sama dengan branch rilis |
 
-Tampilan versi di aplikasi saat ini juga ditulis manual `'1.0.0'` di beberapa layar
+Tampilan versi di aplikasi saat ini juga ditulis manual `'2.0.0'` di beberapa layar
 (`help_about_screen.dart`, `licenses_screen.dart`, `support_form.dart`,
 `technical_issue_screen.dart`, `wear_settings_pages.dart`) — perbarui nilainya saat
 versi naik.
+
+**Branch rilis dan tag rilis adalah bagian dari versioning, bukan sekadar
+dokumentasi:**
+
+- Nama branch rilis = `X.Y.Z` (misalnya versi `2.0.0+4` → branch `2.0.0`).
+- Tag rilis = `vX.Y.Z` (misalnya `v2.0.0`), dibuat sebagai **annotated tag**
+  (`git tag -a`) di commit rilis, yaitu commit yang sama di puncak branch rilis
+  saat rilis dibuat.
+- Push ke branch rilis `X.Y.Z` menjalankan workflow CI (filter branch memakai
+  pola `[0-9]*.[0-9]*.[0-9]*`), dan push tag `vX.Y.Z` menjalankan workflow
+  rilis SLSA (`slsa-generic.yml`) yang memverifikasi versi di tag lalu
+  membangun APK dan menerbitkan rilis GitHub.
+- `version/verify.ps1` gagal (exit code 1) bila branch rilis atau tag tidak
+  sesuai versi.
 
 ## Bump otomatis dengan script
 
@@ -106,29 +122,58 @@ pwsh version/bump.ps1 -Part major -Message "Ubah format data lokal"
 
 Yang dikerjakan script:
 
-1. Validasi `version/version.json`, tag Git belum ada, dan working tree bersih.
-2. Menghitung versi baru sesuai `-Part` (major/minor/patch) dan BUILD `+1`.
-3. Update `version/version.json`, `pubspec.yaml`, `VERSION.md`,
-   `version/README.md`, `version/MAJOR.md`, `version/MINOR.md`, `version/PATCH.md`.
-4. Update versi `'X.Y.Z'` yang ditampilkan di layar aplikasi:
+1. Validasi konsistensi versioning saat ini (`version/verify.ps1`), tag Git
+   belum ada (lokal maupun `origin`), dan working tree bersih.
+2. Menghitung versi baru sesuai `-Part` (major/minor/patch) dan BUILD `+1`;
+   branch rilis tujuan = `X.Y.Z` (versi baru tanpa build number).
+3. Menyiapkan branch rilis `X.Y.Z`: pindah ke branch itu bila sudah ada dan
+   tidak punya commit di luar HEAD, atau membuat branch baru dari HEAD. Script
+   menolak bila branch `X.Y.Z` sudah ada dengan commit yang tidak dimiliki HEAD.
+4. Update `version/version.json` (termasuk `branch` = `X.Y.Z` dan `gitTag` =
+   `vX.Y.Z`), `pubspec.yaml`, `VERSION.md`, `version/README.md`,
+   `version/MAJOR.md`, `version/MINOR.md`, `version/PATCH.md`.
+5. Update versi `'X.Y.Z'` yang ditampilkan di layar aplikasi:
    `help_about_screen.dart`, `licenses_screen.dart`, `support_form.dart`,
    `technical_issue_screen.dart`, `wear_settings_pages.dart`.
-5. Menambah baris riwayat versi di `VERSION.md` dan `version/README.md`.
-6. Menjalankan `flutter analyze` lalu `flutter test`.
-7. Commit, push ke branch aktif, buat tag `vX.Y.Z`, dan push tag.
-   Jika test gagal, perubahan file otomatis dikembalikan.
+6. Menambah baris riwayat versi di `VERSION.md` dan `version/README.md`.
+7. Menjalankan `flutter analyze` lalu `flutter test`.
+8. Commit di branch rilis, membuat **annotated tag** `vX.Y.Z` di commit rilis,
+   memverifikasi dengan `version/verify.ps1 -Tag vX.Y.Z -CheckGit`, lalu push
+   branch rilis (`git push -u origin X.Y.Z`) dan push tag (`git push origin vX.Y.Z`).
+   Jika test atau verifikasi gagal sebelum push, perubahan file, commit, tag,
+   dan branch rilis yang dibuat script dikembalikan ke kondisi semula.
 
 Opsi tambahan:
 
 | Opsi | Fungsi |
 |---|---|
-| `-DryRun` | Tampilkan rencana perubahan tanpa menulis file/test/git |
+| `-DryRun` | Tampilkan rencana perubahan (termasuk branch rilis tujuan) tanpa menulis file/test/git |
 | `-SkipTests` | Lewati `flutter analyze` dan `flutter test` |
-| `-NoCommit` | Update file saja, tanpa commit/push/tag |
-| `-NoPush` | Commit dan tag lokal, tanpa push ke remote |
-| `-NoTag` | Jangan buat/push tag Git |
+| `-NoCommit` | Update file saja di branch aktif; tanpa pindah/buat branch rilis, commit, push, atau tag |
+| `-NoPush` | Siapkan branch rilis, commit, dan tag lokal, tanpa push ke remote |
+| `-NoTag` | Jangan buat/push tag Git (branch rilis tetap dibuat dan di-push) |
 | `-AllowDirty` | Izinkan script berjalan walau working tree tidak bersih |
 | `-Message "<teks>"` | Deskripsi perubahan untuk baris riwayat versi |
+
+## Verifikasi versioning
+
+Jalankan dari root repo `mobilefitsense`:
+
+```powershell
+# Konsistensi versi di semua file (version.json, pubspec.yaml, dokumen, layar aplikasi)
+pwsh version/verify.ps1
+
+# Pastikan tag yang disebut cocok dengan versi di version.json
+pwsh version/verify.ps1 -Tag v2.0.0
+
+# Verifikasi penuh: versi + annotated tag v2.0.0 + branch rilis 2.0.0
+# (commit tag dan HEAD harus termasuk dalam branch rilis, lokal atau origin)
+pwsh version/verify.ps1 -Tag v2.0.0 -CheckGit
+```
+
+Exit code `0` berarti semua pemeriksaan lulus; exit code `1` menampilkan daftar
+kesalahan (misalnya `branch` di `version.json` bukan `X.Y.Z`, tag bukan
+annotated tag, atau branch rilis `X.Y.Z` belum ada).
 
 ## Checklist rilis
 
@@ -136,13 +181,16 @@ Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "
 Langkah manual yang setara dengan script:
 
 - [ ] Tentukan jenis kenaikan: MAJOR / MINOR / PATCH.
-- [ ] Update `version/version.json` (major, minor, patch, build).
+- [ ] Siapkan/pindah ke branch rilis `X.Y.Z`.
+- [ ] Update `version/version.json` (major, minor, patch, build, `branch`: `X.Y.Z`, `gitTag`: `vX.Y.Z`).
 - [ ] Update `pubspec.yaml` (`version: X.Y.Z+N`).
 - [ ] Update bagian "Versi saat ini" dan riwayat di folder ini serta `VERSION.md`.
-- [ ] Perbarui versi yang ditampilkan di layar aplikasi.
+- [ ] Perbarui versi yang ditampilkan di layar aplikasi dan `version/MAJOR.md`, `MINOR.md`, `PATCH.md`.
 - [ ] Jalankan `flutter analyze` dan `flutter test`.
-- [ ] Commit dan push ke branch rilis.
-- [ ] Buat tag `vX.Y.Z` dan push tag.
+- [ ] Commit di branch rilis `X.Y.Z`.
+- [ ] Buat annotated tag `vX.Y.Z` di commit rilis tersebut.
+- [ ] Verifikasi dengan `pwsh version/verify.ps1 -Tag vX.Y.Z -CheckGit`.
+- [ ] Push branch rilis (`git push -u origin X.Y.Z`) dan tag (`git push origin vX.Y.Z`).
 
 ## Riwayat versi
 

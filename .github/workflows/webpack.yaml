@@ -2,9 +2,9 @@ name: Webpack Functions bundle
 on:
   workflow_dispatch:
   push:
-    paths: ['functions/**', '.github/webpack.config.cjs', '.github/workflows/webpack.yml']
+    paths: ['functions/**', '.github/webpack.config.cjs', '.github/workflows/webpack.yaml']
   pull_request:
-    paths: ['functions/**', '.github/webpack.config.cjs', '.github/workflows/webpack.yml']
+    paths: ['functions/**', '.github/webpack.config.cjs', '.github/workflows/webpack.yaml']
 permissions:
   contents: read
 jobs:

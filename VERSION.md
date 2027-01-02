@@ -28,7 +28,7 @@ contoh:  version: 1.0.0+1
 | Item | Nilai |
 |---|---|
 | Versi | **2.0.0+4** |
-| Branch | `1.0.0` |
+| Branch | `2.0.0` |
 | Tag Git | `v2.0.0` |
 | Sumber versi di kode | `pubspec.yaml` → `version: 2.0.0+4` |
 | Panduan lengkap per bagian | folder [`version/`](version/README.md): `MAJOR.md`, `MINOR.md`, `PATCH.md` |
@@ -126,11 +126,24 @@ Jika ragu antara dua pilihan, pilih yang lebih tinggi dampaknya bagi pengguna.
 
 ## Rilis, branch, dan tag Git
 
-- Branch rilis aktif: `1.0.0` (mengikuti nomor MAJOR.MINOR.PATCH rilis berjalan).
-- Setiap rilis stabil diberi tag: `v<MAJOR>.<MINOR>.<PATCH>` (contoh `v1.0.0`);
-  build number tetap tercatat di `pubspec.yaml`.
-- Pre-release boleh diberi tag `v1.0.0-rc.1`.
-- Selalu samakan `pubspec.yaml`, riwayat di dokumen ini, dan tag Git.
+- **Branch rilis** selalu bernama sama dengan versi `MAJOR.MINOR.PATCH` rilis
+  tersebut: versi `2.0.0+4` → branch `2.0.0` (nilai saat ini ada di tabel
+  "Versi saat ini" di atas dan di `version/version.json` field `branch`).
+- **Tag rilis** berupa annotated tag `v<MAJOR>.<MINOR>.<PATCH>` (contoh
+  `v2.0.0`, tanpa build number) pada commit rilis yang sama dengan branch
+  rilis; build number tetap tercatat di `pubspec.yaml`.
+- `version/bump.ps1` menjalankan alurnya secara otomatis: menyiapkan branch
+  rilis `X.Y.Z`, memperbarui versi, commit di branch rilis, membuat annotated
+  tag `vX.Y.Z` di commit yang sama, memverifikasi dengan
+  `version/verify.ps1 -Tag vX.Y.Z -CheckGit`, lalu push branch rilis dan tag.
+- `version/verify.ps1` memeriksa `pubspec.yaml`, dokumen, versi tampilan
+  aplikasi, field `branch` = `X.Y.Z`, `gitTag` = `vX.Y.Z`, serta (dengan
+  `-CheckGit`) bahwa tag adalah annotated tag yang commit-nya termasuk dalam
+  branch rilis `X.Y.Z` dan branch tersebut memuat commit HEAD.
+- Pre-release boleh memakai branch dan tag senada, misalnya `1.0.0-rc.1` /
+  `v1.0.0-rc.1`.
+- Workflow CI berjalan untuk branch rilis berpola angka `X.Y.Z` (serta `main`,
+  `master`, `1.0.0`), dan push tag `v*` memicu workflow rilis SLSA.
 
 ## Kompatibilitas antar komponen FitSense
 
@@ -151,8 +164,15 @@ Cara cepat: jalankan `pwsh version/bump.ps1 -Part <major|minor|patch> -Message "
 (lihat [`version/README.md`](version/README.md)). Langkah manualnya:
 
 - [ ] Tentukan jenis perubahan (MAJOR / MINOR / PATCH).
+- [ ] Siapkan/pindah ke branch rilis `X.Y.Z` (nama branch = versi baru tanpa build).
 - [ ] Update `version:` di `pubspec.yaml` (naikkan versi dan build number `+N`).
-- [ ] Update tabel riwayat versi di dokumen ini.
+- [ ] Update `version/version.json` (`branch` = `X.Y.Z`, `gitTag` = `vX.Y.Z`) dan seluruh file versi.
+- [ ] Update tabel riwayat versi di dokumen ini dan `version/README.md`.
 - [ ] Pastikan `flutter analyze` dan `flutter test` lulus.
-- [ ] Commit dan push ke branch rilis.
-- [ ] Buat tag `vX.Y.Z` dan push tag.
+- [ ] Commit di branch rilis `X.Y.Z`.
+- [ ] Buat annotated tag `vX.Y.Z` di commit rilis tersebut (bukan tag ringan).
+- [ ] Verifikasi: `pwsh version/verify.ps1 -Tag vX.Y.Z -CheckGit`.
+- [ ] Push branch rilis dan tag: `git push -u origin X.Y.Z` lalu `git push origin vX.Y.Z`.
+
+Semua langkah di atas dijalankan otomatis oleh `version/bump.ps1`; langkah
+manual hanya cadangan bila script tidak dipakai.

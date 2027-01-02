@@ -63,7 +63,11 @@ Naikkan MAJOR jika salah satu kondisi berikut benar:
 - [ ] Uji upgrade dari versi 1.x ke versi baru (bukan hanya instalasi bersih).
 - [ ] Koordinasikan dengan backend/ML bila kontrak API berubah.
 - [ ] Tulis catatan rilis yang menjelaskan perubahan breaking.
-- [ ] Buat tag `vX.0.0` dan push ke branch rilis.
+- [ ] Jalankan `pwsh version/bump.ps1 -Part major -Message "..."` agar branch rilis
+      `X.0.0`, commit rilis, annotated tag `vX.0.0` di commit yang sama, verifikasi
+      `version/verify.ps1 -Tag vX.0.0 -CheckGit`, serta push branch dan tag dibuat
+      otomatis. Jika manual: commit di branch `X.0.0`, buat annotated tag `vX.0.0`
+      di commit itu, push branch `X.0.0` lalu tag `vX.0.0`.
 
 ## Contoh urutan versi
 

@@ -5,15 +5,22 @@
 
 .DESCRIPTION
   Menjalankan langkah checklist rilis mobilefitsense secara otomatis:
-    1. Validasi version/version.json, tag Git belum ada, dan working tree bersih.
+    1. Validasi konsistensi versi saat ini (verify.ps1), tag Git belum ada,
+       dan working tree bersih.
     2. Hitung versi baru: major | minor | patch, BUILD selalu +1.
-    3. Update version/version.json, pubspec.yaml, VERSION.md,
+    3. Siapkan branch rilis X.Y.Z: pindah ke branch itu bila sudah ada (hanya boleh
+       bila branch tersebut tidak punya commit di luar HEAD), atau buat branch baru
+       dari HEAD. Branch rilis selalu mengikuti versi X.Y.Z, bukan nama branch aktif.
+    4. Update version/version.json, pubspec.yaml, VERSION.md,
        version/README.md, version/MAJOR.md, version/MINOR.md, version/PATCH.md.
-    4. Update versi yang ditampilkan di layar aplikasi (file Dart).
-    5. Tambah baris riwayat versi di VERSION.md dan version/README.md.
-    6. Jalankan flutter analyze dan flutter test.
-    7. Commit, push ke branch aktif, buat tag vX.Y.Z, dan push tag.
-       Jika test gagal, perubahan file yang dibuat script dikembalikan.
+    5. Update versi yang ditampilkan di layar aplikasi (file Dart).
+    6. Tambah baris riwayat versi di VERSION.md dan version/README.md.
+    7. Jalankan flutter analyze dan flutter test.
+    8. Commit di branch rilis, buat annotated tag vX.Y.Z di commit rilis,
+       verifikasi dengan verify.ps1 -Tag vX.Y.Z -CheckGit, push branch rilis,
+       lalu push tag.
+       Jika test/verifikasi gagal sebelum push, perubahan file, commit, tag, dan
+       branch rilis dikembalikan ke kondisi semula.
 
 .PARAMETER Part
   Jenis kenaikan versi: major, minor, atau patch.
@@ -28,10 +35,10 @@
   Lewati flutter analyze dan flutter test.
 
 .PARAMETER NoCommit
-  Update file saja; jangan commit/push/tag.
+  Update file saja di branch aktif; jangan pindah/buat branch rilis, commit, push, atau tag.
 
 .PARAMETER NoPush
-  Commit dan tag lokal, tetapi jangan push ke remote.
+  Pindah/buat branch rilis, commit, dan tag lokal, tetapi jangan push ke remote.
 
 .PARAMETER NoTag
   Jangan buat atau push tag Git.
@@ -119,6 +126,102 @@ function Add-HistoryRow {
     return $Text.Insert($m.Index + $m.Length, $Row + $nl)
 }
 
+function Invoke-VersionVerify {
+    param([string]$ExpectedTag = '')
+    $verifyScript = Join-Path $VersionDir 'verify.ps1'
+    if (-not (Test-Path -LiteralPath $verifyScript -PathType Leaf)) {
+        throw 'File tidak ditemukan: version/verify.ps1'
+    }
+    $verifyArgs = @('-NoProfile', '-File', $verifyScript)
+    if ($ExpectedTag) {
+        $verifyArgs += @('-Tag', $ExpectedTag, '-CheckGit')
+    }
+    & pwsh @verifyArgs
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Verifikasi versioning gagal (version/verify.ps1).'
+    }
+}
+
+function Initialize-ReleaseBranch {
+    param(
+        [string]$CurrentBranch,
+        [string]$OriginalHead
+    )
+
+    $state = [pscustomobject]@{
+        ReleaseBranch       = $releaseBranch
+        OriginalBranch      = $CurrentBranch
+        OriginalHead        = $OriginalHead
+        Switched            = $false
+        CreatedLocal        = $false
+        ExistingLocalOldSha = $null
+    }
+
+    if ($CurrentBranch -eq $releaseBranch) {
+        Write-Host "  Branch rilis: sudah berada di branch '$releaseBranch'"
+        return $state
+    }
+
+    $hasOrigin = $false
+    & git -C $RepoRoot remote get-url origin *> $null
+    if ($LASTEXITCODE -eq 0) { $hasOrigin = $true }
+
+    if ($hasOrigin) {
+        $remoteOutput = & git -C $RepoRoot ls-remote --heads origin "refs/heads/$releaseBranch" 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            throw "Tidak dapat memeriksa branch remote '$releaseBranch': $($remoteOutput -join ' ')"
+        }
+        if ($remoteOutput) {
+            & git -C $RepoRoot fetch --no-tags origin "+refs/heads/$($releaseBranch):refs/remotes/origin/$releaseBranch" 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                throw "Gagal mengambil branch remote '$releaseBranch'."
+            }
+            & git -C $RepoRoot merge-base --is-ancestor "refs/remotes/origin/$releaseBranch" $OriginalHead 2>$null
+            if ($LASTEXITCODE -ne 0) {
+                throw "Branch rilis '$releaseBranch' sudah ada di origin dan memiliki commit yang tidak ada di HEAD. Pindah ke branch '$releaseBranch' lalu jalankan ulang, atau periksa manual."
+            }
+        }
+    }
+
+    $localSha = (& git -C $RepoRoot rev-parse --verify --quiet "refs/heads/$releaseBranch" 2>$null | Out-String).Trim()
+    if ($LASTEXITCODE -eq 0 -and $localSha) {
+        & git -C $RepoRoot merge-base --is-ancestor "refs/heads/$releaseBranch" $OriginalHead 2>$null
+        if ($LASTEXITCODE -ne 0) {
+            throw "Branch lokal '$releaseBranch' sudah ada dan memiliki commit yang tidak ada di HEAD. Pindah ke branch itu atau hapus jika sudah tidak dipakai."
+        }
+        if ($localSha -ne $OriginalHead) {
+            & git -C $RepoRoot branch -f $releaseBranch $OriginalHead
+            if ($LASTEXITCODE -ne 0) { throw "Gagal memindahkan branch '$releaseBranch' ke HEAD." }
+            $state.ExistingLocalOldSha = $localSha
+        }
+        & git -C $RepoRoot switch $releaseBranch 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Gagal berpindah ke branch '$releaseBranch'." }
+    } else {
+        & git -C $RepoRoot switch -c $releaseBranch --no-track 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "Gagal membuat branch '$releaseBranch'." }
+        $state.CreatedLocal = $true
+    }
+
+    $state.Switched = $true
+    Write-Host "  Branch rilis: pindah dari '$CurrentBranch' ke '$releaseBranch'"
+    return $state
+}
+
+function Undo-ReleaseBranchPrep {
+    param($State)
+    if ($null -eq $State -or -not $State.Switched) { return }
+    if ($State.OriginalBranch) {
+        & git -C $RepoRoot switch $State.OriginalBranch *> $null
+    } else {
+        & git -C $RepoRoot switch --detach $State.OriginalHead *> $null
+    }
+    if ($State.CreatedLocal) {
+        & git -C $RepoRoot branch -D $State.ReleaseBranch *> $null
+    } elseif ($State.ExistingLocalOldSha) {
+        & git -C $RepoRoot branch -f $State.ReleaseBranch $State.ExistingLocalOldSha *> $null
+    }
+}
+
 # ---------------------------------------------------------------------------
 # 1. Deteksi repo Git dan baca versi saat ini
 # ---------------------------------------------------------------------------
@@ -164,6 +267,23 @@ $historyMessage = ($Message -replace '\r?\n', ' ') -replace '\|', '\|'
 # 3. Validasi prasyarat Git
 # ---------------------------------------------------------------------------
 
+$releaseBranch = $newVersion
+$currentBranch = ''
+$originalHead = ''
+
+Write-Host ''
+Write-Host 'FitSense Mobile - version bump'
+Write-Host "  Jenis        : $partLabel"
+Write-Host "  Sebelum      : $oldFull"
+Write-Host "  Sesudah      : $newFull"
+Write-Host "  Branch rilis : $releaseBranch"
+Write-Host "  Tag Git      : $tag"
+Write-Host "  Riwayat      : $Message"
+if ($DryRun) {
+    Write-Host '  Mode         : DryRun (tidak menulis file, tidak test, tidak git)'
+}
+Write-Host ''
+
 if ($isGit) {
     $existingTag = & git -C $RepoRoot tag --list $tag
     if ($LASTEXITCODE -eq 0 -and $existingTag) {
@@ -178,27 +298,31 @@ if ($isGit) {
     }
 
     $currentBranch = (& git -C $RepoRoot branch --show-current 2>$null | Out-String).Trim()
-    if ($LASTEXITCODE -eq 0 -and $currentBranch) {
-        $branchName = $currentBranch
-    } else {
-        $branchName = [string]$versionData.branch
+    $originalHead = (& git -C $RepoRoot rev-parse HEAD 2>$null | Out-String).Trim()
+
+    if (-not $DryRun -and -not $NoCommit -and -not $NoTag -and -not $NoPush) {
+        $remoteTag = & git -C $RepoRoot ls-remote --tags origin "refs/tags/$tag" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $remoteTag) {
+            throw "Tag Git $tag sudah ada di origin. Naikkan versi atau hapus tag remote terlebih dahulu."
+        }
     }
-} else {
-    $branchName = [string]$versionData.branch
 }
 
-Write-Host ''
-Write-Host 'FitSense Mobile - version bump'
-Write-Host "  Jenis     : $partLabel"
-Write-Host "  Sebelum   : $oldFull"
-Write-Host "  Sesudah   : $newFull"
-Write-Host "  Tag Git   : $tag"
-Write-Host "  Branch    : $branchName"
-Write-Host "  Riwayat   : $Message"
-if ($DryRun) {
-    Write-Host '  Mode      : DryRun (tidak menulis file, tidak test, tidak git)'
+if (-not $DryRun) {
+    Write-Host 'Memeriksa konsistensi versioning saat ini...'
+    Invoke-VersionVerify
 }
-Write-Host ''
+
+$branchPrep = $null
+if ($isGit -and -not $DryRun -and -not $NoCommit) {
+    $branchPrep = Initialize-ReleaseBranch -CurrentBranch $currentBranch -OriginalHead $originalHead
+} else {
+    if ($isGit -and $currentBranch) {
+        Write-Host "  Branch rilis : $releaseBranch (belum dipindah/dibuat; branch aktif '$currentBranch')"
+    } else {
+        Write-Host "  Branch rilis : $releaseBranch (belum dipindah/dibuat)"
+    }
+}
 
 # ---------------------------------------------------------------------------
 # 4. Update version/version.json
@@ -211,7 +335,7 @@ $versionData.build = $newBuild
 $versionData.version = $newVersion
 $versionData.fullVersion = $newFull
 $versionData.flutterVersion = $newFull
-$versionData.branch = $branchName
+$versionData.branch = $releaseBranch
 $versionData.gitTag = $tag
 $versionData.updatedAt = Get-Date -Format 'yyyy-MM-dd'
 $jsonText = ($versionData | ConvertTo-Json -Depth 10) + "`n"
@@ -231,7 +355,7 @@ Set-Text 'pubspec.yaml' $pubspec
 
 $versionMd = Get-Text 'VERSION.md'
 $versionMd = Set-Regex $versionMd '(?m)^\| Versi \| \*\*[^*\r\n]+\*\* \|' ('| Versi | **' + $newFull + '** |') 'Versi di VERSION.md'
-$versionMd = Set-Regex $versionMd '(?m)^\| Branch \| `[^`\r\n]+` \|' ('| Branch | `' + $branchName + '` |') 'Branch di VERSION.md'
+$versionMd = Set-Regex $versionMd '(?m)^\| Branch \| `[^`\r\n]+` \|' ('| Branch | `' + $releaseBranch + '` |') 'Branch di VERSION.md'
 $versionMd = Set-Regex $versionMd '(?m)^\| Tag Git \| `[^`\r\n]+` \|' ('| Tag Git | `' + $tag + '` |') 'Tag Git di VERSION.md'
 $versionMd = Set-Regex $versionMd '(?m)^\| Sumber versi di kode \|[^\r\n]*' ('| Sumber versi di kode | `pubspec.yaml` → `version: ' + $newFull + '` |') 'Sumber versi di VERSION.md'
 $versionMd = Set-Regex $versionMd '(?m)^\| Mobile \(`mobilefitsense`\) \|[^\r\n]*' ('| Mobile (`mobilefitsense`) | ' + $newFull + ' | Klien untuk Android & Wear OS |') 'Kompatibilitas mobile di VERSION.md'
@@ -349,10 +473,11 @@ if (-not $SkipTests) {
             throw "flutter test gagal (exit code $LASTEXITCODE)."
         }
     } catch {
-        Write-Warning 'Test gagal; mengembalikan perubahan file yang dibuat script...'
+        Write-Warning 'Test gagal; mengembalikan perubahan file dan branch yang dibuat script...'
         if ($isGit) {
             $paths = $script:ModifiedFiles.ToArray()
             & git -C $RepoRoot checkout -- $paths | Out-Null
+            Undo-ReleaseBranchPrep $branchPrep
         } else {
             Write-Warning 'Bukan repo Git; file yang sudah diubah tidak dikembalikan otomatis.'
         }
@@ -363,49 +488,78 @@ if (-not $SkipTests) {
 }
 
 # ---------------------------------------------------------------------------
-# 12. Commit, push, tag, push tag
+# 12. Commit di branch rilis, tag, verifikasi, push branch, push tag
 # ---------------------------------------------------------------------------
 
 if ($isGit -and -not $NoCommit) {
     $paths = $script:ModifiedFiles.ToArray()
-    & git -C $RepoRoot add -- $paths
-    if ($LASTEXITCODE -ne 0) {
-        throw 'git add gagal.'
-    }
-
-    $commitMessage = "chore(release): $newFull ($partLabel)"
-    & git -C $RepoRoot commit -m $commitMessage
-    if ($LASTEXITCODE -ne 0) {
-        throw 'git commit gagal.'
-    }
-
-    if (-not $NoTag) {
-        & git -C $RepoRoot tag -a $tag -m "Release $newFull"
+    $committed = $false
+    $tagCreated = $false
+    try {
+        & git -C $RepoRoot add -- $paths
         if ($LASTEXITCODE -ne 0) {
-            throw "git tag $tag gagal."
+            throw 'git add gagal.'
         }
+
+        $commitMessage = "chore(release): $newFull ($partLabel)"
+        & git -C $RepoRoot commit -m $commitMessage
+        if ($LASTEXITCODE -ne 0) {
+            throw 'git commit gagal.'
+        }
+        $committed = $true
+
+        if (-not $NoTag) {
+            & git -C $RepoRoot tag -a $tag -m "Release $newFull"
+            if ($LASTEXITCODE -ne 0) {
+                throw "git tag $tag gagal."
+            }
+            $tagCreated = $true
+        }
+
+        Write-Host ''
+        Write-Host 'Memverifikasi versi, branch rilis, dan tag...'
+        if ($tagCreated) {
+            Invoke-VersionVerify -ExpectedTag $tag
+        } else {
+            Invoke-VersionVerify
+        }
+    } catch {
+        Write-Warning 'Tahap commit/tag/verifikasi gagal; mengembalikan commit, tag, file, dan branch...'
+        if ($tagCreated) {
+            & git -C $RepoRoot tag -d $tag | Out-Null
+        }
+        if ($committed) {
+            & git -C $RepoRoot reset --hard $branchPrep.OriginalHead | Out-Null
+        } else {
+            & git -C $RepoRoot checkout -- $paths | Out-Null
+        }
+        Undo-ReleaseBranchPrep $branchPrep
+        throw
     }
 
     if (-not $NoPush) {
-        & git -C $RepoRoot push
+        & git -C $RepoRoot push -u origin $releaseBranch
         if ($LASTEXITCODE -ne 0) {
-            throw "git push gagal. Jalankan 'git push' manual dari $RepoRoot."
+            throw "git push branch $releaseBranch gagal. Commit dan tag lokal sudah dibuat; jalankan 'git push -u origin $releaseBranch' lalu 'git push origin $tag' manual dari $RepoRoot."
         }
-        if (-not $NoTag) {
+        if ($tagCreated) {
             & git -C $RepoRoot push origin $tag
             if ($LASTEXITCODE -ne 0) {
-                throw "git push tag $tag gagal. Jalankan 'git push origin $tag' manual."
+                throw "git push tag $tag gagal. Commit sudah ter-push; jalankan 'git push origin $tag' manual dari $RepoRoot."
             }
         }
+    } else {
+        Write-Host "NoPush: branch '$releaseBranch' dan tag '$tag' hanya dibuat lokal."
+        Write-Host "  Push manual: git push -u origin $releaseBranch && git push origin $tag"
     }
 } elseif (-not $isGit) {
-    Write-Warning 'Bukan repo Git; commit, push, dan tag dilewati.'
+    Write-Warning 'Bukan repo Git; pindah/buat branch, commit, push, dan tag dilewati.'
 } elseif ($NoCommit) {
-    Write-Host 'NoCommit: perubahan file tidak di-commit/di-push/di-tag.'
+    Write-Host 'NoCommit: perubahan file tidak dipindah/dibuat branch-nya, tidak di-commit/di-push/di-tag.'
 }
 
 Write-Host ''
-Write-Host "Selesai: $oldFull -> $newFull"
+Write-Host "Selesai: $oldFull -> $newFull (branch rilis $releaseBranch, tag $tag)"
 Write-Host 'File yang diperbarui:'
 foreach ($f in $script:ModifiedFiles) {
     Write-Host "  - $f"

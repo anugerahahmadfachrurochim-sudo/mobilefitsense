@@ -2,9 +2,9 @@ name: Swift iOS build
 on:
   workflow_dispatch:
   push:
-    paths: ['ios/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/swift.yml']
+    paths: ['ios/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/swift.yaml']
   pull_request:
-    paths: ['ios/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/swift.yml']
+    paths: ['ios/**', 'lib/**', 'pubspec.yaml', 'pubspec.lock', '.github/workflows/swift.yaml']
 permissions:
   contents: read
 jobs:
