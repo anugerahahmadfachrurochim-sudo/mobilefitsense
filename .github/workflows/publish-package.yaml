@@ -39,12 +39,18 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          PKG_NAME="@${{ github.repository_owner }}/mobilefitsense-functions"
+          PKG_VER="${{ steps.ver.outputs.version }}"
+          if npm view "${PKG_NAME}@${PKG_VER}" version >/dev/null 2>&1; then
+            echo "Package ${PKG_NAME}@${PKG_VER} is already published; skipping."
+            exit 0
+          fi
           node -e "
             const fs = require('fs');
             const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
             delete pkg.private;
-            pkg.name = '@${{ github.repository_owner }}/mobilefitsense-functions';
-            pkg.version = '${{ steps.ver.outputs.version }}';
+            pkg.name = '${PKG_NAME}';
+            pkg.version = '${PKG_VER}';
             pkg.repository = { type: 'git', url: 'https://github.com/${{ github.repository }}.git' };
             fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
           "
