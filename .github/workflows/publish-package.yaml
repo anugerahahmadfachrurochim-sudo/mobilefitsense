@@ -31,7 +31,7 @@ jobs:
       - name: Install and build functions
         working-directory: functions
         run: |
-          npm ci
+          npm ci --legacy-peer-deps
           npm run build
 
       - name: Prepare scoped package metadata and publish
