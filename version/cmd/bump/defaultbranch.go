@@ -86,29 +86,43 @@ func githubAPIRequest(token, method, url string, payload any) ([]byte, int, erro
 
 // syncGitHubDefaultBranch menjaga default branch GitHub selalu sama dengan
 // versi rilis penuh (MAJOR.MINOR.PATCH) setiap kali bump dirilis.
+//
+// Penting: fungsi ini dipanggil SETELAH branch/tag dipush. Karena itu ia tidak
+// boleh menggagalkan bump yang sudah terlanjur publish; kegagalan sinkronisasi
+// dilaporkan sebagai WARNING dengan instruksi manual.
 func syncGitHubDefaultBranch(repoRoot, releaseBranch string) error {
+	warn := func(reason string) {
+		fmt.Fprintf(os.Stderr, "WARNING: default branch GitHub belum diubah ke '%s': %s\n", releaseBranch, reason)
+		fmt.Fprintf(os.Stderr, "WARNING: Atur manual agar default branch = '%s' (Settings > Branches) atau jalankan dengan token admin (GH_ADMIN_TOKEN/GITHUB_TOKEN).\n", releaseBranch)
+	}
+
 	owner, repo, err := githubRepoFromOrigin(repoRoot)
 	if err != nil {
-		return err
+		warn(err.Error())
+		return nil
 	}
 	token := githubTokenForAPI()
 	if token == "" {
-		return fmt.Errorf("token GitHub tidak ditemukan; set GITHUB_TOKEN/GH_TOKEN atau login git credential helper agar default branch bisa diubah ke '%s'", releaseBranch)
+		warn("token GitHub tidak ditemukan; set GITHUB_TOKEN/GH_TOKEN atau login git credential helper")
+		return nil
 	}
 
 	apiURL := "https://api.github.com/repos/" + owner + "/" + repo
 	data, status, err := githubAPIRequest(token, "GET", apiURL, nil)
 	if err != nil {
-		return fmt.Errorf("tidak dapat memeriksa default branch GitHub: %w", err)
+		warn(fmt.Sprintf("tidak dapat memeriksa default branch GitHub: %v", err))
+		return nil
 	}
 	if status != http.StatusOK {
-		return fmt.Errorf("GET default branch GitHub gagal (HTTP %d): %s", status, strings.TrimSpace(string(data)))
+		warn(fmt.Sprintf("GET default branch GitHub gagal (HTTP %d): %s", status, strings.TrimSpace(string(data))))
+		return nil
 	}
 	var info struct {
 		DefaultBranch string `json:"default_branch"`
 	}
 	if err := json.Unmarshal(data, &info); err != nil {
-		return fmt.Errorf("respons GitHub tidak dapat dibaca: %w", err)
+		warn(fmt.Sprintf("respons GitHub tidak dapat dibaca: %v", err))
+		return nil
 	}
 	if info.DefaultBranch == releaseBranch {
 		fmt.Printf("  Default branch GitHub: sudah '%s'\n", releaseBranch)
@@ -117,10 +131,12 @@ func syncGitHubDefaultBranch(repoRoot, releaseBranch string) error {
 
 	data, status, err = githubAPIRequest(token, "PATCH", apiURL, map[string]string{"default_branch": releaseBranch})
 	if err != nil {
-		return fmt.Errorf("tidak dapat mengubah default branch GitHub: %w", err)
+		warn(fmt.Sprintf("tidak dapat mengubah default branch GitHub: %v", err))
+		return nil
 	}
 	if status != http.StatusOK {
-		return fmt.Errorf("PATCH default branch GitHub ke '%s' gagal (HTTP %d): %s", releaseBranch, status, strings.TrimSpace(string(data)))
+		warn(fmt.Sprintf("PATCH default branch GitHub gagal (HTTP %d): %s", status, strings.TrimSpace(string(data))))
+		return nil
 	}
 	fmt.Printf("  Default branch GitHub: %s -> %s\n", info.DefaultBranch, releaseBranch)
 	return nil
