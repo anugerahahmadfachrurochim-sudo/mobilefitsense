@@ -14,16 +14,19 @@ permissions:
   contents: write
 
 jobs:
-  release:
-    name: Build APK and create GitHub Release
+  resolve:
+    name: Resolve release metadata
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      tag: ${{ steps.rel.outputs.tag }}
+      app_version: ${{ steps.rel.outputs.app_version }}
+      app_version_info: ${{ steps.rel.outputs.app_version_info }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Resolve release tag
+      - name: Resolve release tag and version
         id: rel
         shell: bash
         run: |
@@ -34,7 +37,38 @@ jobs:
           else
             TAG="$(node -e "console.log(require('./version/version.json').gitTag)")"
           fi
+
+          PKG_VER="$(node -e "console.log(require('./version/version.json').version)")"
+          PKG_BUILD="$(node -e "console.log(require('./version/version.json').build)")"
+
+          STRIPPED="${TAG#v}"
+          BASE_VER="${STRIPPED%%-*}"
+          if [[ "$BASE_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            APP_VERSION="$BASE_VER"
+          else
+            APP_VERSION="$PKG_VER"
+          fi
+
+          if [ "$APP_VERSION" = "$PKG_VER" ] && [[ "$PKG_BUILD" =~ ^[0-9]+$ ]]; then
+            APP_VERSION_INFO="${APP_VERSION}.${PKG_BUILD}"
+          else
+            APP_VERSION_INFO="${APP_VERSION}.0"
+          fi
+
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "app_version_info=$APP_VERSION_INFO" >> "$GITHUB_OUTPUT"
+          echo "Resolved: TAG=$TAG APP_VERSION=$APP_VERSION APP_VERSION_INFO=$APP_VERSION_INFO"
+
+  build-apk:
+    name: Build Android APK
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v6
         with:
@@ -58,16 +92,182 @@ jobs:
       - name: Build APK
         run: flutter build apk --debug
 
-      - name: Create or update GitHub Release
+      - name: Stage APK asset
+        shell: bash
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-debug.apk "dist/fitsense-${TAG}-debug.apk"
+          ls -lh "dist/fitsense-${TAG}-debug.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fitsense-android-apk
+          path: dist/fitsense-${{ needs.resolve.outputs.tag }}-debug.apk
+          retention-days: 90
+          if-no-files-found: error
+
+  build-windows-installer:
+    name: Build Windows Installer (.exe)
+    needs: resolve
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows release
+        run: flutter build windows --release
+
+      - name: Bundle Visual C++ x64 runtime DLLs
+        shell: pwsh
+        run: |
+          $releaseDir = "build\windows\x64\runner\Release"
+          if (-not (Test-Path "$releaseDir\FitSense.exe")) {
+            throw "FitSense.exe not found in $releaseDir"
+          }
+
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsPath = & $vswhere -latest -property installationPath
+          $crtDirs = Get-ChildItem -Path "$vsPath\VC\Redist\MSVC" -Recurse -Directory -Filter "Microsoft.VC*.CRT" -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match "\\x64\\" -and $_.FullName -notmatch "debug_nonredist|onecore|arm64" } |
+            Sort-Object FullName -Descending
+
+          if (-not $crtDirs) {
+            throw "Could not locate x64 VC++ CRT redistributable directory under $vsPath"
+          }
+
+          $crtDir = $crtDirs[0].FullName
+          Write-Host "Copying VC++ CRT DLLs from: $crtDir"
+          Copy-Item -Path "$crtDir\*.dll" -Destination $releaseDir -Force
+
+          foreach ($dll in @("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll")) {
+            if (-not (Test-Path "$releaseDir\$dll")) {
+              throw "Required runtime DLL missing after copy: $dll"
+            }
+          }
+
+          Get-ChildItem -Path $releaseDir -File | Select-Object Name, Length
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          $isccCandidates = @(
+            (Get-Command iscc -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source),
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { $_ -and (Test-Path $_) }
+
+          if (-not $isccCandidates) {
+            Write-Host "Installing Inno Setup via Chocolatey..."
+            choco install innosetup --no-progress -y
+            $isccCandidates = @(
+              "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+              "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+            ) | Where-Object { Test-Path $_ }
+          }
+
+          if (-not $isccCandidates) {
+            throw "ISCC.exe not found after installation attempt."
+          }
+
+          $isccPath = $isccCandidates[0]
+          Write-Host "Using Inno Setup compiler: $isccPath"
+          echo "ISCC_PATH=$isccPath" >> $env:GITHUB_ENV
+
+      - name: Compile Windows installer (.exe)
+        shell: pwsh
+        env:
+          TAG: ${{ needs.resolve.outputs.tag }}
+          APP_VERSION: ${{ needs.resolve.outputs.app_version }}
+          APP_VERSION_INFO: ${{ needs.resolve.outputs.app_version_info }}
+        run: |
+          $outBase = "fitsense-$env:TAG-windows-x64-setup"
+          & "$env:ISCC_PATH" `
+            "/DAppVersion=$env:APP_VERSION" `
+            "/DAppVersionInfo=$env:APP_VERSION_INFO" `
+            "/DOutputBaseFilename=$outBase" `
+            "windows\installer\fitsense.iss"
+          if ($LASTEXITCODE -ne 0) {
+            throw "ISCC failed with exit code $LASTEXITCODE"
+          }
+
+          $installerPath = "dist\$outBase.exe"
+          if (-not (Test-Path $installerPath)) {
+            throw "Expected installer not found: $installerPath"
+          }
+
+          $sizeMB = [math]::Round((Get-Item $installerPath).Length / 1MB, 2)
+          Write-Host "Built installer: $installerPath ($sizeMB MB)"
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: fitsense-windows-installer
+          path: dist/fitsense-${{ needs.resolve.outputs.tag }}-windows-x64-setup.exe
+          retention-days: 90
+          if-no-files-found: error
+
+  publish-release:
+    name: Create or update GitHub Release
+    needs: [resolve, build-apk, build-windows-installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built release assets
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List assets
+        run: ls -lh release-assets/
+
+      - name: Publish assets to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          TAG="${{ steps.rel.outputs.tag }}"
-          APK="build/app/outputs/flutter-apk/app-debug.apk"
-          OUT="fitsense-${TAG}-debug.apk"
-          cp "$APK" "$OUT"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$OUT" --clobber
+          set -euo pipefail
+          APK="release-assets/fitsense-${TAG}-debug.apk"
+          EXE="release-assets/fitsense-${TAG}-windows-x64-setup.exe"
+
+          if gh api "repos/${REPO}/releases/tags/${TAG}" >/tmp/release.json 2>/dev/null; then
+            IS_IMMUTABLE="$(node -e "console.log(Boolean(require('/tmp/release.json').immutable))")"
+            if [ "$IS_IMMUTABLE" = "true" ]; then
+              echo "::warning::Release ${TAG} sudah dipublikasikan sebagai immutable release sehingga aset baru tidak dapat ditambahkan. Unduh installer .exe dari Artifacts workflow run ini: ${RUN_URL}"
+              {
+                echo "### Release \`${TAG}\` bersifat immutable"
+                echo "Aset baru tidak dapat ditambahkan ke release \`${TAG}\` yang sudah dipublikasikan."
+                echo ""
+                echo "Aset yang berhasil dibuat dan tersedia di **Artifacts** workflow run ini:"
+                echo "- \`fitsense-${TAG}-windows-x64-setup.exe\`"
+                echo "- \`fitsense-${TAG}-debug.apk\`"
+                echo ""
+                echo "Untuk menyertakan \`.exe\` di halaman Releases, buat tag versi baru (mis. patch berikutnya)."
+              } >> "$GITHUB_STEP_SUMMARY"
+            else
+              gh release upload "$TAG" "$APK" "$EXE" --clobber
+            fi
           else
-            gh release create "$TAG" "$OUT" --title "$TAG" --generate-notes
+            gh release create "$TAG" "$APK" "$EXE" --title "$TAG" --generate-notes
+            {
+              echo "### GitHub Release \`${TAG}\` berhasil dibuat"
+              echo "- \`fitsense-${TAG}-debug.apk\`"
+              echo "- \`fitsense-${TAG}-windows-x64-setup.exe\`"
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
